@@ -1,0 +1,632 @@
+% =====================================================================
+% 第 3 章 光纤特性：损耗、色散、双折射与非线性
+% 对应课件：波2（新版第 2 章 pptx，页码为幻灯片序号）、感1 p41-48
+% =====================================================================
+\chapter{光纤特性：损耗、色散、双折射与非线性}\label{ch:pr}
+
+\whereami{3}
+
+\begin{idea}[这一章讲什么、怎么读]
+第 \ref{ch:ry}、\ref{ch:wv} 章回答的是光为什么能被关在光纤里，这一章接着问：\textbf{关进去以后，光会变成什么样}。
+
+光在光纤里走一段路，会出四种毛病。第一是变弱，也就是损耗，它决定不加中继能传多远。第二是变胖，也就是色散：一个窄脉冲走着走着变宽，和相邻脉冲叠在一起，于是它决定一秒能传多少比特。第三是变偏，也就是双折射，两个本来一样快的偏振分量跑得不一样快了，偏振态就一路变化。第四是变色，也就是非线性，光太强时会自己改掉光纤的折射率，还会冒出新的频率。
+
+考试最常出的是前两项的计算，包括 dB 与 dBm 换算、单位长度损耗、模式色散时延差和最高码率、波长色散展宽 $D L\Delta\lambda$。双折射要会算拍长，非线性要能说出五种效应的名字和机理。第一次读时，先看每节的直觉框和公式框，再做例题。
+\end{idea}
+
+% =====================================================================
+\section{损耗：光为什么越走越弱}\label{pr:loss}
+
+\begin{idea}[损耗为什么用 dB 来算]
+损耗说的是单位长度上丢掉多少比例的光功率。功率是按比例衰减的，每走 1\,km 剩下同样的百分比，所以用对数单位 dB 最方便，各段的衰减直接相加，不用连乘。
+\end{idea}
+
+\noindent 举个例子，一段光纤只让一半的光通过，两段串起来剩下 $0.5\times0.5=0.25$，要做乘法；换成 dB，一半是 3\,dB，两段就是 $3+3=6$\,dB，做加法就行。有几个对照最好记住，损耗 10\,dB 是剩下十分之一，20\,dB 是百分之一，30\,dB 是千分之一。普通单模光纤在 1550\,nm 约 0.2\,dB/km，走 100\,km 就是 20\,dB，只剩百分之一的光。
+
+\subsection{三类损耗机理}\label{pr:mech}
+课件把损耗分成三类 \kj{波2}{4}。
+
+第一类是\textbf{吸收损耗}\ix{吸收损耗}，也就是材料本身把光吸收掉。它又分两种。一种是\textbf{本征吸收}，即石英自己的吸收：紫外区的吸收来自电子跃迁，红外区的来自 Si-O 键的分子振动，波长大于 1.6\um 后迅速上升。
+
+光子的能量与波长成反比，紫外光子能量大，足以把电子推到更高的能级，自己就被吃掉了；红外光子能量小，频率却正好接近原子间化学键的振动频率，就被键的振动吸收了。
+
+另一种是\textbf{杂质吸收}（也叫外部吸收），罪魁是过渡金属离子（Fe、Cu、Cr、Co 等）和 OH$^-$ 根，其中 OH$^-$ 在 1.38\um 附近有一个强吸收峰。杂质要压得非常低才行（ppm 是百万分之一，ppb 是十亿分之一）：要把 850\,nm 处损耗降到 4\,dB/km，Fe$^{2+}$ 要低于 0.05\,ppm 量级；要做到 0.5\,dB/km，OH$^-$ 要低于几十 ppb \kj{波2}{6}。高锟当年的关键判断正在这里，\textbf{损耗高是因为不纯，不是石英本身不行}。
+
+第二类是\textbf{散射损耗}\ix{散射损耗}。玻璃是冻结的液体，分子排列不均匀，材料密度在微观上有起伏，这些起伏把光散向四面八方。其中最主要的是\textbf{瑞利散射}\ix{瑞利散射}，强度 $\propto\lambda^{-4}$，在 1\um 以下占主导 \kj{波2}{8}。
+
+天空是蓝色的，也是因为空气分子的瑞利散射：短波的蓝光比长波的红光散射得强得多。不同的是，天空里散射光的是空气分子，光纤里则是玻璃中比波长小得多的密度起伏，但随波长变化的规律相同，波长缩短一半，散射增强到 16 倍。此外，气泡、结晶、芯包界面不平这类制造缺陷也会引起散射。
+
+第三类是\textbf{辐射损耗}，也就是弯曲损耗\ix{弯曲损耗}：光纤一弯，部分光不再满足全反射，从包层漏出去。弯曲又分宏弯（肉眼可见的弯曲）和微弯（轴线上随机的微小起伏）两种，详见第 \ref{ch:cn} 章。
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.82\linewidth,height=6.2cm,xmin=0.8,xmax=1.7,ymin=0,ymax=2.5,
+  xlabel={波长 $\lambda$（$\mu$m）},ylabel={损耗（dB/km）},
+  xtick={0.85,1.0,1.2,1.31,1.38,1.55,1.7},xticklabel style={font=\scriptsize},yticklabel style={font=\scriptsize},
+  label style={font=\small},samples=180,domain=0.8:1.7,legend style={font=\scriptsize,draw=none,at={(0.98,0.97)},anchor=north east}]
+\addplot[very thick] {0.8/x^4+0.02+6e11*exp(-48/x)+0.45*exp(-((x-1.383)/0.018)^2)};
+\addlegendentry{总损耗（含 OH 峰的老式光纤）}
+\addplot[thick,dashed] {0.8/x^4};
+\addlegendentry{瑞利散射 $\propto\lambda^{-4}$}
+\addplot[thick,densely dotted,domain=1.3:1.7] {6e11*exp(-48/x)};
+\addlegendentry{红外吸收}
+\draw[gray] (axis cs:0.85,0) -- (axis cs:0.85,2.5) node[pos=0.55,right,font=\scriptsize,black]{窗口 1};
+\draw[gray] (axis cs:1.31,0) -- (axis cs:1.31,2.5) node[pos=0.55,left,font=\scriptsize,black]{窗口 2};
+\draw[gray] (axis cs:1.55,0) -- (axis cs:1.55,2.5) node[pos=0.55,left,font=\scriptsize,black]{窗口 3};
+\end{axis}
+\end{tikzpicture}
+
+{\small 石英光纤损耗谱示意（实线总损耗，虚线瑞利散射，点线红外吸收）。短波一侧被瑞利散射抬高，长波一侧被红外吸收抬高，中间两边夹出的低谷就是通信窗口；1.38\um 的尖峰是 OH$^-$ 吸收。}
+\end{center}
+
+\subsection{dB、dB/km 与 dBm}\label{pr:db}
+
+\noindent 下面框里的 $\lg$ 是以 10 为底的对数。dB 只表示一个比值，没说光有多强；要表示功率本身，就拿 1\,mW 作参照，比它强多少 dB 就写成多少 dBm，这样功率和损耗都在同一套加减法里。
+
+\begin{formula}{损耗与功率的对数单位}\label{pr:f-db}
+\begin{align*}
+&\text{总损耗}\quad A=10\lg\frac{P_{\rm in}}{P_{\rm out}}\ (\mathrm{dB}),\qquad
+\text{损耗系数}\quad \alpha=\frac{10}{L}\lg\frac{P_{\rm in}}{P_{\rm out}}\ (\mathrm{dB/km}),\\[2pt]
+&P_{\rm out}=P_{\rm in}\cdot10^{-\alpha L/10},\qquad
+\text{绝对功率}\quad P(\mathrm{dBm})=10\lg\frac{P}{1\,\mathrm{mW}},\qquad
+A(\mathrm{dB})=P_{\rm in}(\mathrm{dBm})-P_{\rm out}(\mathrm{dBm}).
+\end{align*}
+常用对照：$0\dBm=1$\,mW，$10\dBm=10$\,mW，$20\dBm=100$\,mW，$-10\dBm=0.1$\,mW，$-30\dBm=1\,\mu$W；功率减半 $=-3\dB$，剩 1/10 $=-10\dB$。\kj{波2}{10}\kj{波7}{27}
+\end{formula}
+
+\begin{warn}[dB 和 dBm 不能混着加]
+\textbf{dBm 是功率，dB 是比值}。所以功率 $\pm$ 损耗或增益时，dBm $\pm$ dB $=$ dBm（例如 $-20\dBm+30\dB=10\dBm$），两个 dBm 相减得到的是 dB，而两个 dBm 不能直接相加：$0\dBm+0\dBm$ 是 2\,mW，即 $3\dBm$，不是 $0\dBm$。另外，$\lg$ 是以 10 为底的；用自然对数写的衰减系数 $\alpha_{\rm Np}$（单位 1/km，即把功率写成 $P=P_0\ee^{-\alpha_{\rm Np}L}$ 时指数里的那个系数）与 dB/km 的换算是 $\alpha_{\rm dB}=4.343\,\alpha_{\rm Np}$，4.343 就是 $10/\ln10$。
+\end{warn}
+
+\begin{recipe}{损耗计算三步}\label{pr:r-loss}
+\begin{enumerate}[label=\arabic*.]
+\item 把所有功率都换成 dBm（$10\lg(P/1\,\mathrm{mW})$）。
+\item 把所有损耗、增益都换成 dB：光纤 $\alpha L$，每个接头、连接器各算一次，放大器记正号。
+\item 在 dB 域里加减：$P_{\rm out}(\mathrm{dBm})=P_{\rm in}(\mathrm{dBm})-\sum\text{损耗}+\sum\text{增益}$；最后要毫瓦就用 $P=10^{P(\mathrm{dBm})/10}$\,mW 换回来。
+\end{enumerate}
+\end{recipe}
+
+\begin{exam}{由入射与出射功率求损耗系数（课件例题）}\label{pr:e-loss}
+\textbf{题}：10\,mW 的激光入射 10\,km 光纤，出射 5\,mW，求光纤损耗。\kj{波2}{11}
+
+\textbf{解}：$P_{\rm in}=10\lg(10/1)=10\dBm$，$P_{\rm out}=10\lg(5/1)\approx7\dBm$。总衰减 $A=10-7=3\dB$，单位长度损耗 $\alpha=3\dB/10\,\mathrm{km}=0.3\,$dB/km。
+\end{exam}
+
+\begin{exam}{给损耗系数求出射功率}\label{pr:e-loss2}
+\textbf{题}：1550\,nm 光源入纤功率 2\,mW，经 80\,km 单模光纤（0.2\,dB/km），中途有 3 个熔接点（每个 0.05\,dB）和 2 个连接器（每个 0.5\,dB）。求接收功率。
+
+\textbf{解}：$P_{\rm in}=10\lg2=3.0\dBm$。总损耗 $=0.2\times80+3\times0.05+2\times0.5=16+0.15+1=17.15\dB$。$P_{\rm out}=3.0-17.15=-14.15\dBm$，即 $10^{-1.415}\approx0.038$\,mW $=38\,\mu$W。
+\end{exam}
+
+\subsection{三个通信窗口}\label{pr:window}
+所谓通信窗口，是光纤损耗特别低、又有合适光源和探测器可用的几个波段，对照前面的损耗谱，它们就落在谱线的几个低谷里。
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+窗口 & 波长 & 典型损耗（SMF-28 / 62.5 多模） & 特点\\ \midrule
+第一窗口 & 850\,nm & 1.8 / 2.72\,dB/km & 早期 GaAs 光源，短距多模\\
+第二窗口 & 1310\,nm & 0.35 / 0.52\,dB/km & 普通单模光纤的零色散点\\
+OH 峰 & 1380\,nm & 0.50 / 0.92\,dB/km & 低水峰光纤可把它压平\\
+第三窗口 & 1550\,nm & 0.19 / 0.29\,dB/km & 损耗最低，EDFA 工作区\\
+\bottomrule
+\end{tabular}
+
+{\footnotesize 数据见 \kj{波2}{12}。第二窗口约 1270 到 1350\,nm，宽约 80\,nm（14\,THz）；第三窗口约 1480 到 1600\,nm，宽约 120\,nm（15\,THz） \kj{波2}{42}。}
+\end{center}
+
+\begin{exam}{瑞利散射随波长的比例}\label{pr:e-rayleigh}
+\textbf{题}：只考虑瑞利散射，850\,nm 处的散射损耗是 1550\,nm 处的多少倍？
+
+\textbf{解}：$\alpha_R\propto\lambda^{-4}$，比值 $=(1550/850)^4=(1.824)^4\approx11$ 倍。也就是说，把工作波长从第一窗口移到第三窗口，散射损耗会降到约 1/11，这正是长途通信都用 1550\,nm 的原因之一。
+\end{exam}
+
+% =====================================================================
+\section{色散：脉冲为什么越走越胖}\label{pr:disp}
+
+\begin{idea}[成分跑得不一样快，脉冲就被摊宽]
+光纤里传的是脉冲，而一个脉冲由很多频率成分（或很多模式）组成。只要这些成分跑得不一样快，到终点时就会先后错开，脉冲被摊宽，这就叫色散。脉冲展宽到和码元周期差不多时，相邻的 0 和 1 就分不清了，所以\textbf{色散越小，能传的码率越高}。
+\end{idea}
+
+\subsection{相速度、群速度、群时延}\label{pr:vg}
+单一频率的正弦波只有相位在走，并不携带信息，信息是骑在包络上的，因此真正关心的是包络跑多快，这个速度叫\textbf{群速度} \kj{波2}{20}。
+
+这里先复习第~\ref{ch:wv}~章的 $\beta$：它是模式沿轴每走一米相位转过的弧度，$\beta=\neff k_0$。一个脉冲可以看成许多频率相近的正弦波叠在一起，最简单的情形是两个频率 $\omega$ 和 $\omega+\delta\omega$ 的波相加，它们的传播常数分别是 $\beta$ 和 $\beta+\delta\beta$。
+
+两个波在某些地方同相、互相加强，在另一些地方反相、互相抵消，形成一个个鼓包，这些鼓包就是\textbf{包络}（和两个音叉一起响时听到的拍是一回事）。包络所在的位置是两个波相位差为零的地方，即 $\delta\omega\,t-\delta\beta\,z$ 保持为零，所以包络以 $\delta\omega/\delta\beta$ 的速度前进，频率差取极限就是 $\dd\omega/\dd\beta$：
+\begin{align*}
+\big[(\omega+\delta\omega)t-(\beta+\delta\beta)z\big]-(\omega t-\beta z)&=\delta\omega\,t-\delta\beta\,z &&\text{两个波的相位差}\\
+\delta\omega\,t-\delta\beta\,z=0\quad&\Longrightarrow\quad \frac zt=\frac{\delta\omega}{\delta\beta}\ \to\ \frac{\dd\omega}{\dd\beta} &&\text{包络处相位差保持为零，再令 $\delta\omega\to0$}
+\end{align*}而每个正弦波的波峰本身以 $\omega/\beta$ 前进，两者一般不相等。
+
+\begin{formula}{相速度、群速度与群时延}\label{pr:f-vg}
+\[
+v_p=\frac{\omega}{\beta},\qquad
+v_g=\frac{\dd\omega}{\dd\beta},\qquad
+\tau=\frac{L}{v_g}=L\frac{\dd\beta}{\dd\omega}=L\beta_1 .
+\]
+在折射率为 $n(\lambda)$ 的均匀介质里，$\beta=nk_0$，群折射率 $N_g=n-\lambda\dfrac{\dd n}{\dd\lambda}$，$v_g=c/N_g$。\\
+光波导里 $\beta$ 随频率变化有两个来源，一是材料折射率随波长变（材料色散），二是模式的有效折射率随频率变（波导色散），所以 $v_g\ne v_p$。\kj{波2}{22}
+\end{formula}
+
+\noindent 框里第三个式子 $\tau$ 叫\textbf{群时延}，就是脉冲走完长度 $L$ 所花的时间。\textbf{群折射率} $N_g$ 说的是包络比真空光速慢多少倍。以石英为例，它在 1550\,nm 处 $n\approx1.444$，$N_g\approx1.463$，脉冲包络比按 $n$ 算出来的速度还要慢约 1.3\%。
+
+\subsection{色散的分类}\label{pr:dtype}
+\begin{center}
+\begin{tikzpicture}[font=\small,grow=right,level distance=3.6cm,
+  level 1/.style={sibling distance=1.5cm},level 2/.style={sibling distance=0.75cm},
+  edge from parent/.style={draw,-{Stealth}},
+  every node/.style={draw,rounded corners=2pt,inner sep=3pt,align=center}]
+\node {色散}
+  child {node {偏振模色散 PMD\\ \scriptsize 两个偏振模速度不同}}
+  child {node {波长（色度）色散\\ \scriptsize 不同波长速度不同}
+     child {node {折射率剖面色散（很小）}}
+     child {node {波导色散}}
+     child {node {材料色散}}}
+  child {node {模式（模间）色散\\ \scriptsize 不同模式速度不同}};
+\end{tikzpicture}
+
+{\small 在多模光纤里，模式色散占主导，比波长色散大得多；单模光纤没有模式色散，主要是波长色散，其次是 PMD。\kj{波2}{23}\kj{波2}{24}}
+\end{center}
+
+\subsection{模式色散}\label{pr:modal}
+
+\begin{idea}[用光线的话说]
+多模光纤里，沿轴线直走的光线（零级模）路程最短，以临界角来回反射的光线（临界模）路程最长。两者同时出发，到终点就差了一段时间，这段时间差就是单位长度上的脉冲展宽。
+\end{idea}
+
+\begin{formula}{阶跃多模光纤的模间时延差}\label{pr:f-modal}
+\[
+t_{\min}=\frac{Ln_1}{c},\qquad t_{\max}=\frac{Ln_1}{c}\cdot\frac{n_1}{n_2},\qquad
+\Delta\tau=\frac{Ln_1}{c}\cdot\frac{n_1-n_2}{n_2}\approx\frac{Ln_1\Delta}{c}\approx\frac{L\,\NA^2}{2n_1c}.
+\]
+其中 $\Delta=(n_1-n_2)/n_1$。渐变（平方律）光纤自聚焦，时延差大大缩小：严格的抛物线剖面（$g=2$）按光线理论约为 $\Delta\tau\approx\dfrac{Ln_1\Delta^2}{2c}$，比阶跃光纤小 $2/\Delta$ 倍（$\Delta=1\%$ 时小 200 倍）；把剖面再优化到 $g\approx2-2\Delta$，可以进一步降到约 $\dfrac{Ln_1\Delta^2}{8c}$，比阶跃小 $8/\Delta$ 倍（$\Delta=1\%$ 时小 800 倍，接近三个数量级）。课件只定性地说合理设计渐变剖面可以让模间时延趋于零，这两个式子取自标准教材，题目说抛物线就用前者，说最佳剖面就用后者（见第 \ref{ch:ry} 章）。\kj{波2}{25}\kj{波2}{26}\kj{波2}{28}
+\end{formula}
+
+\begin{recipe}{由时延差求最高码率}\label{pr:r-bitrate}
+\begin{enumerate}[label=\arabic*.]
+\item 由 NA 求 $n_2=\sqrt{n_1^2-\NA^2}$（若题目直接给了 $n_2$ 或 $\Delta$ 就跳过）。
+\item 代入 \pageref{pr:f-modal} 的公式求单位长度展宽 $\Delta\tau/L$（ns/km），再乘距离得总展宽 $\Delta\tau$。
+\item 判据：脉冲展宽不能超过一个码元周期 $T=1/B$，得 $B_{\max}\approx1/\Delta\tau$。若题目或老师用更严的判据 $\Delta\tau\le T/2$，则 $B_{\max}=1/(2\Delta\tau)$。答卷里写清用的是哪个判据。
+\end{enumerate}
+\end{recipe}
+
+\begin{exam}{阶跃多模光纤的模式色散（课件例题）}\label{pr:e-modal}
+\textbf{题}：阶跃光纤 $\NA=0.2714$，$n_1=1.487$。(1) 求每公里脉冲展宽；(2) 传 10\,Mb/s 信号，能传多远？(3) 1\,km 时最高码率是多少？\kj{波2}{27}
+
+\textbf{解}：(1) $n_2=\sqrt{1.487^2-0.2714^2}=\sqrt{2.2112-0.0737}=1.4620$。
+\[
+\frac{\Delta\tau}{L}=\frac{n_1}{c}\cdot\frac{n_1-n_2}{n_2}=\frac{1.487}{3\times10^8}\times\frac{0.02498}{1.46202}\approx8.47\times10^{-11}\ \mathrm{s/m}=84.7\ \mathrm{ns/km}.
+\]
+(2) 10\,Mb/s 的码元周期 $T=100$\,ns。1\,km 展宽 84.7\,ns，2\,km 展宽 169.4\,ns $>100$\,ns，脉冲重叠（课件给的是 84.76 和 169.52\,ns，差别只来自中间量的舍入）。按 $\Delta\tau\le T$ 判据，最远约 $100/84.7\approx1.18$\,km。\\
+(3) $B_{\max}\approx1/\Delta\tau=1/(84.7\,\mathrm{ns})\approx11.8$\,Mb/s（若用 $\Delta\tau\le T/2$，则约 5.9\,Mb/s）。
+
+可见阶跃多模光纤只能做短距离、低速链路。要突破这个限制，可以减小 $\Delta$、改用渐变折射率，或者干脆改用单模光纤 \kj{波2}{28}。
+\end{exam}
+
+\subsection{波长色散（色度色散）}\label{pr:chrom}
+
+\begin{idea}[只有一个模式，脉冲照样会变宽]
+即使只有一个模式，光源也不是绝对单色的，总有一点谱宽 $\Delta\lambda$，而不同波长跑得不一样快，所以脉冲照样被摊宽。展宽量正比于色散系数 $D$、距离 $L$ 和谱宽 $\Delta\lambda$ 三者之积。
+\end{idea}
+
+把 $\beta(\omega)$ 在中心频率 $\omega_0$ 附近泰勒展开 \kj{波2}{30}：
+\[
+\beta(\omega)=\beta_0+\beta_1(\omega-\omega_0)+\tfrac12\beta_2(\omega-\omega_0)^2+\cdots,\qquad
+\beta_1=\frac{\dd\beta}{\dd\omega}=\frac1{v_g},\quad\beta_2=\frac{\dd^2\beta}{\dd\omega^2}.
+\]
+其中 $\beta_1$ 决定整个脉冲的延迟，而决定脉冲展宽的是 $\beta_2$，它叫\textbf{群速度色散} GVD，单位 ps$^2$/km。
+
+课件把这个展开式代回电场的时域表示，得到的就是\textbf{色散介质中光信号传输的时域表示}：输出的振幅是各个频率分量（谐波）合成的结果，并且随传输距离 $z$ 和时间 $t$ 变化。式子里出现的几个量，课件单独列成了式 (2.9)，下面这个框把它们放在一起 \kj{波2}{30}。
+
+\begin{formula}{群时延与群速度色散（课件式 2.9）}\label{pr:f-gvd}\ix{群速度色散}
+\begin{align*}
+\tau_g&=\frac{1}{v_g}=\beta_1=\left.\frac{\dd\beta}{\dd\omega}\right|_{\omega=\omega_0} &&\text{传播单位距离后的群时延}\\
+\tau&=\frac{z}{v_g}=z\,\frac{\dd\beta}{\dd\omega} &&\text{传播距离 $z$ 后的群时延}\\
+\beta_2&=\left.\frac{\dd^2\beta}{\dd\omega^2}\right|_{\omega=\omega_0}=\frac{\dd\tau_g}{\dd\omega} &&\text{群速度色散，单位 ps$^2$/km}
+\end{align*}
+$\omega_0$ 是光源的中心角频率，$\beta$ 是传播常数，$v_g$ 是群速度。$\beta_2$ 的意思是：频率相差一个单位的两束光在光纤里走单位距离后，到达时间相差多少。$\beta_2>0$ 是正常色散，频率越高群时延越大、跑得越慢；$\beta_2<0$ 是反常色散，频率越高跑得越快 \kj{波2}{31}。和整段长度的群时延 $\tau=L\beta_1$ 对照，见\pageref{pr:f-vg}的框。
+\end{formula}
+
+为什么展宽由 $\beta_2$ 决定？泰勒展开就是把一条曲线在一点附近近似成常数加直线加抛物线，这里要看的是 $\beta_1$ 本身随频率怎么变。$\beta_2$ 是 $\beta_1$ 对频率的导数，所以频率相差 $\delta\omega$ 的两个成分，单位长度的时延相差 $\beta_2\,\delta\omega$，走过 $L$ 以后到达时间相差 $L\beta_2\,\delta\omega$。如果 $\beta_2=0$，所有频率成分的时延相同，\textbf{脉冲只是整体推迟，不会变宽}。
+
+工程上习惯用波长差而不是频率差来描述光源谱宽，把 $\delta\omega$ 换成 $\delta\lambda$ 时要乘 $-2\pi c/\lambda^2$，这就是下框里 $D$ 与 $\beta_2$ 的换算关系的来历。把这几步连起来写：
+\begin{align*}
+\Delta\tau&=L\beta_2\,\delta\omega &&\text{单位长度时延差 $\beta_2\,\delta\omega$，乘以 $L$}\\
+\delta\omega&=-\frac{2\pi c}{\lambda^2}\,\delta\lambda &&\text{对 $\omega=2\pi c/\lambda$ 求微分}\\
+\Delta\tau&=-\frac{2\pi c}{\lambda^2}\beta_2\,L\,\delta\lambda=D\,L\,\delta\lambda &&\text{代入，系数就是下框的 $D$}
+\end{align*}
+
+\begin{formula}{色散系数与脉冲展宽}\label{pr:f-D}
+\[
+D=\frac1L\frac{\dd\tau}{\dd\lambda}=-\frac{2\pi c}{\lambda^2}\beta_2\quad(\mathrm{ps/(nm\cdot km)}),\qquad
+\boxed{\Delta\tau=|D|\,L\,\Delta\lambda}
+\]
+$\beta_2>0$（$D<0$）叫\textbf{正常色散}，频率越高（波长越短）跑得越慢；$\beta_2<0$（$D>0$）叫\textbf{反常色散}，频率越高跑得越快。普通单模光纤在 1550\,nm 处于反常色散区，$D\approx17\,$ps/(nm·km)，对应 $\beta_2\approx-22\,$ps$^2$/km。
+
+总色散 $D=D_M+D_W$（材料 + 波导，剖面色散通常忽略）。\kj{波2}{31}\kj{波2}{32}\kj{波2}{39}
+\end{formula}
+
+\noindent $D$ 的单位 ps/(nm·km) 可以直接读出它的含义，光源谱宽每有 1\,nm、光纤每长 1\,km，脉冲就展宽多少 ps。$D=17$ 就是说，波长相差 1\,nm 的两个成分走 1\,km 后到达时间差 17\,ps。展宽公式就是把这三个数乘起来。
+
+总色散的两部分各有来历。\textbf{材料色散}\ix{材料色散} $D_M=-\dfrac{\lambda}{c}\dfrac{\dd^2n}{\dd\lambda^2}$ 来自石英本身：石英在约 1.27 到 1.28\um 处 $D_M=0$，这就是材料零色散波长，短于它 $D_M<0$，长于它 $D_M>0$ \kj{波2}{35}。
+
+\textbf{波导色散}\ix{波导色散} $D_W$ 则来自模式的场分布：场有一部分在包层里，波长越长伸进包层越多，有效折射率因此随波长变，越来越靠近包层的 $n_2$（第~\ref{ch:wv}~章的 $b$-$V$ 曲线）。即使纤芯和包层的材料完全不随波长变，这一项也存在，\textbf{它纯粹由波导结构造成}。普通单模光纤里 $D_W$ 总是负的，大小为几个 ps/(nm·km)，与纤芯半径、折射率差、剖面形状有关 \kj{波2}{40}。两者相加，普通单模光纤（G.652）的总零色散点就落在 1310\,nm。
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.8\linewidth,height=6cm,xmin=1.1,xmax=1.7,ymin=-12,ymax=28,
+  xlabel={波长 $\lambda$（$\mu$m）},ylabel={$D$（ps/(nm·km)）},label style={font=\small},
+  xticklabel style={font=\scriptsize},yticklabel style={font=\scriptsize},samples=120,domain=1.1:1.7,
+  legend style={font=\scriptsize,draw=none,at={(0.02,0.97)},anchor=north west}]
+\addplot[very thick] {0.023*(1000*x-2945/x^3)};
+\addlegendentry{总色散 $D=D_M+D_W$}
+\addplot[thick,dashed] {0.023*(1000*x-2945/x^3)+2+5*(x-1.1)};
+\addlegendentry{材料色散 $D_M$}
+\addplot[thick,densely dotted] {-2-5*(x-1.1)};
+\addlegendentry{波导色散 $D_W$（负）}
+\draw[gray] (axis cs:1.1,0)--(axis cs:1.7,0);
+\fill (axis cs:1.31,0) circle (1.6pt) node[below right,font=\scriptsize]{1310\,nm 零色散};
+\draw[gray,dashed] (axis cs:1.55,-12)--(axis cs:1.55,28) node[pos=0.1,left,font=\scriptsize,black]{1550\,nm：$D\approx17$};
+\end{axis}
+\end{tikzpicture}
+
+{\small 普通单模光纤的色散曲线示意（实线总色散，虚线材料色散，点线波导色散）。波导色散把零点从材料零色散点往长波推到 1310\,nm。}
+\end{center}
+
+\begin{warn}[色散的几个符号陷阱]
+\begin{itemize}
+\item $D$ 与 $\beta_2$ \textbf{符号相反}：$D>0$ 是反常色散。
+\item 1310\,nm 的色散只是\textbf{接近零}，高阶色散（色散斜率 $S$，单位 ps/(nm$^2$·km)）和 PMD 使实际色散不为零 \kj{波2}{40}。
+\item $\Delta\lambda$ 是\textbf{光源谱宽}（LED 几十 nm，FP 激光器几 nm，DFB 激光器零点几 nm 以下），不是信号带宽；但光源极窄时，信号本身的谱宽起主导作用（见第 \ref{ch:dv} 章传输系统一节）。
+\end{itemize}
+\end{warn}
+
+\begin{exam}{单模光纤的波长色散展宽}\label{pr:e-chrom}
+\textbf{题}：1550\,nm 普通单模光纤 $D=17$\,ps/(nm·km)。(1) 用谱宽 0.1\,nm 的 DFB 激光器传 100\,km，脉冲展宽多少？(2) 换成谱宽 3\,nm 的 FP 激光器呢？(3) 按课件的判据 $\Delta\tau\le T$ 估算两种情况下 100\,km 的最高码率。
+
+\textbf{解}：(1) $\Delta\tau=17\times100\times0.1=170$\,ps。\\
+(2) $\Delta\tau=17\times100\times3=5100$\,ps $=5.1$\,ns。\\
+(3) $B_{\max}\approx1/\Delta\tau$：DFB 约 $1/(170\,\mathrm{ps})\approx5.9$\,Gb/s；FP 约 $1/(5.1\,\mathrm{ns})\approx196$\,Mb/s。高斯脉冲常用更严的 $\Delta\tau\le T/4$，那样两个数都要再除以 4（约 1.5\,Gb/s 和 49\,Mb/s），答卷里写明用的是哪个判据即可。无论用哪个判据，窄线宽的 DFB 激光器都比多纵模的 FP 激光器多传几十倍的码率，LED 的谱宽有几十 nm，就更不行了，这就是光通信要用窄线宽激光器的原因 \kj{波2}{34}。
+\end{exam}
+
+\begin{exam}{多模光纤的材料色散与模式色散比较}\label{pr:e-cmp}
+\textbf{题}：阶跃多模光纤 $n_1=1.48$，$\Delta=1\%$，用 850\,nm LED（谱宽 40\,nm，该处材料色散约 $-100$\,ps/(nm·km)）。比较 1\,km 的模式色散与材料色散。
+
+\textbf{解}：模式色散 $\Delta\tau_{\rm mod}=Ln_1\Delta/c=1000\times1.48\times0.01/(3\times10^8)\approx49$\,ns。材料色散 $\Delta\tau_{\rm mat}=100\times1\times40=4000$\,ps $=4$\,ns。模式色散大一个数量级，这与课件的结论一致：多模光纤无论用什么光源，模式色散都大于波长色散 \kj{波2}{37}。
+\end{exam}
+
+\subsection{偏振模色散 PMD}\label{pr:pmd}
+单模光纤里的基模实际上是两个正交偏振的简并模 LP$_{01}^x$、LP$_{01}^y$。在理想的圆对称光纤里两者一样快，但实际光纤的形状、应力不对称，使它们的速度略有不同，于是产生\textbf{差分群时延}，也就是两个偏振分量到达终点的时间差，这就是偏振模色散\ix{偏振模色散} \kj{波2}{38}。
+
+\begin{formula}{PMD 引起的时延}\label{pr:f-pmd}
+\[
+\Delta\tau_{\rm PMD}=D_{\rm PMD}\sqrt{L},\qquad D_{\rm PMD}\ \text{的单位是 ps}/\sqrt{\mathrm{km}}.
+\]
+因为两个偏振模之间沿线随机耦合，时延差像随机游走一样按 $\sqrt L$ 增长，而不是按 $L$。
+\end{formula}
+
+\noindent 随机游走可以这样理解，一个人每走一步都随机地往前或往后，走 $N$ 步以后，他离起点的平均距离不是 $N$ 步，而是约 $\sqrt N$ 步，因为\textbf{前进和后退大量互相抵消了}。
+
+光纤里的不对称是一段一段随机变化的，这一段 $x$ 偏振跑得快，下一段可能反过来变成 $y$ 偏振跑得快，能量又在两个偏振之间来回交换，所以各段的时延差有时累加、有时抵消。结果是光纤长 100 倍，PMD 只增大 10 倍。
+
+这个比方的不准之处在于，真实光纤里每段的时延差大小不一、方向也不只前后两种，但按 $\sqrt L$ 增长的规律是一样的。
+
+\begin{exam}{PMD 估算}\label{pr:e-pmd}
+\textbf{题}：$D_{\rm PMD}=0.1\,$ps/$\sqrt{\rm km}$，传 400\,km，PMD 时延多大？对 40\,Gb/s（码元 25\,ps）有没有影响？
+
+\textbf{解}：$\Delta\tau=0.1\times\sqrt{400}=2$\,ps，约为码元周期的 8\%，已经开始需要关注了；换成 10\,Gb/s（100\,ps），影响就很小。
+\end{exam}
+
+\subsection{单模光纤的种类：把零色散点挪到 1550}\label{pr:smftype}
+损耗最低的窗口在 1550\,nm，零色散点却在 1310\,nm，两者并不重合。损耗由材料决定，挪不动，靠掺杂去改材料色散，余地也很小，所以\textbf{唯一能改的就是波导色散}，具体办法是减小纤芯、增大折射率差、改变剖面形状 \kj{波2}{43}。这样做让更多的光伸进包层，波导色散变得更负，把它和材料色散相加，零点就从 1310\,nm 往长波一侧推。
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llP{8.6cm}@{}}
+\toprule
+类型 & 标准 & 特点\\ \midrule
+普通单模（非色散位移） & G.652 & 零色散 1310\,nm，1550 处 $D\approx17$；用量最大，代表 Corning SMF-28\\
+色散位移光纤 DSF & G.653 & 零色散移到 1550\,nm；但零色散使四波混频严重，不适合 WDM\\
+非零色散位移 NZDSF & G.655 & 1550 附近保留小色散（几 ps/(nm·km)），抑制四波混频，适合 WDM\\
+色散平坦光纤 DFF & & 在一段波长区间内色散都很小，适合宽带 WDM \kj{波2}{44}\\
+色散补偿光纤 DCF & & 很大的负色散，串在线路里抵消普通光纤积累的正色散\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{双折射与偏振}\label{pr:biref}
+
+\begin{idea}[两个偏振兄弟跑得不一样快]
+单模光纤的基模有两个正交偏振的兄弟，$x$ 偏振和 $y$ 偏振。光纤只要有一点不圆、有一点应力，这两兄弟的有效折射率就不一样，跑着跑着便产生相位差，于是合成的偏振态沿光纤周期性地变来变去。变一个周期所走的长度，叫做\textbf{拍长}。
+\end{idea}
+
+\noindent 下框里的 $\Delta\beta$ 是两个偏振分量每走一米相位差增加多少弧度；$B$ 是两者有效折射率之差，叫归一化双折射；拍长 $L_B$ 是相位差积累满 $2\pi$ 所走的距离，走完一个拍长，偏振态回到原样。
+
+消光比 $\eta$ 衡量偏振有多纯：本该只有 $x$ 偏振，却漏到 $y$ 偏振里多少功率，漏得越少，$\eta$ 越大。
+
+\subsection{线双折射与拍长}\label{pr:lb}
+\begin{formula}{双折射、拍长、消光比}\label{pr:f-lb}\ix{双折射}
+\begin{align*}
+&\text{相位差（单位长度）}\quad \Delta\beta=\beta_x-\beta_y=k_0(n_x-n_y),\\[2pt]
+&\text{归一化双折射}\quad B=\frac{\Delta\beta}{k_0}=|n_x-n_y|=\Delta\neff,\\[2pt]
+&\text{拍长}\quad L_B=\frac{2\pi}{\Delta\beta}=\frac{\lambda}{B},\\[2pt]
+&\text{消光比}\quad \eta=10\lg\frac{P_x}{P_y}\ (\mathrm{dB}),\qquad
+\frac{P_y}{P_x}=\tanh(hL)\approx hL .
+\end{align*}
+其中 $h$ 是单位长度的偏振串扰（功率耦合系数）。$\eta$ 越大、$h$ 越小，保偏能力越强。\kj{波2}{51}\kj{波2}{52}\kj{波2}{53}
+\end{formula}
+
+\begin{exam}{拍长计算}\label{pr:e-lb}
+\textbf{题}：(1) 熊猫型保偏光纤在 1550\,nm 处 $B=5\times10^{-4}$，求拍长。(2) 普通单模光纤 $B\approx10^{-7}$ 呢？(3) 一段保偏光纤输入 $x$ 偏振 1\,mW，输出端测得 $y$ 偏振 2\,$\mu$W，求消光比。
+
+\textbf{解}：(1) $L_B=\lambda/B=1.55\times10^{-6}/(5\times10^{-4})=3.1$\,mm。\\
+(2) $L_B=1.55\times10^{-6}/10^{-7}=15.5$\,m。\\
+(3) $\eta=10\lg(1000/2)=27\dB$。
+
+保偏光纤之所以能保偏，是因为它的拍长只有几毫米，远小于外界弯曲、振动等扰动的特征长度，扰动来不及把能量从一个偏振模搬到另一个，所以偏振就保住了 \kj{波2}{52}。
+\end{exam}
+
+\subsection{双折射从哪来}\label{pr:bsource}
+双折射的来源可以分成\textbf{内因和外因}。内因在光纤自身，包括纤芯椭圆（形状双折射）、残余应力（应力双折射）和芯径不均匀 \kj{波2}{48}；外因来自环境，包括弯曲、侧压、扭转、外加电场（克尔效应，产生线双折射）和纵向磁场（法拉第效应，产生圆双折射）。
+
+其中有两种值得多说几句。\textbf{应力双折射}来自横截面两个正交方向上的应力差 $\Delta\sigma$，它通过弹光效应（材料受力以后折射率改变）产生折射率差：
+\[
+B=\dfrac{n^3}{2}\,|p_{11}-p_{12}|\,(1+\nu)\dfrac{\Delta\sigma}{E},
+\]
+石英的参数是 $E=70$\,GPa，$\nu=0.17$，$p_{11}=0.121$，$p_{12}=0.27$ \kj{波2}{55}。
+
+这里取绝对值，是因为 $p_{11}-p_{12}=-0.149$ 为负，而 $B$ 定义成正数。传感课课件用的是另一组测量值 $p_{11}=0.113$、$p_{12}=0.252$（第 \ref{ch:ss} 章），两组都常见，按各自课件的题目取值即可。保偏光纤靠的就是这个式子，把它放进下框。
+
+\begin{formula}{应力双折射}\label{pr:f-stress}
+\[
+B=\frac{n^3}{2}\,|p_{11}-p_{12}|\,(1+\nu)\,\frac{\Delta\sigma}{E}.
+\]
+$B$ 是归一化双折射（无单位），$n$ 是折射率，$p_{11}$、$p_{12}$ 是弹光系数，$\nu$ 是泊松比，$E$ 是杨氏模量（Pa），$\Delta\sigma$ 是截面上两个正交方向的应力差（Pa）。石英：$E=70$\,GPa，$\nu=0.17$，$p_{11}=0.121$，$p_{12}=0.27$。\kj{波2}{55}
+\end{formula}
+
+\textbf{弯曲双折射}则出现在把外径为 $2r$ 的光纤绕成半径 $R$ 的圈时（两个尺寸见下图）：截面被压成椭圆，快轴在弯曲平面内，石英光纤约有下式（在 633\,nm 附近量级）：
+\[
+B\approx0.133\,(r/R)^2 .
+\]
+它的公式框放在第 \ref{ch:dv} 章偏振控制器一节（\pageref{dv:f-pc}），那里接着算绕几圈能做成波片。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\draw[line width=8.5pt,gray!35] (0,0) circle (1.2);
+\draw (0,0) circle (1.05) (0,0) circle (1.35);
+\fill (0,0) circle (1pt) node[below left]{圆心};
+\draw[->] (0,0)--(30:1.2); \node at (25:0.62) [above] {$R$};
+\draw[{Stealth[length=2pt]}-{Stealth[length=2pt]}] (152:1.05)--(152:1.35);
+\draw[gray] (152:1.35)--(152:1.75); \node[anchor=east] at (152:1.75) {光纤外径 $2r$};
+\node[anchor=west,align=left] at (1.7,0.1) {把光纤绕成半径 $R$ 的圈\\（截面不按比例，实际 $r\ll R$）};
+\end{tikzpicture}
+\end{center}
+偏振控制器正是靠它把一圈光纤变成波片的（第 \ref{ch:dv} 章） \kj{波2}{56}。
+
+\subsection{圆双折射与法拉第效应}\label{pr:circ}
+如果光纤对左旋、右旋圆偏振光的传播常数不同，$\Delta\beta_c=\beta_R-\beta_L$，就叫\textbf{圆双折射}\ix{圆双折射}。线偏振光可以拆成左旋和右旋两部分，两者相位差的一半就是偏振面转过的角度。
+
+想象两支等长的箭头从同一方向出发（见下图），一支顺时针转、一支逆时针转，它们的合成始终落在两者的角平分线上，是一条来回伸缩的直线，这就是线偏振；如果顺时针那支比另一支多转了一个角度，角平分线就跟着转过这个角度的一半。\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\begin{scope}
+\draw[gray,thin] (-1.3,0)--(1.3,0) (0,-1.3)--(0,1.3);
+\draw[very thick,->] (0,0)--(40:1.1); \draw[very thick,->] (0,0)--(-40:1.1);
+\draw[dashed,thick] (-1.25,0)--(1.25,0);
+\draw[->] (40:0.75) arc[start angle=40,end angle=65,radius=0.75];
+\draw[->] (-40:0.75) arc[start angle=-40,end angle=-65,radius=0.75];
+\node[anchor=west] at (40:1.12) {逆时针转的一支};
+\node[anchor=west] at (-40:1.12) {顺时针转的一支};
+\node[align=center] at (0.6,-1.75) {两支转得一样快：\\合成始终沿虚线（角平分线）};
+\end{scope}
+\begin{scope}[xshift=7.2cm]
+\draw[gray,thin] (-1.3,0)--(1.3,0) (0,-1.3)--(0,1.3);
+\draw[very thick,->] (0,0)--(80:1.1); \draw[very thick,->] (0,0)--(-40:1.1);
+\draw[gray,densely dotted] (0,0)--(40:1.1);
+\draw[dashed,thick] (200:1.25)--(20:1.25);
+\draw[->] (40:0.55) arc[start angle=40,end angle=80,radius=0.55]; \node at (60:0.85) {$\delta$};
+\draw[->] (0:0.95) arc[start angle=0,end angle=20,radius=0.95]; \node[anchor=west] at (10:1.0) {$\delta/2$};
+\node[align=center] at (0.6,-1.75) {逆时针的一支多转了 $\delta$：\\角平分线（合成方向）转过 $\delta/2$};
+\end{scope}
+\end{tikzpicture}
+
+{\small 线偏振拆成两支等长、反向旋转的箭头（左旋和右旋圆偏振）。圆双折射让其中一支多转一个角度 $\delta$，合成的线偏振方向就转过 $\delta/2$；沿光纤走过 $L$ 后 $\delta=(\beta_R-\beta_L)L$，转角即下式的 $\theta$。}
+\end{center}
+所以经过圆双折射以后，\textbf{线偏振光仍然是线偏振，只是方向转了} \kj{波2}{63}：
+\[
+\text{偏振面旋转角}\quad\theta=\frac{(\beta_R-\beta_L)L}{2}.
+\]
+产生圆双折射的途径有两种。一种是\textbf{扭转}，扭转产生的剪应力会引起圆双折射，$\Delta\beta_c=g\,\tau$，其中 $\tau=2\pi N$ 是单位长度扭转角（rad/m，$N$ 是单位长度的扭转圈数），石英 $g\approx0.14\sim0.16$，与波长无关 \kj{波2}{57}。
+
+这里的 $g$ 和 $\tau$ 只是借用的字母，与第 \ref{ch:ry} 章的剖面参数 $g$、本章的时延 $\tau$ 无关。它的效果是，把长 $L$ 的光纤总共扭过 $\tau L$ 的角度，偏振面只跟着转约 $(g/2)\tau L$，代入上面的旋转角公式就是
+\[
+\theta=\frac{\Delta\beta_c\,L}{2}=\frac{g\,\tau L}{2}=(g/2)\tau L\approx0.07\,\tau L .
+\]课件 (2.26) 把 $g\cdot2\pi N$ 写成了归一化的 $B_C$，从量纲看它应当是 $\Delta\beta_c$ 本身（单位 rad/m），$B_C$ 还要再除以 $k_0$。圆双折射的转角和扭转旋光归总在下框。
+
+\begin{formula}{圆双折射的偏振面旋转与扭转旋光}\label{pr:f-circ}
+\[
+\theta=\frac{(\beta_R-\beta_L)L}{2}=\frac{\Delta\beta_c\,L}{2},\qquad
+\text{扭转：}\ \Delta\beta_c=g\,\tau,\quad \tau=2\pi N,\quad \theta\approx\frac g2\,\tau L .
+\]
+$\theta$ 是偏振面转角（rad），$\beta_R$、$\beta_L$ 是右旋、左旋圆偏振的传播常数（rad/m），$L$ 是光纤长度（m），$\tau$ 是单位长度扭转角（rad/m），$N$ 是单位长度扭转圈数（圈/m），$g$ 是旋光系数（石英约 $0.14\sim0.16$，无单位）。线偏振光经过圆双折射仍是线偏振，只是方向转了；扭转旋光是互易的。\kj{波2}{57}\kj{波2}{63}
+\end{formula}
+
+另一种是\textbf{法拉第效应}\ix{法拉第效应}，也叫磁光效应，即沿传播方向的磁场使偏振面旋转：
+\begin{formula}{法拉第旋转}\label{pr:f-faraday}
+\[
+\theta=V_d\,H\,L,
+\]
+$V_d$ 是维尔德常数（Verdet），$H$ 是磁场强度，$L$ 是沿磁场方向的光程长度。课件把这个式子写作 $\Omega=VHd$，单位用 度/(奥斯特·毫米)；本书把维尔德常数记作 $V_d$，免得和归一化频率 $V$ 混淆，转角也统一记作 $\theta$。
+
+后面传感各章常用 rad/A 作单位，换算时用 $1\,\mathrm{Oe}=1000/(4\pi)\,\mathrm{A/m}\approx79.6$\,A/m：熔石英在 633\,nm 约为 $4.5\times10^{-6}$\,rad/A，$V_d$ 大致与 $\lambda^2$ 成反比，1310\,nm 约 $1.0\times10^{-6}$\,rad/A。\textbf{法拉第旋转是非互易的}，光反射回来再走一遍，转角不会抵消，反而加倍。\kj{波2}{58}
+\end{formula}
+
+\noindent 所谓非互易，是说法拉第旋转的\textbf{转向只由磁场方向决定}，与光往哪个方向走无关。站在实验室里看，光去的时候偏振面顺时针转了一个角度，反射回来时仍然顺时针转，两次加起来就是两倍。扭转引起的旋光则不同，它是互易的，光原路返回时会把转过的角度转回来。
+
+利用这种非互易性，就可以做\textbf{法拉第旋转镜}\ix{法拉第旋转镜}（FRM）：一个 45° 法拉第旋转器加一面反射镜。光来回两次共转 90°，返回光的偏振与入射正交。原来沿快轴走的分量回来时改沿慢轴走，沿慢轴的改沿快轴，两个分量来回总共经历的延迟一样，从而自动抵消来回路径上的双折射，所以干涉型传感器常用它来解决偏振衰落 \kj{波2}{59}（见第 \ref{ch:if} 章）。
+
+\subsection{用琼斯矢量算偏振态的演化}\label{pr:jones}
+
+\noindent \textbf{琼斯矢量}是记录偏振态的一种简便写法：把光的电场分解成 $x$ 和 $y$ 两个分量，把它们的振幅和相位写成一个两行的列向量。两个分量同相时合成一条斜线，是线偏振；等幅且相差四分之一周期（乘 $\pm\ii$）时，合成的箭头转圈，是圆偏振。一段光纤对偏振的作用写成一个 $2\times2$ 的矩阵，叫\textbf{琼斯矩阵}，输入矢量左乘这个矩阵就得到输出矢量。
+
+\begin{formula}{常用琼斯矢量与光纤的琼斯矩阵}\label{pr:f-jones}
+\[
+\text{水平}\begin{pmatrix}1\\0\end{pmatrix},\
+\text{垂直}\begin{pmatrix}0\\1\end{pmatrix},\
+45^\circ\ \frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix},\
+\text{圆偏振}\ \frac{1}{\sqrt2}\begin{pmatrix}1\\\pm\ii\end{pmatrix}.
+\]
+线双折射光纤（主轴沿 $x,y$）：$\bm J_{\rm lin}=\begin{pmatrix}\ee^{-\ii\beta_xL}&0\\0&\ee^{-\ii\beta_yL}\end{pmatrix}$；
+圆双折射光纤：$\bm J_{\rm cir}=\ee^{-\ii\bar\beta L}\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$（转角 $\theta$）。\kj{波2}{60}\kj{波2}{64}
+\end{formula}
+
+\begin{recipe}{判断偏振光走过一段光纤后的偏振态}\label{pr:r-pol}
+\begin{enumerate}[label=\arabic*.]
+\item 写出输入琼斯矢量（把输入偏振分解到光纤的两个主轴上）。
+\item 线双折射：两分量之间加相位差 $\phi=\Delta\beta L=2\pi L/L_B$；圆双折射：整体转 $\theta$。
+\item 看结果：两分量同相或反相（$\phi=0,\pi$）$\to$ 线偏振；幅度相等且 $\phi=\pm\pi/2$ $\to$ 圆偏振；其余 $\to$ 椭圆偏振。
+\end{enumerate}
+\end{recipe}
+
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+\foreach \i/\p/\t in {0/0/{$\phi=0$},1/45/{$0<\phi<\frac\pi2$},2/90/{$\phi=\frac\pi2$},3/135/{$\frac\pi2<\phi<\pi$},4/180/{$\phi=\pi$},5/225/{},6/270/{$\phi=\frac{3\pi}2$},7/315/{}}{
+  \begin{scope}[xshift=1.9*\i cm]
+  \draw[gray,thin] (-0.7,0)--(0.7,0) (0,-0.7)--(0,0.7);
+  \draw[thick,domain=0:360,samples=60,smooth,variable=\t] plot ({0.5*cos(\t)},{0.5*cos(\t-\p)});
+  \node at (0,-0.95) {\t};
+  \end{scope}}
+\end{tikzpicture}
+
+{\small 输入 45° 线偏振（$x$、$y$ 分量等幅），在线双折射光纤里随相位差 $\phi=2\pi z/L_B$ 的变化：线 $\to$ 椭圆 $\to$ 圆 $\to$ 椭圆 $\to$ 正交线 $\to\cdots$，走完一个拍长回到原来的线偏振 \kj{波2}{50}\kj{波2}{65}。}
+\end{center}
+
+\begin{exam}{45° 线偏振光在线双折射光纤中}\label{pr:e-pol}
+\textbf{题}：$L_B=4$\,mm 的光纤，在主轴 45° 方向输入线偏振光。分别在 $z=1,2,4$\,mm 处输出什么偏振态？
+
+\textbf{解}：输入为 $\frac1{\sqrt2}(1,1)^T$，走过 $z$ 后两分量的相位差 $\phi=2\pi z/L_B$。在 $z=1$\,mm 处 $\phi=\pi/2$，得 $\frac1{\sqrt2}(1,\ee^{-\ii\pi/2})^T$，是圆偏振；在 $z=2$\,mm 处 $\phi=\pi$，得 $\frac1{\sqrt2}(1,-1)^T$，是 $-45^\circ$ 线偏振，与输入正交；到 $z=4$\,mm 处 $\phi=2\pi$，又回到输入的 45° 线偏振。
+\end{exam}
+
+\subsection{保偏光纤}\label{pr:pmf}
+普通单模光纤的双折射很小，而且随温度、弯曲随机变化，传过长距离以后，输出偏振态会随时间慢慢漂。只测光功率的话这无所谓，做干涉测量就不行了，因为两臂偏振不一致，干涉条纹对比度会下降。
+
+解决办法反其道而行之：\textbf{故意做一个很大的、固定方向的双折射}，让两个偏振模的 $\beta$ 差得远，彼此难以耦合 \kj{波2}{66}\kj{波2}{67}。
+
+保偏光纤\ix{保偏光纤}的双折射一般为 $10^{-4}\sim10^{-3}$，高双折射的可达 $10^{-2}$。实现的方式有形状双折射（椭圆芯）、应力双折射（在纤芯两侧埋入热膨胀系数不同的应力区）和外加电磁场 \kj{波2}{68}。典型结构有熊猫型（PANDA，两个圆形应力棒）、领结型（Bow-tie，两块扇形应力区）、椭圆芯型和光子晶体保偏光纤 \kj{波2}{69}，第 \ref{ch:sp} 章有更完整的分类。
+
+还有一种容易和它混淆的\textbf{单偏振光纤}，它只让一个偏振方向的光导通，另一个偏振不满足导波条件或损耗很大 \kj{波2}{70}。两者的区别在于，保偏光纤两个偏振都能传，只是互不串扰，输入沿哪个主轴就保持哪个；单偏振光纤只留下一个，相当于自带起偏器。
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{scope}
+\draw[thick] (0,0) circle (1.1); \fill[gray!25] (-0.6,0) circle (0.28); \fill[gray!25] (0.6,0) circle (0.28);
+\draw (-0.6,0) circle (0.28) (0.6,0) circle (0.28); \fill (0,0) circle (0.12);
+\node[below] at (0,-1.15) {\small 熊猫型};
+\end{scope}
+\begin{scope}[xshift=3.2cm]
+\draw[thick] (0,0) circle (1.1);
+\fill[gray!25] (0.22,0) -- (25:0.95) arc (25:-25:0.95) -- cycle; \fill[gray!25] (-0.22,0) -- (155:0.95) arc (155:205:0.95) -- cycle;
+\draw (0.22,0) -- (25:0.95) arc (25:-25:0.95) -- cycle; \draw (-0.22,0) -- (155:0.95) arc (155:205:0.95) -- cycle;
+\fill (0,0) circle (0.12);
+\node[below] at (0,-1.15) {\small 领结型};
+\end{scope}
+\begin{scope}[xshift=6.4cm]
+\draw[thick] (0,0) circle (1.1); \fill (0,0) ellipse (0.3 and 0.11);
+\node[below] at (0,-1.15) {\small 椭圆芯型};
+\end{scope}
+\begin{scope}[xshift=9.6cm]
+\draw[thick] (0,0) circle (1.1);
+\foreach \a in {0,60,...,300} \draw (\a:0.5) circle (0.13);
+\foreach \a in {30,90,...,330} \draw (\a:0.87) circle (0.13);
+\draw (0.5,0) circle (0.2); \draw (-0.5,0) circle (0.2);
+\node[below] at (0,-1.15) {\small 光子晶体保偏};
+\end{scope}
+\end{tikzpicture}
+
+{\small 几种保偏光纤截面（灰色为应力区，黑色为纤芯；光子晶体保偏光纤靠两个大孔破坏对称性）。}
+\end{center}
+
+% =====================================================================
+\section{非线性效应}\label{pr:nl}
+
+\begin{idea}[光一强，光纤就不再是线性的]
+光弱的时候，光纤是线性的，折射率是常数，进去什么频率，出来还是什么频率。光一强，光纤的响应就跟光强有关了：要么折射率随光强变，这是\textbf{折射率类非线性}；要么光把能量交给分子振动或声波，变成另一种频率的光，这是\textbf{受激散射类非线性}。
+
+单模光纤芯很细，功率密度大，又很长，作用距离长，再加上光放大器把功率抬上去，非线性就不可忽视了 \kj{波2}{71}。
+\end{idea}
+
+\subsection{有效长度与有效面积}
+\noindent 下框里有三个量。$A_{\rm eff}$ 是\textbf{有效面积}，就是把光功率看成均匀分布时占的截面积，功率除以它就是光强。$\bar n_2$ 说的是每单位光强让折射率变多少。
+
+$L_{\rm eff}$ 是\textbf{有效长度}：光一边走一边衰减，真正强的只有前面一段，把整根光纤的非线性作用折算成全功率的光走过的长度，就是 $L_{\rm eff}$。功率按 $P_0\ee^{-\alpha z}$ 衰减，折算就是让两边的功率乘长度相等：
+\[
+P_0L_{\rm eff}=\int_0^LP_0\ee^{-\alpha z}\dd z\quad\Longrightarrow\quad L_{\rm eff}=\frac{1-\ee^{-\alpha L}}{\alpha}.
+\]三个量合起来，$\gamma$ 越大、功率越高、有效长度越长，非线性越强。
+
+\begin{formula}{非线性系数、有效长度、有效面积}\label{pr:f-gamma}
+\[
+n(I)=n+\bar n_2\frac{P}{A_{\rm eff}},\qquad
+\gamma=\frac{\bar n_2k_0}{A_{\rm eff}}=\frac{2\pi \bar n_2}{\lambda A_{\rm eff}},\qquad
+L_{\rm eff}=\frac{1-\ee^{-\alpha L}}{\alpha}\xrightarrow{L\gg1/\alpha}\frac1\alpha,\qquad
+A_{\rm eff}\approx\pi w_0^2 .
+\]
+式中 $n$ 是平常的线性折射率，$\bar n_2$ 是非线性折射率系数（不是包层折射率 $n_2$，加一横以示区别），石英 $\bar n_2\approx2.6\times10^{-20}$\,m$^2$/W。课件给出 $\gamma\approx2.35\times10^{-3}$\,/(m·W)，它取决于有效面积，对应 $A_{\rm eff}\approx45\um^2$；普通 G.652 光纤 $A_{\rm eff}\approx80\um^2$，$\gamma\approx1.3\times10^{-3}$\,/(m·W)，即 1.3\,/(W·km)，下面的例题用的是后者。$\alpha$ 用 1/km（$\alpha_{\rm dB}/4.343$）。\kj{波2}{72}
+\end{formula}
+
+\textbf{模场直径}\ix{模场直径} MFD 也和非线性的强弱有关。单模光纤里基模的光强近似高斯分布，光强降到轴上最大值 $1/\ee^2$ 处两点之间的距离就是 MFD $=2w_0$ \kj{波2}{73}。它比纤芯直径略大（SMF-28 在 1550\,nm 约 10.4\um，纤芯约 8.2\um），而且随波长增大而增大 \kj{波2}{75}。连接损耗（第 \ref{ch:cn} 章）、弯曲损耗和非线性的强弱都由 MFD 决定。
+
+\begin{exam}{有效长度与非线性相移}\label{pr:e-nl}
+\textbf{题}：单模光纤 0.2\,dB/km，长 100\,km，$\gamma=1.3$\,/(W·km)，入纤功率 100\,mW。求 $L_{\rm eff}$ 和自相位调制引起的非线性相移 $\phi_{\rm NL}=\gamma PL_{\rm eff}$。
+
+\textbf{解}：$\alpha=0.2/4.343=0.0461$\,/km，$L_{\rm eff}=(1-\ee^{-4.61})/0.0461\approx0.990/0.0461\approx21.5$\,km。$\phi_{\rm NL}=1.3\times0.1\times21.5\approx2.8$\,rad。可见光纤再长，非线性的有效作用距离也只有二十来公里，因为后面的光已经衰减得差不多了。
+
+这个结果也说明了为什么那么小的非线性不能忽略。100\,mW 的光落在 $80\um^2$ 上，光强约 $1.25\times10^{9}$\,W/m$^2$，折射率只改变约 $3.3\times10^{-11}$，小得几乎测不出来；可是光在光纤里走了二十多公里，每一米都积累一点相位，加起来就有接近 3 弧度，足以明显改变信号。
+\end{exam}
+
+\subsection{五种非线性效应}\label{pr:nl5}
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}P{2.6cm}P{5.9cm}P{6.6cm}@{}}
+\toprule
+效应 & 机理 & 后果与用处\\ \midrule
+受激拉曼散射 SRS\ix{受激拉曼散射} & 光与\textbf{分子振动}（光学声子）作用，散射光频率下移约 13\,THz（1550\,nm 移到约 1650\,nm 附近），前向、后向都有 & 多信道 WDM 中短波信道把能量转给长波信道；可做拉曼放大器、拉曼激光器；自发拉曼散射用于分布式测温（第 \ref{ch:ds} 章）\\
+受激布里渊散射 SBS\ix{受激布里渊散射} & 光通过电致伸缩激发\textbf{声波}，声波形成运动的折射率光栅把光反射回去，频率下移约 11\,GHz，\textbf{只有后向} & 阈值很低（窄线宽连续光只要几 mW），限制入纤功率；布里渊频移随温度、应变变化，用于 BOTDR/BOTDA\\
+自相位调制 SPM\ix{自相位调制} & 脉冲自身强度改变折射率，脉冲各部分相移不同，产生频率啁啾 & 频谱展宽；与反常色散平衡可形成\textbf{光孤子}\\
+交叉相位调制 XPM & 一个信道的强度改变另一个信道的折射率 & WDM 信道间串扰\\
+四波混频 FWM\ix{四波混频} & 三个频率 $f_i,f_j,f_k$ 混出新频率 $f_{ijk}=f_i+f_j-f_k$ & 等间隔 WDM 中新频率正好落在别的信道上造成串扰；\textbf{色散接近零时相位匹配最好，FWM 最严重}，这就是 G.655 要保留一点色散的原因；也可用于波长变换\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\small 前两种属于非线性散射（与损耗、能量转移有关），后三种属于折射率非线性（光克尔效应）。课件把 SPM、XPM、FWM 归入 WDM 副产物 \kj{波2}{76}。}
+
+表里有几个词需要解释。\textbf{声子}是晶格或分子振动的能量单元：光学声子对应分子内部原子之间的相对振动，频率很高，所以拉曼散射光的频移大，有十几 THz；声学声子对应整块材料的疏密振动，也就是声波，频率低得多，所以布里渊频移只有十几 GHz。
+
+\textbf{电致伸缩}是材料在强电场下被挤压变形的现象，强光的电场把玻璃周期性地挤压，就激发出了声波。\textbf{啁啾}是指一个脉冲内部，前沿和后沿的频率不一样，像鸟叫声那样频率随时间滑动。
+
+两种受激散射都有\textbf{阈值}：入射光（泵浦）弱的时候，散射出来的频移光（叫斯托克斯光）很少；泵浦超过某个功率后，斯托克斯光会急剧增长，抢走大量功率。\textbf{拉曼阈值}定义为光纤输出端斯托克斯功率等于泵浦功率时的入射泵浦功率 \kj{波2}{77}，经验式是 $P_{\rm th}^{\rm SRS}\approx16A_{\rm eff}/(g_RL_{\rm eff})$，单模光纤约 500\,mW 到 1\,W 量级。
+
+布里渊阈值的经验式是 $P_{\rm th}^{\rm SBS}\approx21A_{\rm eff}/(g_BL_{\rm eff})$，由于 $g_B$ 比 $g_R$ 大两到三个数量级，SBS 阈值只有几 mW。不过\textbf{这只对窄线宽光成立}，光源线宽远大于布里渊增益带宽（约几十 MHz）时，阈值会大大升高 \kj{波2}{78}。
+
+\begin{warn}[SRS 与 SBS 别记混]
+\begin{tabular}{@{}lll@{}}
+& SRS（拉曼） & SBS（布里渊）\\
+参与的声子 & 光学声子（分子振动） & 声学声子（声波）\\
+频移 & 约 13\,THz & 约 11\,GHz（1550\,nm）\\
+方向 & 前向、后向都有 & 只有后向\\
+阈值 & 高（百 mW 以上） & 低（mW 量级，窄线宽时）\\
+\end{tabular}
+\end{warn}
+
+% =====================================================================
+\section{本章小结}\label{pr:sum}
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}P{2.4cm}P{6.8cm}P{5.8cm}@{}}
+\toprule
+特性 & 必会公式 & 一句话\\ \midrule
+损耗 & $\alpha=\frac{10}{L}\lg\frac{P_{\rm in}}{P_{\rm out}}$，dBm $=10\lg(P/1\,\mathrm{mW})$ & 吸收、散射、弯曲；1550\,nm 最低\\
+模式色散 & $\Delta\tau\approx\frac{Ln_1\Delta}{c}$，$B_{\max}\approx\frac1{\Delta\tau}$ & 多模光纤的主要限制\\
+波长色散 & $\Delta\tau=DL\Delta\lambda$，$D=-\frac{2\pi c}{\lambda^2}\beta_2$ & 材料 + 波导，零点 1310\,nm\\
+PMD & $\Delta\tau=D_{\rm PMD}\sqrt L$ & 随机耦合，按 $\sqrt L$ 增长\\
+双折射 & $B=|n_x-n_y|$，$L_B=\lambda/B$，$\eta=10\lg\frac{P_x}{P_y}$ & 保偏靠大双折射\\
+法拉第 & $\theta=V_dHL$ & 非互易，来回加倍\\
+非线性 & $\gamma=\frac{2\pi \bar n_2}{\lambda A_{\rm eff}}$，$L_{\rm eff}\approx\frac1\alpha$ & SRS、SBS、SPM、XPM、FWM\\
+\bottomrule
+\end{tabular}
+\end{center}

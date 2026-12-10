@@ -1,0 +1,137 @@
+\PassOptionsToPackage{gray}{xcolor}
+\documentclass[11pt,a4paper,openright,oneside]{ctexbook}
+\usepackage[margin=1.8cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm,mathrsfs}
+\usepackage{booktabs,array,longtable,multirow,tabularx}
+\usepackage{enumitem}
+\usepackage{tikz}
+\graphicspath{{./}{../}}% build.py 在 build/ 里编译，图片在上一级
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,decorations.pathmorphing,patterns,positioning,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,needspace,newunicodechar}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{imakeidx}
+\makeindex[title=关键词索引,columns=3,intoc]
+\setcounter{tocdepth}{2}% 目录列到小节（subsection）
+\usepackage{pifont}
+\usepackage[hidelinks,bookmarksnumbered,bookmarksdepth=2]{hyperref}
+
+% 字体：优先 Noto Serif SC / Noto Sans SC，没有就用 Noto CJK SC（Linux 发行版常见的名字）
+\IfFontExistsTF{Noto Serif SC}
+  {\setCJKmainfont{Noto Serif SC}[BoldFont=Noto Sans SC]\setCJKsansfont{Noto Sans SC}[AutoFakeBold=2.5]}
+  {\setCJKmainfont{Noto Serif CJK SC}[BoldFont=Noto Sans CJK SC]\setCJKsansfont{Noto Sans CJK SC}[AutoFakeBold=2.5]}
+\xeCJKsetcharclass{"2460}{"24FF}{1}
+\setlist{nosep,leftmargin=2em}
+\linespread{1.15}
+\setlength{\parskip}{0.7ex plus 0.3ex minus 0.1ex}% 段与段之间留一点空，读起来不那么密
+\ctexset{chapter={format=\huge\bfseries\sffamily,beforeskip=0pt,afterskip=12pt},
+  section={format=\Large\bfseries\sffamily},subsection={format=\large\bfseries\sffamily}}
+
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\hbversion}{v0.10（2026-12-10）}
+\fancyhead[L]{\small\sffamily 光纤传感与光波导 · 入门手册\quad\textbar\quad\hbversion}
+\fancyhead[R]{\small\sffamily\nouppercase{\leftmark}}
+\fancyfoot[C]{\sffamily\bfseries\thepage}
+
+% ---------- 记号 ----------
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\NA}{\mathrm{NA}}
+\newcommand{\neff}{n_{\mathrm{eff}}}
+\newcommand{\lamB}{\lambda_{\mathrm B}}
+% 单位宏在正文和公式里都能用（\ensuremath）
+\newcommand{\dB}{\ensuremath{\,\mathrm{dB}}}
+\newcommand{\dBm}{\ensuremath{\,\mathrm{dBm}}}
+\newcommand{\ue}{\ensuremath{\,\mu\varepsilon}}
+\newcommand{\um}{\ensuremath{\,\mu\mathrm{m}}}
+\newcommand{\nm}{\ensuremath{\,\mathrm{nm}}}
+\newcommand{\ix}[1]{\index{#1}}
+% 课件出处：\kj{波1}{12} 印成 [波1-p12]；页码是 PDF 的页序（课件右下角印的页码大多与之相同）
+\newcommand{\kj}[2]{{\small\sffamily[#1\if\relax\detokenize{#2}\relax\else-p#2\fi]}}% 页码留空时只印课件代号
+
+% ---------- 盒子（黑白打印：图标 + 文字标签 + 边框样式三重区分；复用 modernshot 的五种框） ----------
+\newcommand{\icoF}{{\large\ding{110}}}% 实心方块：公式
+\newcommand{\icoR}{{\large\ding{228}}}% 箭头：套路
+\newcommand{\icoW}{\tikz[baseline=-0.12em,x=1em,y=1em]{\draw[line width=0.9pt,line join=round] (0,-0.08)--(1.0,-0.08)--(0.5,0.8)--cycle;\node[inner sep=0,font=\sffamily\bfseries\footnotesize] at (0.5,0.24){!};}}% 感叹号三角：易错
+\newcommand{\icoI}{\tikz[baseline=-0.12em,x=1em,y=1em,line width=0.6pt]{\draw (0.5,0.5) circle (0.27);\draw (0.36,0.27)--(0.36,0.06)--(0.64,0.06)--(0.64,0.27);\draw (0.4,-0.06)--(0.6,-0.06);\foreach \a in {20,90,160}\draw (0.5,0.5)++(\a:0.36)--++(\a:0.16);}}% 灯泡：直觉
+\newcommand{\icoE}{{\large\ding{46}}}% 铅笔：例题
+\tcbset{
+  bxbase/.style={enhanced,breakable,before upper={\setlength{\parskip}{0.7ex plus 0.3ex minus 0.1ex}},fonttitle=\bfseries\sffamily,left=4pt,right=4pt,top=3pt,bottom=3pt},% 框里也照常分段、留段间距
+  fmlstyle/.style={bxbase,colback=white,colframe=black,colbacktitle=black,coltitle=white,boxrule=1pt,arc=1.5pt,before skip=6pt,after skip=6pt},
+  rcpstyle/.style={bxbase,sharp corners,colback=white,colframe=black,colbacktitle=white,coltitle=black,boxrule=0.4pt,leftrule=4.5pt,titlerule=0.4pt,left=6pt},
+  warnstyle/.style={bxbase,colback=gray!7,colframe=black,colbacktitle=gray!7,coltitle=black,boxrule=1.3pt,arc=0pt,sharp corners,titlerule=0pt,
+    borderline={0.45pt}{2.4pt}{black},left=7pt,right=7pt,top=4pt,bottom=4pt,toptitle=2pt,lefttitle=7pt},
+  ideastyle/.style={bxbase,colback=white,colbacktitle=white,coltitle=black,frame hidden,titlerule=0pt,arc=3pt,
+    borderline={0.8pt}{0pt}{black,dash pattern=on 4pt off 2.5pt}},
+  examstyle/.style={bxbase,colback=white,colframe=black!75,colbacktitle=gray!28,coltitle=black,boxrule=0.45pt,arc=1pt},
+}
+\newcounter{fml}
+\newtcolorbox[use counter=fml,number format=\arabic,list inside=fml,list type=subsection]{formula}[2][]{%
+  fmlstyle,title={\icoF\ 【公式 F\thetcbcounter】#2},list entry={【公式 F\thetcbcounter】#2},#1}
+\newtcolorbox[auto counter,number within=chapter,list inside=rcp,list type=subsection]{recipe}[2][]{%
+  rcpstyle,title={\icoR\ 【套路 \thetcbcounter】#2},list entry={【套路 \thetcbcounter】#2},#1}
+\newtcolorbox{warn}[1][注意]{warnstyle,title={\icoW\ 【易错】#1}}
+\newtcolorbox{idea}[1][直觉]{ideastyle,title={\icoI\ 【直觉】#1}}
+\newtcolorbox{exam}[1]{examstyle,title={\icoE\ 【例】#1}}
+
+% 各章开头的「在全景图上的位置」：#1 是要涂灰的格子编号（1–6）
+\providecommand{\whereami}[1]{\begin{center}\begin{tikzpicture}[font=\scriptsize]
+\foreach \i in {#1} \fill[gray!30] ({2.2*\i-1.0},-0.3) rectangle ({2.2*\i+1.0},0.3);
+\foreach \i/\t in {1/① 光源,2/② 耦合进光纤,3/③ 光纤里传播,4/④ 器件 / 调制,5/⑤ 探测,6/⑥ 解调 / 组网} \node[draw,minimum width=2.0cm,minimum height=0.6cm,inner sep=1pt,align=center] (w\i) at (2.2*\i,0) {\t};
+\foreach \i in {1,...,5} {\pgfmathtruncatemacro{\j}{\i+1}\draw[-{Stealth}] (w\i)--(w\j);}
+\end{tikzpicture}\end{center}}
+% 每章首页落在 PDF 的奇数页，方便双面打印后分章装订；需要时补一张空白页
+\newcounter{hbabspage}
+\AddToHook{shipout/after}{\stepcounter{hbabspage}}
+\renewcommand{\cleardoublepage}{\clearpage\ifodd\value{hbabspage}\hbox{}\thispagestyle{empty}\newpage\fi}
+% 本书页码引用统一写成 p.页码（与页脚印的页码相同）
+% 索引、术语表用：\pgs{标签1,标签2,...} 印出页码，相邻同页的只印一次
+\usepackage{refcount}
+\makeatletter
+\newcommand{\pgs}[1]{\def\pgs@last{}\def\pgs@sep{}\@for\pgs@l:=#1\do{\edef\pgs@cur{\getpagerefnumber{\pgs@l}}%
+  \ifx\pgs@cur\pgs@last\else\pgs@sep\hyperref[\pgs@l]{\pgs@cur}\def\pgs@sep{, }\let\pgs@last\pgs@cur\fi}}
+\makeatother
+\AtBeginDocument{\NewCommandCopy\hbpageref\pageref\DeclareRobustCommand*{\pageref}[1]{p.\,\hbpageref{#1}}}
+% ---------- 排版：节标题不孤零零留在页底 ----------
+% 节标题后面常紧跟 属于 标签和一个框；框排不下时会被整个挪到下一页，标题就留在上一页底部。
+% \hbneed{高度}：量当前页真实剩余高度，不够就换页。和 \Needspace* 的区别是先把前面的竖直间距
+% 摘下来再放回去，这样标题前的 \addvspace 照常和上一个框的间距合并，不会凭空多出空白。
+% 中间放的 \penalty0 是合法断点，保证量的时候当前页没有超出（用 10000 会量到已经溢出的页）。
+\makeatletter
+\newcommand{\hbneed}[1]{\par\begingroup
+  \skip@\lastskip\ifdim\skip@>\z@\vskip-\skip@\fi
+  \penalty\z@
+  \dimen@#1\relax\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\break\else\ifdim\skip@>\z@\vskip\skip@\fi\fi
+  \endgroup}
+\makeatother
+\AddToHook{cmd/section/before}{\hbneed{8\baselineskip}}
+\begin{document}
+\frontmatter
+\include{ch00-front}
+\mainmatter
+\setcounter{chapter}{-1}
+\include{ch00b-primer}
+\include{ch01-ray}
+\include{ch02-wave}
+\include{ch03-property}
+\include{ch04-connect}
+\include{ch05-special}
+\include{ch06-devices}
+\include{ch07-sensing}
+\include{ch08-fbg}
+\include{ch09-interf}
+\include{ch10-distributed}
+\include{ch11-network}
+\include{ch12-examples}
+\include{ch13-practice}
+\backmatter
+\include{ch98-glossary}
+\cleardoublepage
+\printindex
+\end{document}

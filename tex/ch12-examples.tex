@@ -1,0 +1,516 @@
+\providecommand{\exread}[1]{\begin{idea}[解题提示]#1\end{idea}}
+\providecommand{\exvar}[1]{\par\noindent{\small\textbf{变式}\enspace #1}\par\medskip}
+\providecommand{\exkao}[1]{\par\noindent{\small\textbf{考点}\enspace #1}\par}
+
+\chapter{综合例题与答题模板}\label{ch:ex}
+
+\begin{idea}[怎么用这一章]
+两门课的期末都是闭卷，计算题集中在几个固定的类型里。本章给每种类型各做一道完整的数值例题，顺序都是\textbf{题目 $\to$ 解题提示（从哪里入手、要交什么）$\to$ 考点 $\to$ 完整解答（可以照抄格式）$\to$ 变式}。
+
+零基础的读者可以先看每道题前面的提示，再对照解答一行一行算一遍，最后自己把变式做掉。解答都按已知 $\to$ 公式 $\to$ 代入 $\to$ 结论（带单位）四步来写，考试时照这个格式写，过程分基本能拿满。
+
+代入数值之前，单位一律先换成国际单位：nm $\to10^{-9}$\,m，µm $\to10^{-6}$\,m，µ$\varepsilon$ $\to10^{-6}$，而 ps/(nm·km) 要保持成套使用。题目里常用的常数有 $c=3\times10^{8}$\,m/s、石英 $n\approx1.45$、有效弹光系数 $p_e\approx0.22$。
+\end{idea}
+
+% =====================================================================
+\section{例题组 A：光线与模式}\label{ex:A}
+
+\subsection{数值孔径、接收角与临界角}\label{ex:na}
+\noindent\textbf{题目}：阶跃折射率光纤 $n_1=1.48$，$n_2=1.46$，置于空气中。求 (1) 相对折射率差 $\Delta$；(2) 数值孔径 NA；(3) 最大接收角 $\theta_{0\max}$；(4) 芯包界面的临界角 $\varphi_c$。
+\exread{NA 是端面上能接住的最大入射角的正弦，只看两个折射率；临界角是光线打到芯包界面时与\textbf{法线}的夹角。要交四个数。}
+\exkao{NA 的定义与近似式（第 1 章，\pageref{ch:ry}）。公式框见 \pageref{ry:f-snell}、\pageref{ry:f-na}。}
+\begin{exam}{解答}
+(1) $\Delta$ 衡量芯和包层的折射率差了百分之几，按定义直接算：$\Delta=\dfrac{n_1-n_2}{n_1}=\dfrac{0.02}{1.48}=1.35\%$。
+
+(2) 先说 NA 的公式从哪里来（几何关系见下图）。光从端面斜着射进来，折射进纤芯后打到芯包界面上，要在那里发生全反射才能被导住。把端面的折射定律和界面的全反射条件连起来，分下面四行：
+\begin{align*}
+n_0\sin\theta_0&=n_1\sin\theta_1 &&\text{端面与轴垂直，}\theta_0,\theta_1\text{ 从轴量起}\\
+\varphi&=90^\circ-\theta_1\ge\varphi_c &&\text{芯包界面与轴平行；全反射条件}\\
+n_1\sin\theta_{1\max}&=n_1\cos\varphi_c=\sqrt{n_1^2-n_2^2} &&\varphi\text{ 取到 }\varphi_c\text{，用 }\sin\varphi_c=n_2/n_1\\
+n_0\sin\theta_{0\max}&=\sqrt{n_1^2-n_2^2} &&\text{代回第一行}
+\end{align*}
+右边就是 NA。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\fill[gray!10] (0,0.8) rectangle (6.6,1.35); \fill[gray!10] (0,-0.8) rectangle (6.6,-1.35);
+\draw (0,0.8)--(6.6,0.8); \draw (0,-0.8)--(6.6,-0.8);
+\draw[line width=1.2pt] (0,-1.35)--(0,1.35) node[above,font=\scriptsize]{端面（与轴垂直）};
+\draw[dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt] (-1.8,0)--(6.6,0) node[right,font=\scriptsize]{光纤轴};
+\node[font=\scriptsize] at (-1.25,0.75){$n_0$};
+\node[font=\scriptsize] at (5.6,1.08){包层 $n_2$};
+\node[font=\scriptsize] at (1.4,0.5){纤芯 $n_1$};
+\node[font=\scriptsize,anchor=west] at (6.65,0.8){芯包界面};
+\draw[densely dashed] (-1.3,-0.4)--(0.9,-0.4);
+\draw[->,thick] ($(0,-0.4)+(210:1.75)$)--(0,-0.4);
+\draw[->,thick] (0,-0.4)--(3.297,0.8);
+\draw[->,thick] (3.297,0.8)--++(-20:3.0);
+\draw (-0.75,-0.4) arc (180:210:0.75); \node[font=\scriptsize] at ($(0,-0.4)+(195:1.05)$){$\theta_0$};
+\draw (0.85,-0.4) arc (0:20:0.85); \node[font=\scriptsize] at ($(0,-0.4)+(10:1.15)$){$\theta_1$};
+\draw[densely dashed] (3.297,0.8)--(3.297,-0.25) node[below,font=\scriptsize]{界面法线};
+\draw ($(3.297,0.8)+(270:0.6)$) arc (270:200:0.6); \node[font=\scriptsize] at ($(3.297,0.8)+(236:0.82)$){$\varphi$};
+\end{tikzpicture}
+
+{\small 端面和芯包界面上的角度。$\theta_0$、$\theta_1$ 从光纤轴（也就是端面法线）量起，$\varphi$ 从芯包界面的法线量起，$\varphi=90^\circ-\theta_1$；$\varphi$ 刚好等于临界角 $\varphi_c$ 时，对应的 $\theta_0$ 就是 $\theta_{0\max}$。}
+\end{center}
+
+代入：$\NA=\sqrt{n_1^2-n_2^2}=\sqrt{2.1904-2.1316}=\sqrt{0.0588}=0.2425$。
+
+\quad（近似式 $n_1\sqrt{2\Delta}=1.48\times\sqrt{0.02703}=0.243$，与精确值一致。）
+
+(3) 空气中 $n_0=1$，$\theta_{0\max}=\arcsin\NA=\arcsin0.2425=14.0^\circ$，全接收锥角 $2\theta_{0\max}=28.1^\circ$。
+
+(4) 临界角是折射光刚好贴着界面走（折射角 $90^\circ$）时的入射角，由折射定律 $n_1\sin\varphi_c=n_2\sin90^\circ$ 得 $\varphi_c=\arcsin\dfrac{n_2}{n_1}=\arcsin0.9865=80.6^\circ$。它接近 $90^\circ$，说明\textbf{光线要非常斜地掠过界面}才能被全反射，这正是 NA 只有 0.24 左右的原因。
+\end{exam}
+\exvar{端面浸在水里（$n_0=1.33$）：NA 只由 $n_1$、$n_2$ 决定，所以不变，变的是端面外侧的折射率，$\sin\theta_{0\max}=\NA/n_0=0.182$，接收角变小为 $10.5^\circ$。}
+
+\subsection{多模光纤的模间时延差与最高码率}\label{ex:modal}
+\noindent\textbf{题目}：上题光纤长 $L=1$\,km，用光线理论求子午光线的最大时延差 $\Delta\tau$，并估算能传输的最高码率。若长度变为 5\,km 呢？
+\exread{最快的光线沿轴走，路程是 $L$；最慢的光线贴着临界角走，路程是 $L/\sin\varphi_c=Ln_1/n_2$。两者到达时间之差就是脉冲被拉宽的量，而脉冲展宽不能超过一个码元周期 $T=1/B$，由此可以估出码率。}
+\exkao{模式色散的光线算法（第 1 章、第 3 章，\pageref{ch:pr}）。公式框见 \pageref{ry:f-delay}。}
+\begin{exam}{解答}
+第一步找最快的光线：沿轴线直走，路程 $L$，速度 $c/n_1$，最短时间 $t_{\min}=\dfrac{Ln_1}{c}$。
+
+第二步找最慢的光线：它以临界角打在界面上，与轴线的夹角是 $90^\circ-\varphi_c$，每往前走一段，实际走过的折线长度是轴向距离的 $1/\sin\varphi_c$ 倍（见下图），而 $\sin\varphi_c=n_2/n_1$，速度仍是 $c/n_1$，所以
+\[
+L/\sin\varphi_c=Ln_1/n_2\ \ (\text{折线总长}),\qquad t_{\max}=\dfrac{Ln_1}{c}\cdot\dfrac{n_1}{n_2}.
+\]
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\fill[gray!10] (0,0.7) rectangle (7.6,1.1); \fill[gray!10] (0,-0.7) rectangle (7.6,-1.1);
+\draw (0,0.7)--(7.6,0.7); \draw (0,-0.7)--(7.6,-0.7);
+\draw[->,thick,densely dashed] (0,0)--(7.6,0) node[right,font=\scriptsize,align=left]{沿轴：路程 $L$\\（最快）};
+\draw[thick] (0,-0.7)--(2.5,0.7)--(5.0,-0.7); \draw[->,thick] (5.0,-0.7)--(6.6,0.196);
+\node[right,font=\scriptsize] at (5.0,-0.9){贴临界角的光线：最慢};
+\draw[densely dotted] (2.5,0.7)--(2.5,-0.7);
+\draw ($(2.5,0.7)+(270:0.6)$) arc (270:209.25:0.6); \node[font=\scriptsize] at ($(2.5,0.7)+(239.62:0.85)$){$\varphi_c$};
+\draw (0.75,-0.7) arc (0:29.25:0.75); \node[font=\scriptsize,anchor=west] at (0.78,-0.45){$90^\circ-\varphi_c$};
+\draw[<->] (0,-1.3)--(2.5,-1.3) node[midway,below,font=\scriptsize]{轴向前进一段};
+\node[font=\scriptsize,align=center,anchor=south] at (1.0,1.12){折线长为轴向距离的 $1/\sin\varphi_c$ 倍};
+\end{tikzpicture}
+
+{\small 子午光线的最快和最慢路径（角度按示意画，没有按本题折射率的实际比例）。最慢的光线以临界角 $\varphi_c$ 打在芯包界面上，与轴线成 $90^\circ-\varphi_c$。}
+\end{center}
+
+两者相减就是脉冲被拉宽的量，所以
+\[
+\Delta\tau=\frac{Ln_1}{c}\Big(\frac{n_1}{n_2}-1\Big)\approx\frac{Ln_1\Delta}{c}.
+\]
+代入：$\dfrac{Ln_1}{c}=\dfrac{10^3\times1.48}{3\times10^8}=4.93\,\mu$s，$\dfrac{n_1}{n_2}-1=0.01370$，
+\[
+\Delta\tau=4.93\times10^{-6}\times0.01370=67.6\ \text{ns}\quad(\text{1 km}).
+\]
+一个输入脉冲到了末端被拉宽了 67.6\,ns，如果相邻两个码元的间隔比这还短，\textbf{前后两个脉冲就糊在一起}，接收端分不出 0 和 1。按课件的判据（展宽小于码元周期）：$B_{\max}\approx\dfrac{1}{\Delta\tau}=14.8$\,Mb/s。若取更严格的 $\Delta\tau\le T/2$，则 $B_{\max}\approx7.4$\,Mb/s。
+
+$L=5$\,km 时 $\Delta\tau=338$\,ns，$B_{\max}\approx3.0$\,Mb/s。时延差与长度成正比，码率与长度成反比，二者乘积（带宽距离积）约 15\,Mb/s·km。
+\end{exam}
+\exvar{课件例：$\NA=0.2714$，$n_1=1.487$，先求 $n_2=\sqrt{n_1^2-\NA^2}=1.4620$，得 84.7\,ns/km，10\,Mb/s（周期 100\,ns）传 2\,km 就重叠。改用最佳折射率分布（$g\approx2-2\Delta$）的渐变光纤，$\Delta\tau\approx\dfrac{Ln_1\Delta^2}{8c}$，$\Delta=0.0168$ 时约 0.17\,ns/km，比 84.7\,ns/km 小约 500 倍，接近三个数量级。若题目只说抛物线（$g=2$），按光线理论用 $\dfrac{Ln_1\Delta^2}{2c}$，约 0.7\,ns/km，小两个数量级（第 1 章）。}
+
+\subsection{$V$ 参数、单模条件与截止波长}\label{ex:v}
+\noindent\textbf{题目}：一根阶跃光纤芯半径 $a=4.1\um$，$\NA=0.12$。分别在 1550\nm、1310\nm、850\nm 工作时是单模还是多模？求截止波长 $\lambda_c$。850\nm 时能传哪些 LP 模？
+\exread{只要算 $V=\frac{2\pi a}{\lambda}\NA$ 和 2.405 比。$V$ 介于 2.405 和 3.832 之间时多出一个 LP$_{11}$。}
+\exkao{单模条件、LP 模截止值（第 2 章，\pageref{ch:wv}）。公式框见 \pageref{wv:f-single}。}
+\begin{exam}{解答}
+$V$ 可以理解为光纤的\textbf{归一化粗细}：芯越粗、NA 越大、波长越短，$V$ 越大，能容纳的模式就越多。2.405 是第二个模式 LP$_{11}$ 开始能传的门槛，$V$ 低于它\textbf{就只剩基模} LP$_{01}$。三个波长共用同一个分子，先把它算出来：$2\pi a\NA=2\pi\times4.1\times0.12=3.091\um$。
+\begin{itemize}
+\item 1550\nm：$V=3.091/1.55=1.99<2.405$，单模。
+\item 1310\nm：$V=3.091/1.31=2.36<2.405$，单模。
+\item 850\nm：$V=3.091/0.85=3.64$，$2.405<V<3.832$，多模，能传 LP$_{01}$ 和 LP$_{11}$ 两组模式。
+\end{itemize}
+截止波长就是让 $V$ 恰好等于 2.405 的那个波长，把 $V=2.405$ 代回定义解出 $\lambda$：$\lambda_c=\dfrac{2\pi a\NA}{2.405}=\dfrac{3.091}{2.405}=1.285\um$。波长越长 $V$ 越小，所以工作波长 $\lambda>\lambda_c$ 时光纤为单模。这和上面三个结果一致：1310\nm、1550\nm 都长于 1.285\um，850\nm 短于它。
+\end{exam}
+\exvar{要求 1310\nm 单模且留 10\% 余量（$V\le2.16$）：$a\le\dfrac{2.16\times1.31}{2\pi\times0.12}=3.75\um$。}
+
+\subsection{多模光纤的模式数}\label{ex:modes}
+\noindent\textbf{题目}：抛物线渐变折射率光纤（$g=2$），芯径 $d=50\um$，$\NA=0.2$，工作波长 1\um。估算传导模数。若是同参数的阶跃光纤呢？
+\exread{$V$ 的定义用的是芯\textbf{半径}，而题目给的是直径，所以要写成 $V=\pi d\NA/\lambda$。模数的估算式是：阶跃光纤 $V^2/2$，抛物线渐变光纤 $V^2/4$。}
+\exkao{模式数估算（第 2 章、第 3 章）。公式框见 \pageref{wv:f-count}。}
+\begin{exam}{解答}
+$V=\dfrac{\pi d\NA}{\lambda}=\dfrac{\pi\times50\times0.2}{1}=31.4$。
+
+抛物线渐变：$N\approx\dfrac{V^2}{4}=\dfrac{987}{4}\approx247$。阶跃：$N\approx\dfrac{V^2}{2}\approx493$。渐变光纤的折射率从轴心往外逐渐降低，离轴远的地方导光能力弱，\textbf{能容纳的模式只有同参数阶跃光纤的一半左右}，所以分母从 2 变成 4。
+\end{exam}
+\exvar{课件例 2.3.1：渐变光纤 $d=62.5\um$，$\NA=0.275$，$\lambda=1300\nm$，$V=41.5$，$N\approx431$。}
+
+\subsection{GRIN 自聚焦透镜的节距}\label{ex:grin}
+\noindent\textbf{题目}：自聚焦棒的折射率 $n(r)=n_0\big(1-\tfrac12Ar^2\big)$，$\sqrt A=0.33$\,mm$^{-1}$。求光线轨迹的周期（节距）$P$；要把端面上的点光源变成平行光，棒长取多少？
+\exread{傍轴光线方程给出 $r(z)=r_0\cos(\sqrt Az)+\frac{p_0}{\sqrt A}\sin(\sqrt Az)$，周期 $2\pi/\sqrt A$。四分之一节距把端面上的点变成平行光。}
+\exkao{GRIN 透镜（第 1 章）。公式框见 \pageref{ry:f-grinlens}。}
+\begin{exam}{解答}
+棒中心折射率最高，往外逐渐降低，斜着走的光线总被往轴线方向拉回来，于是\textbf{绕着轴线来回摆动}，轨迹是余弦曲线，就像单摆一样。$\cos(\sqrt Az)$ 每当 $\sqrt Az$ 增加 $2\pi$ 就重复一次，所以节距 $P=\dfrac{2\pi}{\sqrt A}=\dfrac{2\pi}{0.33}=19.0$\,mm。
+
+再看为什么四分之一节距能准直（见下图）。点光源放在端面轴上，$r_0=0$，各条光线只是出发的斜率 $p_0$ 不同，轨迹和斜率分别是
+\begin{align*}
+r&=\frac{p_0}{\sqrt A}\sin(\sqrt Az) &&\text{轨迹（}r_0=0\text{）}\\
+\frac{\dd r}{\dd z}&=p_0\cos(\sqrt Az) &&\text{斜率，正比于余弦}
+\end{align*}
+走到 $\sqrt Az=\pi/2$ 时，正弦到了最大值，斜率正比于 $\cos(\pi/2)=0$，\textbf{每条光线都恰好与轴线平行}，于是四分之一节距棒长 $P/4=4.76$\,mm，端面上的点光源从另一端出射为平行光（准直器）。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,x=1cm,y=1cm]
+\fill[gray!10] (0,-0.95) rectangle (8,0.95); \draw (0,-0.95) rectangle (8,0.95);
+\draw[dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt] (0,0)--(8.6,0) node[right,font=\scriptsize]{轴};
+\foreach \a in {0.75,0.45,-0.45,-0.75} \draw[thick,domain=0:8,samples=80] plot (\x,{\a*sin(\x*45)});
+\fill (0,0) circle (1.8pt) node[left=2pt,font=\scriptsize]{点光源};
+\foreach \z/\t in {2/{$P/4$},4/{$P/2$},8/{$P$}} {\draw[densely dotted] (\z,-0.95)--(\z,-1.2); \node[below,font=\scriptsize] at (\z,-1.2){\t};}
+\draw[<-] (2,0.77)--(2.6,1.3) node[right,font=\scriptsize]{在 $P/4$ 处所有光线都与轴平行};
+\node[font=\scriptsize] at (4,-1.85){折射率中心最高、向外降低};
+\end{tikzpicture}
+
+{\small GRIN 棒里从轴上一点出发的几条光线（示意）。光线绕轴按正弦摆动，周期就是节距 $P$；在 $P/4$ 处斜率为零，在 $P/2$ 处重新会聚到轴上。}
+\end{center}
+\end{exam}
+\exvar{半节距（9.5\,mm）成倒立实像，一个节距成正立实像，这是内窥镜中继透镜的原理。}
+
+% =====================================================================
+\section{例题组 B：损耗、功率预算与色散限制}\label{ex:B}
+
+\subsection{dB、dBm 与链路接收功率}\label{ex:db}
+\noindent\textbf{题目}：(1) 10\,mW 的激光进入 10\,km 光纤后剩 5\,mW，求衰减系数。(2) 1550\nm 链路：发射 0\dBm，光纤 50\,km（0.2\,dB/km），2 个活动连接器（每个 0.5\dB），10 个熔接点（每个 0.05\dB），求接收功率（dBm 和 µW）。
+\exread{先把功率换成 dBm，损耗全部用 dB 相加减。}
+\exkao{dB 运算（第 3 章，\pageref{ch:pr}；第 0 章 §\ref{p:db}）。公式框见 \pageref{pr:f-db}。}
+\begin{exam}{解答}
+(1) $P_{\rm in}=10\lg\dfrac{10\,\mathrm{mW}}{1\,\mathrm{mW}}=10\dBm$，$P_{\rm out}=10\lg5=7\dBm$，总损耗 $3\dB$，$\alpha=\dfrac{3\dB}{10\,\mathrm{km}}=0.3$\,dB/km。
+
+这里 dBm 是以 1\,mW 为基准的功率对数，功率乘以几倍，在 dB 里就变成加上几 dB，所以\textbf{整条链路的计算只剩加减}。
+
+(2) 把沿途每一处损耗都按 dB 加起来，总损耗 $=50\times0.2+2\times0.5+10\times0.05=10+1+0.5=11.5\dB$。
+
+接收功率 $=0-11.5=-11.5\dBm=10^{-1.15}\,\mathrm{mW}=70.8\,\mu$W。
+\end{exam}
+\exvar{接收机灵敏度 $-28\dBm$，留 3\dB 余量，光纤最多再加 $(28-3-11.5)/0.2=67.5$\,km，总长约 117\,km（未计接头增加）。}
+
+\subsection{功率预算求最大中继距离}\label{ex:budget}
+\noindent\textbf{题目}：按最坏值设计法：发送机最小平均发送功率 $P_S=-3\dBm$，接收机最差灵敏度 $P_R=-28\dBm$，设备富余度 $M_e=3\dB$，两个活动连接器各 $0.5\dB$，光通道代价 $P_P=1\dB$，线路富余度 $M_C=3\dB$，光纤衰减 $\alpha_f=0.22$\,dB/km，熔接损耗折合 $\alpha_j=0.03$\,dB/km。求损耗限制的最大中继距离。
+\exread{从发送到接收一共能花掉多少 dB，先扣掉所有固定开销，剩下的再按每公里的损耗来分，就得到能走多远。}
+\exkao{功率预算公式（第 6 章，\pageref{ch:dv}）\kj{波7}{28}。公式框见 \pageref{dv:f-lmax}。}
+\begin{exam}{解答}
+分子是可以花在光纤上的 dB 数：$P_S-P_R$ 是从发送到接收总共允许损失多少，再依次扣掉设备富余度、两个连接器（$\alpha_c$ 是每个连接器的损耗）、光通道代价和线路富余度这些\textbf{与长度无关的开销}。分母是每公里要花掉的 dB 数，即光纤衰减加上折合到每公里的熔接损耗。两者相除就是能走多少公里：
+\[
+L_{\max}=\frac{P_S-P_R-M_e-2\alpha_c-P_P-M_C}{\alpha_f+\alpha_j}
+=\frac{-3-(-28)-3-1-1-3}{0.22+0.03}=\frac{17}{0.25}=68\ \text{km}.
+\]
+\end{exam}
+\exvar{换成 1310\nm（$\alpha_f=0.36$\,dB/km）：$17/0.39=43.6$\,km。实际中继距离取损耗限制和色散限制中较小的一个。}
+
+\subsection{色散限制的传输距离}\label{ex:displim}
+\noindent\textbf{题目}：G.652 光纤在 1550\nm 的色散系数 $D=17$\,ps/(nm·km)，光源谱宽 $\Delta\lambda=0.1\nm$，码率 $B=10$\,Gb/s。按 $BL<\dfrac{1}{4D\Delta\lambda}$ 估算色散限制的最大距离。
+\exread{色散展宽 $\sigma=D\Delta\lambda L$，要求它小于码元周期的四分之一。注意 ps、nm、km 成套使用。}
+\exkao{色散限制（第 3 章、第 6 章）\kj{波7}{30}。公式框见 \pageref{dv:f-bl}。}
+\begin{exam}{解答}
+色散系数 $D$ 的意思是，谱宽 1\,nm 的光每走 1\,km，最快和最慢的波长成分到达时间相差 $D$ 皮秒。光源有 0.1\,nm 谱宽，所以每公里的展宽是 $D\Delta\lambda=17\times0.1=1.7$\,ps/km$=1.7\times10^{-12}$\,s/km。题目的判据要求总展宽 $D\Delta\lambda L$ 小于码元周期 $1/B$ 的四分之一，把它整理成 $L$ 的不等式：
+\[
+L<\frac{1}{4BD\Delta\lambda}=\frac{1}{4\times10^{10}\times1.7\times10^{-12}}\ \text{km}=\frac{1}{0.068}\ \text{km}=14.7\ \text{km}.
+\]
+\end{exam}
+\exvar{改用色散位移光纤（1550\nm 处 $D\approx2$）：$L<125$\,km。改到 1310\nm 零色散附近，色散限制主要来自色散斜率和 PMD。}
+
+\subsection{EDFA 的增益与噪声系数}\label{ex:edfa}
+\noindent\textbf{题目}：链路末端收到 10\,µW 的信号，经增益 30\dB 的 EDFA 前置放大后送进接收机。求放大后的功率。若输入光信噪比为 40\dB，噪声系数 $NF=5\dB$，输出光信噪比约为多少？
+\exread{dBm 加 dB 得 dBm。噪声系数是输入信噪比与输出信噪比之比，dB 下直接相减。}
+\exkao{EDFA（第 6 章）\kj{波6}{68}。公式框见 \pageref{dv:f-edfa}。}
+\begin{exam}{解答}
+$P_{\rm in}=10\lg\dfrac{10\,\mu\mathrm W}{1\,\mathrm{mW}}=-20\dBm$，$P_{\rm out}=-20+30=10\dBm=10$\,mW。
+
+放大器在放大信号的同时会加进自发辐射噪声，所以\textbf{放大后的信噪比只会变差}，噪声系数就是用来衡量变差多少的：它定义为输入信噪比除以输出信噪比，取 dB 后变成相减。$\mathrm{SNR}_{\rm out}=\mathrm{SNR}_{\rm in}-NF=40-5=35\dB$。理想 EDFA 的噪声系数极限是 3\dB。
+\end{exam}
+
+\subsection{LED 与光纤的耦合效率}\label{ex:led}
+\noindent\textbf{题目}：朗伯型 LED（输出 1\,mW）直接对准 $\NA=0.2$ 的多模光纤，发光面小于芯径。求最大耦合效率和进入光纤的功率。
+\exread{朗伯源的总功率 $\pi BA$，接收锥内的功率 $\pi BA\sin^2\theta_{0\max}$，比值就是 $\NA^2$。}
+\exkao{光源耦合（第 4 章，\pageref{ch:cn}）\kj{波3a}{23}。公式框见 \pageref{cn:f-led}。}
+\begin{exam}{解答}
+朗伯型光源往各个方向都发光，正前方最亮，越斜越暗，而光纤只接得住与轴线夹角小于 $\theta_{0\max}$ 的那一小锥光（见下图）。前面提示里的两个功率都是对角度积分得到的，二者相除正好得到 $\sin^2\theta_{0\max}$，在空气中它就是 $\NA^2$：
+\[
+\eta_{\max}=\frac{\pi BA\sin^2\theta_{0\max}}{\pi BA}=\sin^2\theta_{0\max}=\NA^2 .
+\]
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\fill[gray!35] (-0.12,-0.3) rectangle (0,0.3); \node[left,font=\scriptsize] at (-0.15,0){LED};
+\draw[thick] (0,0) .. controls (0.6,0.9) and (1.6,0.75) .. (1.75,0) .. controls (1.6,-0.75) and (0.6,-0.9) .. (0,0);
+\node[font=\scriptsize] at (0.9,0.95){朗伯型发光};
+\fill[gray!10] (2.0,-0.8) rectangle (5.4,0.8); \draw (2.0,-0.8) rectangle (5.4,0.8);
+\fill[gray!25] (2.0,-0.35) rectangle (5.4,0.35);
+\node[right,font=\scriptsize] at (5.45,0){光纤};
+\draw[densely dotted] (0,0)--(2.0,0.493); \draw[densely dotted] (0,0)--(2.0,-0.493);
+\draw (0.9,0) arc (0:-13.86:0.9); \draw (0.93,-0.1)--(1.35,-0.85) node[below,font=\scriptsize]{$\theta_{0\max}$};
+\draw[dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt] (0,0)--(2.0,0);
+\end{tikzpicture}
+
+{\small 发光面紧贴光纤端面时，只有点线之间（与轴夹角小于 $\theta_{0\max}$）的那一锥光能被光纤接住。}
+\end{center}$\eta_{\max}=\NA^2=0.2^2=4\%$，即 $-14.0\dB$。进入光纤的功率 $1\,\mathrm{mW}\times0.04=40\,\mu$W（$-14\dBm$）。
+\end{exam}
+\exvar{LED 发光面比芯大时还要再乘面积比 $(a/r_s)^2$；端面加球透镜可把多模耦合效率从约 24\% 提高到 60\% 以上。}
+
+\subsection{单模光纤对接的横向错位损耗}\label{ex:offset}
+\noindent\textbf{题目}：两根相同单模光纤对接，模场半径 $w_0=5.2\um$，横向错位 $d=1\um$，不计倾斜和间隙。求连接损耗。
+\exread{单模光纤的光斑是高斯形，两个高斯光斑错开后的重叠积分给出 $\exp[-(d/w_0)^2]$，换成 dB 就是 $4.34(d/w_0)^2$。}
+\exkao{单模连接损耗（第 4 章）\kj{波3a}{39}。公式框见 \pageref{cn:f-sm}。}
+\begin{exam}{解答}
+错位越大，两个光斑重叠得越少，能进入对面纤芯的光就越少。\textbf{损耗只取决于错位与光斑半径之比} $d/w_0$，代入前面提示里的式子：
+\[
+\alpha=4.34\Big(\frac{d}{w_0}\Big)^2=4.34\times\Big(\frac{1}{5.2}\Big)^2=0.16\dB.
+\]
+\end{exam}
+\exvar{要求损耗小于 0.1\dB，错位须小于 $w_0\sqrt{0.1/4.34}=0.79\um$。这就是熔接机必须做纤芯对准的原因。}
+
+\subsection{拉丝速度}\label{ex:draw}
+\noindent\textbf{题目}：预制棒直径 $D=30$\,mm，送棒速度 $v_f=1$\,mm/min，要拉出外径 125\um 的光纤，拉丝速度应为多少？
+\exread{熔融区前后玻璃体积流量守恒：$D^2v_f=d^2v_d$。}
+\exkao{拉丝工艺（第 4 章）\kj{波3b}{16}。公式框见 \pageref{cn:f-draw}。}
+\begin{exam}{解答}
+每分钟送进炉子的玻璃有多少，拉出来的光纤里就得有多少，体积等于截面积乘长度，截面积又与直径的平方成正比，所以粗棒慢慢送、细纤快快拉，\textbf{速度之比等于直径之比的平方}：
+\[
+v_d=v_f\Big(\frac{D}{d}\Big)^2=1\ \text{mm/min}\times\Big(\frac{30}{0.125}\Big)^2=57\,600\ \text{mm/min}=57.6\ \text{m/min}.
+\]
+\end{exam}
+
+% =====================================================================
+\section{例题组 C：偏振与器件}\label{ex:C}
+
+\subsection{双折射与拍长}\label{ex:beat}
+\noindent\textbf{题目}：熊猫型保偏光纤在 1550\nm 的模双折射 $B=5\times10^{-4}$，求拍长。普通单模光纤 $B\approx10^{-7}$ 时呢？
+\exread{拍长是两偏振分量相位差变化 $2\pi$ 所需长度：$L_B=2\pi/\Delta\beta=\lambda/B$。}
+\exkao{线双折射（第 3 章，\pageref{ch:pr}）\kj{波2}{52}。公式框见 \pageref{pr:f-lb}。}
+\begin{exam}{解答}
+模双折射 $B$ 是两个偏振方向的有效折射率之差，两者的传播常数差等于 $B$ 乘以 $2\pi/\lambda$；相位差每走 $L_B$ 累积 $2\pi$，由此解出拍长：
+\[
+\Delta\beta=2\pi B/\lambda,\qquad\Delta\beta\,L_B=2\pi\quad\Longrightarrow\quad L_B=2\pi/\Delta\beta=\lambda/B .
+\]
+
+保偏光纤：$L_B=\dfrac{\lambda}{B}=\dfrac{1.55\times10^{-6}}{5\times10^{-4}}=3.1$\,mm。
+
+普通单模光纤：$L_B=\dfrac{1.55\times10^{-6}}{10^{-7}}=15.5$\,m。
+\end{exam}
+\exvar{拍长远小于外界扰动的特征长度时，扰动来不及把一个偏振的能量搬到另一个偏振上，所以 $L_B$ 越短保偏能力越强。}
+
+\subsection{2×2 熔锥耦合器}\label{ex:coupler}
+\noindent\textbf{题目}：(1) 耦合系数 $\kappa=0.5$\,mm$^{-1}$，求 3\dB 耦合器和全耦合（100\% 转移）的耦合长度。(2) 端口 1 输入 $P_0=1$\,mW，测得直通端（端口 2）$P_2=0.48$\,mW，耦合端（端口 3）$P_3=0.47$\,mW，与输入同侧的端口 4 漏出 $P_4=1$\,nW。求分光比、附加损耗、两路插入损耗和隔离度（方向性）。
+\exread{耦合模理论：$P_2=P_0\cos^2\kappa z$，$P_3=P_0\sin^2\kappa z$，功率在两根光纤间来回交换。端口编号和功率下标与第 6 章一致：输入记 $P_0$，其余端口的下标就是端口号。器件指标都是功率比取 dB。}
+\exkao{耦合器（第 6 章，\pageref{ch:dv}）。公式框见 \pageref{dv:f-cmt}、\pageref{dv:f-cpara}。}
+\begin{exam}{解答}
+四个端口的位置见第 \ref{ch:dv} 章的 2$\times$2 熔锥耦合器示意图。
+
+(1) 3\dB 耦合器要把光平分到两个输出口，即 $\cos^2\kappa L=\sin^2\kappa L=1/2$，最短的解是 $\kappa L=\pi/4$，$L=\dfrac{\pi}{4\times0.5}=1.57$\,mm；全耦合要求直通端的光全部转走，$\cos^2\kappa L=0$，即 $\kappa L=\pi/2$，$L=3.14$\,mm。
+
+(2) 这几个指标各回答一个问题：分光比看光在两个输出口之间分得均不均；附加损耗看器件自己吃掉了多少光（输出总和比输入少了多少）；插入损耗看从输入到某一个输出口损失了多少；隔离度看有多少光跑到了不该去的、与输入同侧的端口 4。它们\textbf{都是功率比}，取 $10\lg$ 后写成正的 dB 数。
+
+分光比 $CR=\dfrac{P_3}{P_2+P_3}=\dfrac{0.47}{0.95}=49.5\%$（耦合端）。
+
+附加损耗 $EL=-10\lg\dfrac{P_2+P_3}{P_0}=10\lg\dfrac{1}{0.95}=0.22\dB$。
+
+插入损耗：$1\to2$ 为 $IL_2=10\lg\dfrac{1}{0.48}=3.19\dB$；$1\to3$ 为 $IL_3=10\lg\dfrac{1}{0.47}=3.28\dB$。
+
+隔离度（方向性）$D=-10\lg\dfrac{P_4}{P_0}=10\lg\dfrac{1\,\mathrm{mW}}{1\,\mathrm{nW}}=60\dB$。
+\end{exam}
+
+\subsection{法拉第效应电流传感器}\label{ex:faraday}
+\noindent\textbf{题目}：光纤绕在通电导线上 $N=10$ 圈，石英的维尔德常数取 $V_d=6.8\times10^{-7}$\,rad/A（即 $\mu_0\times0.54$\,rad/(T·m)，1550\nm）。导线电流 1000\,A 时，线偏振光的偏振面转多少？
+\exread{法拉第转角等于维尔德常数乘磁场沿光路的线积分；光纤绕导线一圈的线积分由安培环路定理正好是 $I$，所以 $\theta=V_dNI$，与绕圈的形状和位置无关。}
+\exkao{偏振调制型传感器（第 7 章，\pageref{ch:ss}）\kj{感4}{57-59}。公式框见 \pageref{ss:f-current}。}
+\begin{exam}{解答}
+光每绕导线一圈，磁场沿光路的积分就是 $I$，绕 $N$ 圈就是 $NI$，再乘维尔德常数就是转角：
+\[
+\theta=V_dNI=6.8\times10^{-7}\times10\times1000=6.8\times10^{-3}\ \text{rad}=0.39^\circ.
+\]
+转角很小，所以\textbf{要多绕圈}，并用偏振分束、差分检测提高信噪比；光纤本身的弯曲双折射会干扰测量，要用低双折射光纤或旋转光纤。
+\end{exam}
+
+% =====================================================================
+\section{例题组 D：光纤光栅}\label{ex:D}
+
+\subsection{由布拉格波长求光栅周期和掩模周期}\label{ex:period}
+\noindent\textbf{题目}：要在有效折射率 $\neff=1.447$ 的光纤上写 $\lamB=1550\nm$ 的 FBG。求光栅周期 $\Lambda$；用相位掩模法写入时掩模的周期；若改用 244\nm 紫外光的全息干涉法，两光束的半夹角 $\theta$ 是多少？
+\exread{三条式子：$\lamB=2\neff\Lambda$；相位掩模 $\pm1$ 级干涉条纹周期是掩模周期的一半；全息法条纹周期 $\lambda_{uv}/(2\sin\theta)$。}
+\exkao{FBG 制备（第 8 章，\pageref{ch:fg}）\kj{感3a}{14-15}。公式框见 \pageref{fg:f-bragg}、\pageref{fg:f-mask}。}
+\begin{exam}{解答}
+$\Lambda=\dfrac{\lamB}{2\neff}=\dfrac{1550}{2\times1.447}=535.6\nm$。
+
+紫外光穿过相位掩模后分成 $+1$ 级和 $-1$ 级两束（见下图 (a)），它们交叉干涉形成的明暗条纹周期是掩模周期的一半，这些条纹就是写进光纤的光栅。所以\textbf{掩模要做成光栅周期的两倍}：相位掩模周期 $\Lambda_{pm}=2\Lambda=1071\nm$。
+
+全息法里两束紫外光以半夹角 $\theta$ 相交（见下图 (b)，$\theta$ 从光纤的法线量起），条纹周期 $\lambda_{uv}/(2\sin\theta)$ 要等于 $\Lambda$，反解出 $\sin\theta$：
+\[
+\lambda_{uv}/(2\sin\theta)=\Lambda\quad\Longrightarrow\quad\sin\theta=\dfrac{\lambda_{uv}}{2\Lambda}=\dfrac{244}{1071.2}=0.228,\qquad\theta=13.2^\circ .
+\]
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\begin{scope}
+\fill[gray!12] (-2.2,-1.25) rectangle (2.2,-0.95); \draw (-2.2,-1.25) rectangle (2.2,-0.95);
+\node[right,font=\scriptsize] at (2.2,-1.1){光纤};
+\draw[thick] (-2.0,0.4)--(2.0,0.4);
+\foreach \x in {-1.8,-1.4,...,1.8} \fill (\x,0.4) rectangle ++(0.2,0.1);
+\node[right,font=\scriptsize] at (2.05,0.45){相位掩模，周期 $\Lambda_{pm}$};
+\foreach \x in {-0.6,0,0.6} \draw[->] (\x,1.3)--(\x,0.55);
+\node[above,font=\scriptsize] at (0,1.3){紫外光};
+\draw[->,thick] (0,0.35)--(-0.9,-0.9) node[left,font=\scriptsize]{$-1$ 级};
+\draw[->,thick] (0,0.35)--(0.9,-0.9) node[right,font=\scriptsize]{$+1$ 级};
+\node[font=\scriptsize] at (0,-1.6){条纹周期 $\Lambda=\Lambda_{pm}/2$};
+\node at (0,-2.1){(a) 相位掩模法};
+\end{scope}
+\begin{scope}[shift={(7.4,0)}]
+\fill[gray!12] (-2.2,-1.25) rectangle (2.2,-0.95); \draw (-2.2,-1.25) rectangle (2.2,-0.95);
+\node[right,font=\scriptsize] at (2.2,-1.1){光纤};
+\draw[densely dashed] (0,-0.95)--(0,1.3) node[above,font=\scriptsize]{光纤的法线};
+\draw[->,thick] ($(0,-0.95)+(103.2:2.3)$)--(0,-0.95);
+\draw[->,thick] ($(0,-0.95)+(76.8:2.3)$)--(0,-0.95);
+\node[left,font=\scriptsize] at ($(0,-0.95)+(103.2:2.3)$){紫外光束 1};
+\node[right,font=\scriptsize] at ($(0,-0.95)+(76.8:2.3)$){紫外光束 2};
+\draw ($(0,-0.95)+(90:1.2)$) arc (90:103.2:1.2); \node[font=\scriptsize] at ($(0,-0.95)+(97:1.5)$){$\theta$};
+\draw ($(0,-0.95)+(90:1.0)$) arc (90:76.8:1.0); \node[font=\scriptsize] at ($(0,-0.95)+(83:1.3)$){$\theta$};
+\node[font=\scriptsize] at (0,-1.6){条纹周期 $\lambda_{uv}/(2\sin\theta)$};
+\node at (0,-2.1){(b) 全息干涉法};
+\end{scope}
+\end{tikzpicture}
+
+{\small 两种写入方法的光路示意。(a) 掩模把紫外光分成 $\pm1$ 级，两束在光纤处交叉干涉；(b) 两束紫外光各与光纤法线成 $\theta$ 角相交（半夹角 $\theta$），干涉条纹沿光纤轴排列。}
+\end{center}
+\end{exam}
+
+\subsection{FBG 的峰值反射率与带宽}\label{ex:refl}
+\noindent\textbf{题目}：均匀 FBG，折射率调制幅度 $\delta n=2\times10^{-4}$（取模场重叠因子为 1），长 $L=10$\,mm，$\lamB=1550\nm$，$\neff=1.447$。求耦合系数、峰值反射率和反射主峰的全宽（两个第一零点之间）。
+\exread{$\kappa=\pi\delta n/\lambda$；峰值 $R=\tanh^2(\kappa L)$；主峰全宽 $\Delta\lambda_0=\dfrac{\lamB^2}{\pi\neff L}\sqrt{(\kappa L)^2+\pi^2}$。光栅越长越窄，调制越深越宽。}
+\exkao{耦合模理论结果（第 8 章）。公式框见 \pageref{fg:f-cmt}。}
+\begin{exam}{解答}
+$\kappa=\dfrac{\pi\delta n}{\lambda}=\dfrac{\pi\times2\times10^{-4}}{1.55\times10^{-6}}=405\,\mathrm{m^{-1}}$，$\kappa L=4.05$。
+
+$\kappa$ 表示每米光栅能把多少前向光转成反向光，$\kappa L$ 就是整根光栅的总反射本领，它是一个无量纲数。$\kappa L$ 越大反射越强，$\kappa L=2$ 时峰值反射率已超过 90\%，这里 $\kappa L$ 有 4 以上，所以\textbf{这根光栅几乎全反射}：$R=\tanh^2(4.05)=0.9988\approx99.9\%$。
+
+$\Delta\lambda_0=\dfrac{(1.55\times10^{-6})^2}{\pi\times1.447\times0.01}\sqrt{4.05^2+\pi^2}=5.29\times10^{-11}\times5.13\ \mathrm m=0.27\nm$。
+\end{exam}
+\exvar{弱光栅（$\kappa L\ll\pi$）：$R\approx(\kappa L)^2$，带宽近似 $\lamB^2/(\neff L)$，只由长度决定。}
+
+\subsection{FBG 的应变与温度响应}\label{ex:fbgst}
+\noindent\textbf{题目}：1550\nm 的 FBG 粘在构件上，构件受拉产生 500\ue，同时温度升高 20\,°C。取 $p_e=0.22$，温度系数 $\frac{1}{\lamB}\frac{\Delta\lamB}{\Delta T}=6.7\times10^{-6}$/°C。求布拉格波长的总漂移。
+\exread{$\dfrac{\Delta\lamB}{\lamB}=(1-p_e)\varepsilon+(\alpha+\xi)\Delta T$，两项线性叠加。}
+\exkao{FBG 传感模型（第 8 章）\kj{感3b}{17-18}。公式框见 \pageref{fg:f-sense}。}
+\begin{exam}{解答}
+应变项：$\Delta\lambda_\varepsilon=(1-0.22)\times500\times10^{-6}\times1550\nm=0.605\nm$（即约 1.2\,pm/\ue）。
+
+温度项：$\Delta\lambda_T=6.7\times10^{-6}\times20\times1550\nm=0.208\nm$（约 10.4\,pm/°C）。
+
+总漂移 $\Delta\lamB=0.605+0.208=0.81\nm$。只看一个光栅分不出这 0.81\nm 里哪些来自应变、哪些来自温度，这就是\textbf{交叉敏感}。
+\end{exam}
+
+\subsection{双光栅矩阵法解耦温度与应变}\label{ex:matrix}
+\noindent\textbf{题目}：两个 FBG 并排粘贴，标定得到：FBG1 的应变、温度系数为 $K_{\varepsilon1}=1.2$\,pm/\ue、$K_{T1}=10$\,pm/°C；FBG2（特殊封装）为 $K_{\varepsilon2}=0.4$\,pm/\ue、$K_{T2}=30$\,pm/°C。测得 $\Delta\lambda_1=510$\,pm，$\Delta\lambda_2=570$\,pm。求应变和温度变化。
+\exread{两个未知数、两条线性方程，写成矩阵求逆。两个光栅的系数之比必须不同，行列式才不为零；比值越接近，解越不稳。}
+\exkao{交叉敏感的解决（第 8 章）。公式框见 \pageref{fg:f-matrix}。}
+\begin{exam}{解答}
+每个光栅的波长漂移都是应变贡献加温度贡献，两个光栅各写一条，就是下面的矩阵方程。解二元一次方程组可以用\textbf{克拉默法则}：先算系数行列式 $D$，再把对应的一列换成测量值，算出的行列式除以 $D$ 就是解。
+\[
+\begin{pmatrix}\Delta\lambda_1\\ \Delta\lambda_2\end{pmatrix}=
+\begin{pmatrix}K_{\varepsilon1}&K_{T1}\\ K_{\varepsilon2}&K_{T2}\end{pmatrix}
+\begin{pmatrix}\varepsilon\\ \Delta T\end{pmatrix},\qquad
+D=K_{\varepsilon1}K_{T2}-K_{T1}K_{\varepsilon2}=1.2\times30-10\times0.4=32.
+\]
+\[
+\varepsilon=\frac{K_{T2}\Delta\lambda_1-K_{T1}\Delta\lambda_2}{D}=\frac{30\times510-10\times570}{32}=300\ \mu\varepsilon,
+\]
+\[
+\Delta T=\frac{K_{\varepsilon1}\Delta\lambda_2-K_{\varepsilon2}\Delta\lambda_1}{D}=\frac{1.2\times570-0.4\times510}{32}=15\ ^\circ\mathrm C.
+\]
+最后代回去检验一下：FBG1 应漂 $1.2\times300+10\times15=510$\,pm，FBG2 应漂 $0.4\times300+30\times15=570$\,pm，都与测量值相符。
+\end{exam}
+\exvar{最简单的特例：FBG2 松套在管里不受力（$K_{\varepsilon2}=0$），它只测温度，再从 FBG1 中扣掉温度项。}
+
+\subsection{长周期光栅的谐振波长}\label{ex:lpfg}
+\noindent\textbf{题目}：LPFG 周期 $\Lambda=500\um$，纤芯模与某阶包层模的有效折射率差 $n_{co}-n_{cl}=3.1\times10^{-3}$。求谐振波长，并说明它与 FBG 的区别。
+\exread{LPFG 把纤芯模耦合到\textbf{同向}的包层模，相位匹配 $\lambda=(n_{co}-n_{cl})\Lambda$；FBG 耦合到反向的纤芯模，$\lambda=2\neff\Lambda$。}
+\exkao{LPFG（第 8 章）。公式框见 \pageref{fg:f-bragg}。}
+\begin{exam}{解答}
+$\lambda=(n_{co}-n_{cl})\Lambda=3.1\times10^{-3}\times500\um=1.55\um$。
+
+两者的区别在于，FBG 周期约 0.5\um，反射一个窄峰；LPFG 周期有几百微米，没有反射，透射谱上出现若干个较宽的损耗谷，每个谷对应一个包层模。\textbf{包层模摸得到光纤外面}，所以 LPFG 对外界折射率和弯曲很敏感，温度灵敏度也比 FBG 大。
+\end{exam}
+
+% =====================================================================
+\section{例题组 E：干涉仪}\label{ex:E}
+
+\subsection{MZ 干涉仪的应变与温度相位灵敏度}\label{ex:mz}
+\noindent\textbf{题目}：MZ 干涉仪传感臂长 $L=1$\,m，$\lambda=1550\nm$，$n=1.45$，$p_e=0.22$。(1) 传感臂受 1\ue 的轴向应变，相位变化多少？(2) 温度升高 0.1\,°C，取 $\frac1\phi\frac{\dd\phi}{\dd T}=0.71\times10^{-5}$/°C，相位变化多少？
+\exread{$\phi=\beta L$，$\beta=k_0n$。应变同时拉长光纤并通过弹光效应改变 $n$，净效果 $\Delta\phi=\beta L(1-p_e)\varepsilon$。}
+\exkao{相位调制机理（第 9 章，\pageref{ch:if}）\kj{感4}{7-9}。公式框见 \pageref{if:f-dphi}。}
+\begin{exam}{解答}
+先算每米光纤积累多少相位：$\beta=\dfrac{2\pi n}{\lambda}=\dfrac{2\pi\times1.45}{1.55\times10^{-6}}=5.88\times10^6$\,rad/m。
+
+(1) 拉伸让光纤变长，相位按 $\varepsilon$ 增加；同时弹光效应让折射率略微变小，抵掉其中的 $p_e$ 那一部分，净剩 $(1-p_e)$：$\Delta\phi=\beta L(1-p_e)\varepsilon=5.88\times10^6\times1\times0.78\times10^{-6}=4.6$\,rad。
+
+(2) $\Delta\phi=\beta L\times0.71\times10^{-5}\times\Delta T=5.88\times10^6\times0.71\times10^{-5}\times0.1=4.2$\,rad（每米每度约 42\,rad）。
+
+可见 0.1\,°C 的温度漂移就和 1\ue 的信号一样大，所以\textbf{参考臂要放在同样的温度环境里}，或者只测交流（振动、声音）信号。
+\end{exam}
+\exvar{课件给的 103\,rad/(°C·m) 页上没写波长，它是用 $0.71\times10^{-5}$/°C 按 633\nm 算出来的值（$\beta$ 与 $1/\lambda$ 成正比），换到 1550\nm 就是这里的 42。第 9 章用 $\dd n/\dd T=10^{-5}$ 估出 44\,rad/(m·°C)，两者的差别来自系数取值，考试按题目给的系数算。}
+
+\subsection{光纤陀螺的 Sagnac 相移}\label{ex:sagnac}
+\noindent\textbf{题目}：光纤陀螺线圈长 $L=2$\,km，直径 $D=15$\,cm，$\lambda=1550\nm$。载体以 $\Omega=1^\circ/\mathrm h=4.85\times10^{-6}$\,rad/s 转动，求 Sagnac 相移，并和第 9 章例题（1\,km、10\,cm 线圈测地球自转）比较。
+\exread{$\Delta\phi=\dfrac{8\pi AN}{\lambda c}\Omega$，$N$ 圈、每圈面积 $A=\pi D^2/4$，又 $L=N\pi D$，所以 $\Delta\phi=\dfrac{2\pi LD}{\lambda c}\Omega$。}
+\exkao{Sagnac 干涉仪（第 9 章）。公式框见 \pageref{if:f-sagnac}。}
+\begin{exam}{解答}
+提示里的化简只用了一步：先算 $N$ 圈的总面积，再代进 $8\pi AN$ 就得到 $2\pi LD$，
+\[
+AN=\dfrac{\pi D^2}{4}\cdot\dfrac{L}{\pi D}=\dfrac{LD}{4}\quad\Longrightarrow\quad 8\pi AN=2\pi LD .
+\]
+这样只需知道线圈总长和直径，不必先算圈数。
+\[
+\Delta\phi=\frac{2\pi LD}{\lambda c}\Omega=\frac{2\pi\times2000\times0.15}{1.55\times10^{-6}\times3\times10^8}\times4.85\times10^{-6}
+=\frac{1885}{465}\times4.85\times10^{-6}=2.0\times10^{-5}\ \text{rad}.
+\]
+转速只有地球自转的 1/15，但线圈的 $LD$ 是第 9 章例题的 3 倍，所以相移只小了约 5 倍（那里是 $9.8\times10^{-5}$\,rad）。信号极小，所以要用很长的光纤线圈，并\textbf{工作在正交点}（加相位偏置）上检测。
+\end{exam}
+
+\subsection{光纤 FP 传感器的自由谱区与腔长解调}\label{ex:fp}
+\noindent\textbf{题目}：空气腔光纤 FP 传感器腔长 $L=100\um$，在 1550\nm 附近观察反射谱。求自由谱区 FSR；腔长变化 10\nm 时，干涉谷移动多少？
+\exread{相邻干涉级次的波长间隔 $\mathrm{FSR}=\lambda^2/(2nL)$；同一级次满足 $2nL=m\lambda$，所以 $\Delta\lambda/\lambda=\Delta L/L$。}
+\exkao{FP 干涉仪（第 9 章）。公式框见 \pageref{if:f-fp}。}
+\begin{exam}{解答}
+$\mathrm{FSR}=\dfrac{\lambda^2}{2nL}=\dfrac{(1.55\times10^{-6})^2}{2\times1\times10^{-4}}=1.2\times10^{-8}\ \mathrm m=12\nm$。
+
+再看腔长变化。盯住某一个干涉谷，它的级次 $m$ 是固定的整数，$2nL=m\lambda$ 两边取相对变化，腔长变长多少比例，谷的波长就变长多少比例：
+\[
+2nL=m\lambda\ \ (m\ \text{固定})\quad\Longrightarrow\quad\frac{\Delta\lambda}{\lambda}=\frac{\Delta L}{L},\qquad
+\Delta\lambda=\lambda\dfrac{\Delta L}{L}=1550\nm\times\dfrac{10\nm}{100\um}=0.155\nm .
+\]
+
+腔长只变了万分之一，谷却移动了 0.155\nm，用光谱仪很容易看出来，\textbf{FP 传感器正是因此能测纳米级位移}。
+\end{exam}
+
+% =====================================================================
+\section{例题组 F：分布式传感与组网}\label{ex:F}
+
+\subsection{OTDR 的定位、空间分辨率与重复频率}\label{ex:otdr}
+\noindent\textbf{题目}：OTDR 脉宽 $\tau=10$\,ns，光纤群折射率 $n=1.468$。(1) 空间分辨率；(2) 某反射峰在发出脉冲后 100\,µs 到达，在哪里？(3) 测 50\,km 光纤，脉冲重复频率最高多少？(4) 曲线上 A、B 两点相距 10\,km，读数差 2.0\dB（仪器已折算成单程），求衰减系数。
+\exread{光要走\textbf{来回}，所以所有距离公式里都有一个 2：$z=\frac{ct}{2n}$，$\Delta z=\frac{c\tau}{2n}$。重复频率的限制也来自这里，下一个脉冲要等上一个脉冲从光纤末端的回波都回来了才能发。}
+\exkao{OTDR（第 10 章，\pageref{ch:ds}；第 5 章）。公式框见 \pageref{ds:f-otdr}。}
+\begin{exam}{解答}
+(1) $\Delta z=\dfrac{c\tau}{2n}=\dfrac{3\times10^8\times10^{-8}}{2\times1.468}=1.02$\,m。
+
+(2) $z=\dfrac{ct}{2n}=\dfrac{3\times10^8\times10^{-4}}{2.936}=10.2$\,km。
+
+(3) $f\le\dfrac{c}{2nL}=\dfrac{3\times10^8}{2.936\times5\times10^4}=2.04$\,kHz。
+
+(4) $\alpha=\dfrac{2.0\dB}{10\,\mathrm{km}}=0.2$\,dB/km。
+\end{exam}
+\exvar{加大脉宽能提高回波能量，动态范围更大、测得更远，但空间分辨率会变差，所以二者要折中。}
+
+\subsection{布里渊频移与应变}\label{ex:botdr}
+\noindent\textbf{题目}：石英光纤 $n=1.45$，声速 $V_a=5960$\,m/s，泵浦 1550\nm。(1) 求布里渊频移；(2) 应变系数 493\,MHz/\%，温度不变时测得某处频移增加 25\,MHz，求该处应变；(3) 若该段光纤没有受力，同样 25\,MHz 对应升温多少（取 1\,MHz/°C）？
+\exread{布里渊散射是光被声波光栅反射，带多普勒频移 $\nu_B=2nV_a/\lambda$。1\% 应变 $=10^4\ue$，所以 493\,MHz/\% 就是 0.0493\,MHz/\ue。}
+\exkao{BOTDR（第 10 章）\kj{感5}{60}。公式框见 \pageref{ds:f-brillouin}。}
+\begin{exam}{解答}
+(1) $\nu_B=\dfrac{2nV_a}{\lambda}=\dfrac{2\times1.45\times5960}{1.55\times10^{-6}}=1.115\times10^{10}$\,Hz $=11.15$\,GHz。
+
+(2) $\varepsilon=\dfrac{25}{0.0493}=507\ue\approx0.05\%$。
+
+(3) $\Delta T=25/1=25$\,°C。同一个频移既可能来自应变，也可能来自温度，所以工程上\textbf{用一根不受力的松套光纤单独测温度}，把两者区分开。
+\end{exam}
+
+\subsection{梯形时分复用网络的分光比}\label{ex:ladder}
+\noindent\textbf{题目}：一个梯形（阶梯）时分复用网络串接 $N=8$ 个传感器，要求每个传感器分到相等的光功率，各分路器的分光比应为多少？每个传感器分到的功率比光源低多少 dB？
+\exread{第 $m$ 个分路器面前还剩 $N-m+1$ 个传感器要分，它只取其中一份：$K_m=\dfrac{1}{N-m+1}$。}
+\exkao{TDM 网络（第 11 章，\pageref{ch:nw}）\kj{感8}{36}。公式框见 \pageref{nw:f-ladder}。}
+\begin{exam}{解答}
+$K_1=\tfrac18=12.5\%$，$K_2=\tfrac17=14.3\%$，$K_3=\tfrac16=16.7\%$，$K_4=\tfrac15=20\%$，$K_5=\tfrac14=25\%$，$K_6=\tfrac13=33\%$，$K_7=\tfrac12=50\%$，$K_8=1$（最后一个全部给传感器）。每个传感器都得到 $P_0/8$，比光源低 $10\lg8=9.0\dB$（不计分路器附加损耗）。第 11 章例题做的是 5 个传感器的情形，还算了时间间隔。
+\end{exam}

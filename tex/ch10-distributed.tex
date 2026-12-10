@@ -1,0 +1,605 @@
+% =====================================================================
+% 第 10 章 分布式光纤传感（感5，波8 8.8，波5 5.2.3）
+% =====================================================================
+\chapter{分布式光纤传感}\label{ch:ds}
+\whereami{3,5,6}
+
+\begin{idea}[这一章讲什么、怎么读]
+前面的传感器都是\textbf{一个点}一个读数，分布式传感则把\textbf{整根光纤}变成了传感器。它靠的是散射：玻璃并不是绝对均匀的，里面有极其微小的起伏，光经过时会被这些起伏向四面八方抛出一点点，就像一束阳光照进屋里，空气中的灰尘把光散到各个方向，我们才看得见光柱。
+
+往光纤里打一个光脉冲，光纤每一处都会把一点点光散射回来，回来得早的来自近处，回来得晚的来自远处，所以看回波就知道每一米光纤上发生了什么。这样一来，几十公里的光纤就是几万个连续排列的传感点。
+
+定位只靠一个式子 $z=\dfrac{ct}{2n}$：$t$ 是从发出脉冲到收到回波的时间，$c/n$ 是光在光纤里的速度，除以 2 是因为光\textbf{走了一个来回}。代一个数感受一下，回波晚到 1\,$\mu$s，散射点就在约 102\,m 远的地方。空间分辨率是 $\Delta z=\dfrac{c\tau}{2n}$（§\ref{ds:otdr}），$\tau$ 是脉冲的宽度。
+
+光纤里的三种散射对应三种用法（下面出现的 OTDR 这类缩写都是仪器的名字，各节会逐个讲清楚）：瑞利散射测损耗和振动（OTDR、$\Phi$-OTDR/DAS），拉曼散射测温度（ROTDR），布里渊散射测温度和应变（BOTDR/BOTDA），读这一章前最好先把 §\ref{ds:scatter} 的对比表看懂。
+
+考试的重点有三种散射的区别，OTDR 的定位、分辨率、重复频率和曲线读图，拉曼为什么只测温度，布里渊频移公式与温度应变系数，以及各种技术的比较。
+
+本章对应传感课第 5 章（感5，新版）、光波导课第 5 章背向散射法（波5）和第 8 章 8.8（波8）。
+\end{idea}
+
+% =====================================================================
+\section{什么是分布式传感}\label{ds:what}
+
+\noindent 被测量是沿光纤分布的一个场 $M(z,t)$。\textbf{场}这个词的意思很朴素：在光纤的每个位置 $z$、每个时刻 $t$，这个量都有一个值，比如一条隧道里各处的温度、一座桥上各处的应变、一条管道沿线的声音。分布式传感要做的是把它\textbf{连续地、可定位地}测出来 \kj{感5}{3}，也就是不但知道有没有变化，还知道变化发生在第几米。课件把相关技术分成两类：
+
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}P{3.0cm}P{6.0cm}P{6.0cm}@{}}
+\toprule
+ & 准分布式\ix{准分布式传感} & 全分布式\ix{分布式光纤传感}\\ \midrule
+传感单元 & 沿光纤串起来的一个个点：FBG 阵列（第 \ref{ch:fg} 章）、FP 腔阵列 & 光纤本身，处处都是传感点\\
+定位方式 & 波长（WDM）或时间（TDM）区分各点 & 回波到达时间（OTDR 类）或拍频（OFDR 类）\\
+优点 & 每点精度高、速度快 & 无盲区，普通通信光纤就能用，单点成本极低\\
+缺点 & 点与点之间是盲区，点数受复用能力限制 & 信号弱，精度和速度要与距离、分辨率折中\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent 表里的 WDM 和 TDM 是准分布式区分各个点的两种办法：WDM 让每个点反射不同波长的光，按颜色认人；TDM 让各点的回波在不同时刻到达，按先后认人，具体做法在第 \ref{ch:nw} 章讲。全分布式没有这样的身份标签，光纤上每一处都一样，所以\textbf{只能靠回波的到达时间}（或者 OFDR 里的拍频）来判断它来自哪里。
+
+分布式传感最吸引人的应用，是\textbf{把已经埋在地下、铺在海底的通信光缆直接变成传感网}，例如 2019 年 Science 报道了用海底光缆监测海底微震和海洋动力学的工作 \kj{感0}{27}。
+
+% =====================================================================
+\section{光纤里的三种散射}\label{ds:scatter}
+
+\begin{idea}[弹性与非弹性]
+光碰到介质里的微小起伏，会向四面八方散射，其中恰好沿光纤原路返回的一小部分叫\textbf{背向散射}。散射按是否改变频率分成两类。
+
+\textbf{弹性散射}只改方向、不改频率，光纤里的弹性散射是瑞利散射\ix{瑞利散射}，它来自玻璃密度的冻结起伏（玻璃从熔融状态冷却时，液体里随机的疏密不均被凝固下来，留在了光纤里），在三种散射里最强。天空是蓝色的，也是因为空气分子的瑞利散射对短波长的蓝光更强。
+
+\textbf{非弹性散射}则改变了频率。要理解这一点，先记住光子的能量 $E=h\nu$ 与频率成正比，所以光子能量变了，频率也就变了。光子把一点能量交给介质，频率下降，叫\textbf{斯托克斯光}；或者从介质拿走一点能量，频率上升，叫\textbf{反斯托克斯光}。
+
+介质里能和光子交换能量的是原子的振动，这种振动的能量是一份一份的，一份就叫一个\textbf{声子}。
+
+与光子交换能量的对象不同，散射的名字也不同：和光学声子（分子振动，相邻原子彼此反向地振动，能量份额大）交换能量的是\textbf{拉曼散射}\ix{拉曼散射}，频移大；和声学声子（声波，一大片原子整齐地一起振动，能量份额小）交换能量的是\textbf{布里渊散射}\ix{布里渊散射}，频移小。
+\end{idea}
+\subsection{三种散射的频谱}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,x=1cm,y=1cm]
+\draw[->] (-6.3,0)--(6.5,0) node[right]{频率};
+\draw[->] (0,0)--(0,3.3) node[above]{强度（示意，非比例）};
+% Rayleigh
+\draw[line width=2pt] (0,0)--(0,3.0); \node[right] at (0.1,2.85){瑞利 $\nu_0$};
+% Brillouin
+\draw[line width=1.2pt] (-1.1,0)--(-1.1,1.5); \draw[line width=1.2pt] (1.1,0)--(1.1,1.4);
+\node[align=center,font=\scriptsize] at (-1.2,1.95){布里渊\\斯托克斯};
+\node[align=center,font=\scriptsize] at (1.25,1.85){布里渊\\反斯托克斯};
+\draw[<->] (0,-0.35)--(1.1,-0.35) node[midway,below]{$\approx11\,$GHz};
+% Raman bands
+\draw[thick,dashed] (-5.6,0) .. controls (-5.0,0.05) and (-4.7,0.95) .. (-4.4,0.95) .. controls (-4.0,0.95) and (-3.6,0.1) .. (-3.0,0);
+\draw[thick,dashed] (3.0,0) .. controls (3.6,0.05) and (4.0,0.5) .. (4.4,0.5) .. controls (4.7,0.5) and (5.0,0.05) .. (5.6,0);
+\node[align=center,font=\scriptsize] at (-4.4,1.45){拉曼斯托克斯\\（几乎不随温度变）};
+\node[align=center,font=\scriptsize] at (4.4,1.05){拉曼反斯托克斯\\（随温度明显变化）};
+\draw[<->] (0,-0.95)--(4.4,-0.95) node[midway,below]{$\approx13\,$THz（1550\,nm 处约 100\,nm）};
+\end{tikzpicture}
+
+{\small 粗竖线：瑞利（不变频）；细竖线：布里渊（窄线，约 30\,MHz 宽）；虚线：拉曼（宽带）。左边频率降低的是斯托克斯，右边频率升高的是反斯托克斯。}
+\end{center}
+
+\begin{formula}{三种散射对比}\label{ds:f-scatter}
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}P{1.6cm}P{3.0cm}P{3.0cm}P{3.6cm}P{3.6cm}@{}}
+\toprule
+ & 频移（1550\,nm） & 相对强度 & 对什么敏感 & 分布式技术\\ \midrule
+瑞利 & 0（弹性），强度 $\propto\lambda^{-4}$ & 最强（基准） & 损耗、断点；相干探测时对振动、应变（相位）敏感 & OTDR、POTDR、COTDR、$\Phi$-OTDR / DAS、OFDR\\
+布里渊 & $\nu_B\approx10.8$ 到 $11\,$GHz & 比瑞利弱约 2 个数量级 & \textbf{频移}随温度和应变线性变化 & BOTDR、BOTDA、BOFDA\\
+拉曼 & 约 13\,THz（440\,cm$^{-1}$） & 再弱约 1 个数量级 & \textbf{反斯托克斯强度}随温度变化，对应变不敏感 & ROTDR（DTS）\\
+\bottomrule
+\end{tabular}
+\end{center}
+\kj{感5}{8}\ \kj{感5}{10}
+\end{formula}
+
+\noindent 把频移换成波长，能更直观地看出两者差多远。在 1550\,nm 附近，布里渊的 11\,GHz 只相当于约 0.09\,nm，紧贴着瑞利光，\textbf{普通的光学滤波器很难把它们分开}；拉曼的 13\,THz 则相当于约 100\,nm，用滤波器就能轻松分出来。这个差别决定了后面两种仪器的结构为什么很不一样。
+
+\subsection{自发散射与受激散射}
+散射还有\textbf{自发与受激}之分\ix{受激布里渊散射}。入射光弱时，散射是热运动引起的自发散射，各处随机、互不相干，散射光的多少与入射光功率成正比。
+
+入射光强到一定程度以后，光与介质的相互作用会反过来增强声波或分子振动，振动越强散射越多，散射越多振动又越强，散射于是被放大，称为受激拉曼散射（SRS）\ix{受激拉曼散射}和受激布里渊散射（SBS）。开始出现这种放大的入射功率叫\textbf{阈值}。
+
+连续光或宽脉冲（长于约 1\,$\mu$s）在单模光纤里的 SBS 阈值只有约 1\,mW 量级，具体数值与光纤长度和光源线宽有关，所以长脉冲、窄线宽的系统（如 $\Phi$-OTDR）要注意它；短于约 10\,ns 的脉冲则\textbf{来不及激起 SBS} \kj{感5}{54}，普通 OTDR 用的短脉冲峰值功率可以高得多，更多受受激拉曼散射等其他非线性效应限制。而 BOTDA 恰恰利用受激布里渊放大来增强信号。
+
+% =====================================================================
+\section{光时域反射仪 OTDR}\label{ds:otdr}
+
+\begin{idea}[光的雷达]
+OTDR\ix{光时域反射仪}向光纤发一个窄脉冲，然后一直听回声。光纤有损耗，光又要来回走两趟，所以瑞利背向散射回来的光随时间慢慢变弱，形成一条斜线；遇到接头、熔接点、弯曲或断点，回声上就会出现台阶或尖峰。把横轴的时间换成距离，得到的就是\textbf{整根光纤的损耗地图}。
+
+这和对着山谷喊一声、听回声多久回来判断山有多远是一个道理，不同的是山谷只在几个地方反射，而光纤每一处都在微弱地反射，所以 OTDR 听到的是一条连续不断的回声。
+\end{idea}
+
+\subsection{光路与三个基本公式}
+\noindent 先顺着下图把光路走一遍。脉冲激光器发出一个宽为 $\tau$ 的光脉冲，经过耦合器进入被测光纤，一路往前走。脉冲走到哪里，哪里就产生一点背向散射光，这些光沿原路往回走，到达耦合器时被分到下面的探测器上。探测器把光功率变成电信号，仪器记下每个时刻收到的功率。因为单次回波极弱，仪器会重复发很多个脉冲，\textbf{把每次的回波曲线对齐后取平均}，降低噪声。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,bx/.style={draw,rounded corners=2pt,minimum height=0.6cm,inner sep=3pt,align=center}]
+\node[bx] (ld) at (0,0.8) {脉冲激光器};
+\node[bx] (pd) at (0,-0.6) {探测器 + 放大\\+ 采样平均};
+\node[draw,circle,inner sep=1.5pt] (c) at (2.6,0.1) {耦合器};
+\draw[->] (ld)--(c); \draw[->] (c)--(pd);
+\draw[thick,decorate,decoration={snake,amplitude=1.2pt,segment length=10pt}] (c.east)--(8.5,0.1) node[right]{被测光纤};
+\draw[->,thick] (4.0,0.35)--(5.3,0.35) node[midway,above]{脉冲，宽 $\tau$};
+\draw[<-,thick,dashed] (4.0,-0.15)--(6.6,-0.15) node[midway,below]{背向散射，时间 $t$ 后回到起点};
+\end{tikzpicture}
+\end{center}
+
+\begin{formula}{OTDR 的定位、分辨率与重复频率}\label{ds:f-otdr}
+光在光纤中群速度 $v_g=c/n$（$n$ 取群折射率，约 1.468；脉冲作为一个整体前进的速度叫群速度，对应的折射率叫群折射率，第 \ref{ch:pr} 章讲过）。
+\[
+\boxed{z=\frac{ct}{2n}}\quad(\text{定位}),\qquad
+\boxed{\Delta z=\frac{c\tau}{2n}}\quad(\text{空间分辨率}\ix{空间分辨率}),\qquad
+\boxed{f\le\frac{c}{2nL}}\quad(\text{脉冲重复频率上限})
+\]
+背向散射功率按 $P(z)\propto P_0\tau\,\ee^{-2\alpha_{\rm Np}z}$ 衰减，指数里的 $\alpha_{\rm Np}$ 以 1/km 为单位，和下式以 dB/km 为单位的 $\alpha$ 相差 4.34 倍（$\alpha=4.34\,\alpha_{\rm Np}$）。两点之间的损耗系数（课件写法）：
+\[
+\alpha=\frac{P_A-P_B}{L_{AB}}\ \ (\mathrm{dB/km}),\quad P_A,P_B\ \text{为 OTDR 曲线上 A、B 两点的读数（dB）}.
+\]
+测量时间 $T\ge\dfrac{2nL}{c}N$（$N$ 次平均）。\kj{感5}{17-22}\ \kj{波5}{25}
+\end{formula}
+
+\subsection{公式的来历：光走一个来回}
+\noindent 这几个式子都是从光走一个来回这件事推出来的。先看定位，散射点在距离 $z$ 处，光去要走 $z$，回来又要走 $z$，一共 $2z$；光在光纤里的速度是 $c/n$，所以
+\[
+2z=(c/n)\,t\quad\xrightarrow{\ \text{移项}\ }\quad z=ct/(2n).
+\]
+
+再看空间分辨率（见下图）。设光纤上有两个散射点，相距 $\Delta z$。远处那个点的回波要多走 $2\Delta z$ 的路，因此晚到一段时间。可是每个回波本身也有 $\tau$ 那么长，如果晚到的时间比 $\tau$ 还短，\textbf{两个回波就叠在一起}，仪器分不清是一个还是两个。三步写出来是：
+\begin{align*}
+&2n\Delta z/c &&\text{远处的回波多走 }2\Delta z\text{，晚到的时间}\\
+&2n\Delta z/c\ge\tau &&\text{晚到的时间不短于回波本身的长度，才分得开}\\
+&\Delta z=c\tau/(2n) &&\text{取等号，得到能分开的最小距离}
+\end{align*}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\node[left,font=\scriptsize] at (-0.1,1.2){光纤中};
+\draw[thick] (0,1.2)--(9.4,1.2) node[right]{$z$};
+\fill (3,1.2) circle (2.2pt) node[above left=1pt]{散射点 A}; \fill (4.3,1.2) circle (2.2pt) node[above right=1pt]{散射点 B};
+\draw[<->] (3,0.85)--(4.3,0.85) node[midway,below,font=\scriptsize]{$\Delta z$};
+\draw[fill=gray!25] (6.0,1.05) rectangle (8.0,1.35); \draw[->,thick] (8.1,1.2)--(8.8,1.2);
+\draw[<->] (6.0,1.6)--(8.0,1.6) node[midway,above,font=\scriptsize]{脉冲在光纤里占的长度 $c\tau/n$};
+\node[left,font=\scriptsize] at (-0.1,-0.6){探测器上};
+\draw[->] (0,-0.6)--(9.4,-0.6) node[right]{$t$};
+\draw[thick,fill=gray!15] (2.0,-0.6) rectangle (4.6,-0.1); \node[font=\scriptsize] at (3.0,-0.35){A 的回波};
+\draw[thick,densely dashed] (3.2,-0.6) rectangle (5.8,0.05); \node[font=\scriptsize] at (5.1,-0.3){B 的回波};
+\draw[<->] (2.0,-0.85)--(4.6,-0.85) node[midway,below,font=\scriptsize]{回波长 $\tau$};
+\draw[<->] (2.0,-1.35)--(3.2,-1.35) node[midway,below,font=\scriptsize]{晚到 $2n\Delta z/c$};
+\draw[densely dotted] (2.0,-0.6)--(2.0,-1.45); \draw[densely dotted] (3.2,-0.6)--(3.2,-1.45);
+\end{tikzpicture}
+
+{\small 上：光纤里相距 $\Delta z$ 的两个散射点和一个宽 $\tau$ 的脉冲。下：两个散射点的回波在探测器上的时间位置。图中 B 晚到的时间比回波长度 $\tau$ 短，两个回波重叠，仪器分不开。}
+\end{center}
+
+这里又出现了 2，原因还是来回：脉冲在光纤里实际占的长度是 $c\tau/n$，能分辨的距离只是它的一半。
+
+然后是重复频率。下一个脉冲不能发得太早，否则它在近处产生的回波会和上一个脉冲在远端的回波同时到达，混在一起分不开。所以必须等上一个脉冲从末端 $L$ 处的回波回来，也就是等一个来回的时间，重复频率因此有上限：
+\[
+\frac1f\ge2nL/c\quad\Longrightarrow\quad f\le c/(2nL).
+\]
+平均 $N$ 次就要等 $N$ 个这样的周期，测量时间的式子就是这么来的。
+
+最后是功率的衰减。光去的路上衰减一次，回来的路上又衰减一次，所以指数里是 $2\alpha_{\rm Np}z$。4.34 这个换算系数来自 dB 的定义，$10\lg\ee\approx4.34$，第 \ref{ch:pr} 章讲损耗时用过。
+
+\subsection{读懂 OTDR 曲线}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\scriptsize,x=1.2cm,y=0.55cm]
+\draw[->] (0,0)--(10.4,0) node[right]{距离 $z$};
+\draw[->] (0,0)--(0,7.6) node[above left]{背向功率（dB）};
+% 起始盲区
+\draw[thick] (0.05,0)--(0.1,7.2)--(0.35,6.2);
+\draw[thick] (0.35,6.2)--(3,5.3);
+% 熔接点：台阶下降，无反射
+\draw[thick] (3,5.3)--(3.02,4.8)--(5,4.1);
+% 连接器：尖峰 + 台阶
+\draw[thick] (5,4.1)--(5.05,5.9)--(5.25,3.6)--(7.2,2.9);
+% 弯曲：台阶
+\draw[thick] (7.2,2.9)--(7.4,2.3)--(8.6,1.9);
+% 末端：菲涅耳峰后掉到噪声
+\draw[thick] (8.6,1.9)--(8.65,4.2)--(8.85,0.5);
+\draw[thick,decorate,decoration={random steps,segment length=2pt,amplitude=1pt}] (8.85,0.5)--(10.2,0.4);
+\node[align=left,anchor=west] at (0.3,7.3){① 起始盲区（入射端反射）};
+\node[align=center] at (2.4,6.4){② 斜率 = 损耗};
+\node[align=center] at (3.1,3.9){③ 熔接点\\只有台阶};
+\node[align=center] at (5.0,6.8){④ 活动连接器\\尖峰 + 台阶};
+\node[align=center] at (7.3,1.3){⑤ 弯曲：台阶};
+\node[align=center] at (8.65,5.1){⑥ 光纤末端\\菲涅耳峰};
+\node[align=center] at (9.6,1.5){⑦ 噪声};
+\end{tikzpicture}
+
+{\small 典型 OTDR 曲线。斜线的斜率读损耗系数，台阶高度读接头或弯曲损耗，尖峰标出反射点（连接器、断点、端面），尖峰的位置给出距离。}
+\end{center}
+
+\noindent 曲线上每一种特征都对应光在那里的一种遭遇。在一段均匀的光纤里，光每走一米都按同样的比例变弱，纵坐标取了对数，所以画出来是一条直线，\textbf{斜率就是损耗系数}。
+
+熔接点是两根光纤熔成一体的地方，玻璃是连续的，几乎不反射，只是对不准会漏掉一点光，所以曲线在这里\textbf{只往下掉一个台阶}。
+
+活动连接器的两个端面之间有极薄的空气缝，玻璃到空气的界面会产生\textbf{菲涅耳反射}（折射率突变处的反射），反射比瑞利散射强得多，所以\textbf{先出现一个尖峰}，接头又损耗了一点光，尖峰之后的曲线比之前低一个台阶。弯曲处光从纤芯漏出，也只有台阶。到了光纤末端，玻璃对空气的反射形成最后一个尖峰，再往后已经没有光纤，只剩探测器的噪声。
+
+\subsection{指标之间的取舍}
+OTDR 的几项指标是互相牵制的 \kj{感5}{22}。先看可测距离与动态范围。\textbf{动态范围}指仪器从曲线起点到噪声底能看清多少 dB 的变化，它决定了能看穿多长、多少接头的光纤：光纤越长，远端回波越弱，就需要更大的脉冲能量和更灵敏的探测器。
+
+空间分辨率则由脉宽和探测器带宽决定，$\Delta z=c\tau/(2n)$。这两者之间要做\textbf{折中}：宽脉冲能量大、信噪比好、测得远，但分辨率差；窄脉冲分辨率好，却测不远。
+
+平均次数也要取舍，平均次数 $N$ 越大噪声越低（信噪比按 $\sqrt N$ 提高，比如平均 100 次，信噪比提高 10 倍），但测量时间也越长。
+
+此外还有\textbf{盲区}：入射端面、连接器这样的强反射会让探测器饱和一段时间，其后几米到几十米的光纤就看不清了（入射端改用 APC 斜面连接器可以减小这一反射，道理见下面的菲涅耳例题）。
+
+背向散射法\ix{光时域反射仪}的好处是非破坏、只需接一端，还能给出断点位置以及接头的损耗和位置，最适合用在均匀、连续的光纤上 \kj{波5}{25}。
+
+\subsection{OTDR 的计算}
+\begin{recipe}{OTDR 计算三件套}\label{ds:r-otdr}
+① \textbf{定位}：回波时间 $t$ $\to$ $z=ct/(2n)$，千万别忘了除以 2；\\
+② \textbf{分辨率}：脉宽 $\tau$ $\to$ $\Delta z=c\tau/(2n)$，快速记法：$n\approx1.5$ 时 \textbf{每 10\,ns 脉宽约 1\,m}；探测器带宽 $B$ 不够时，有效脉宽取 $\max(\tau,1/B)$，脉冲再窄也没用；\\
+③ \textbf{重复频率与测量时间}：光纤长 $L$ $\to$ $f_{\max}=c/(2nL)$，$N$ 次平均需要 $T=N/f$。\\
+读曲线：斜率给损耗系数，台阶给集中损耗，尖峰给反射点位置。
+\end{recipe}
+
+\begin{exam}{OTDR 定位、分辨率与测量时间}\label{ds:e-otdr}
+\textbf{题}：$n=1.46$ 的 50\,km 光纤（题目给 1.46 就按 1.46 算，和公式框里的 1.468 只差约 0.5\%）。(1) 某反射峰在发出脉冲后 $100\,\mu$s 出现，在哪里？(2) 用 10\,ns 和 1\,$\mu$s 脉宽，分辨率各多少？(3) 最高重复频率多少？平均 $2^{16}$ 次要多久？(4) 曲线上 2\,km 处读数 $-20.0\,$dB，12\,km 处 $-22.0\,$dB，损耗系数多少？
+
+\textbf{解}：(1) $z=\dfrac{3\times10^8\times100\times10^{-6}}{2\times1.46}=10.27\,$km。
+(2) $\Delta z=\dfrac{3\times10^8\times10\times10^{-9}}{2\times1.46}=1.03\,$m；1\,$\mu$s 时 103\,m。
+(3) $f_{\max}=\dfrac{3\times10^8}{2\times1.46\times5\times10^4}=2.05\,$kHz；$T=65536/2050=32\,$s。
+(4) $\alpha=\dfrac{-20.0-(-22.0)}{12-2}=0.20\,$dB/km（OTDR 仪器显示的纵坐标已经折算成单程，斜率直接就是损耗系数）。
+\end{exam}
+
+\begin{warn}[来回两趟]
+OTDR 里光走了去和回两趟，这件事有两处影响：① 距离要用 $ct/2n$；② 如果拿到的是探测器的原始功率（按 10\,lg 计），两点之差是\textbf{往返}损耗，要再除以 2 才是单程损耗。商用 OTDR 的纵坐标一般已经按单程标好，即纵坐标取 $5\lg P$ 而不是 $10\lg P$，相当于先把往返损耗除了 2，读图时直接用就行。题目没有说明时，要写清自己的假设。
+\end{warn}
+
+\begin{exam}{光纤末端的菲涅耳反射有多强}\label{ds:e-fresnel}
+\textbf{题}：平切的光纤端面在空气中，菲涅耳反射率多大？合多少 dB？
+
+\textbf{解}：$R=\Bigl(\dfrac{n-1}{n+1}\Bigr)^2=\Bigl(\dfrac{0.46}{2.46}\Bigr)^2=0.035$，即 3.5\%，$10\lg0.035=-14.6\,$dB。瑞利背向散射比它弱得多（1\,m 光纤约 $-70$\,dB 量级），所以端面在曲线上表现为一个高高的尖峰；如果把端面浸在匹配液里或斜切 8$^\circ$，尖峰就会消失。
+
+浸匹配液是让端面外的折射率和玻璃接近，$n-1$ 变得很小，反射自然就弱了；斜切则是让反射光偏离光纤轴线两倍的切角（见下图），也就是约 16$^\circ$，远大于光在纤芯里能被导住的角度范围（单模光纤只有约 5$^\circ$），反射光回不到纤芯里去。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\fill[gray!8] (0,-0.9) -- (4.874,-0.9) -- (5.126,0.9) -- (0,0.9) -- cycle;
+\fill[gray!22] (0,-0.25) -- (4.965,-0.25) -- (5.035,0.25) -- (0,0.25) -- cycle;
+\draw (0,0.9)--(5.126,0.9); \draw (0,-0.9)--(4.874,-0.9);
+\draw[line width=1.4pt] (4.874,-0.9)--(5.126,0.9);
+\node[right,font=\scriptsize] at (5.15,0.85){斜切的端面};
+\draw[dash pattern=on 1pt off 1.5pt] (0.2,0)--(7.2,0) node[above right=-1pt]{光纤轴};
+\draw[densely dashed] ($(5,0)+(172:1.4)$)--($(5,0)+(-8:1.6)$) node[below right=-1pt]{端面法线};
+\draw[->,thick] (1.2,-0.02)--(4.95,-0.02); \node[below,font=\scriptsize] at (2.6,-0.6){入射光（沿轴）};
+\draw[->,thick] (5,0)--++(164:4) node[left,font=\scriptsize,align=right]{反射光};
+\draw[densely dotted] (5,0)--++(175:4.3); \draw[densely dotted] (5,0)--++(185:4.3);
+\node[left,font=\scriptsize,align=right] at (0.65,-0.55){点线之间：纤芯能导住的\\角度范围（单模约 5$^\circ$）};
+\draw (6.2,0) arc (0:-8:1.2); \draw (6.18,-0.08)--(5.9,-0.6) node[below,font=\scriptsize]{8$^\circ$};
+\draw (2.6,0) arc (180:164:2.4); \node[left,font=\scriptsize] at (2.55,0.4){16$^\circ$};
+\end{tikzpicture}
+
+{\small 斜切 8$^\circ$ 的端面。端面法线与光纤轴成 8$^\circ$，沿轴入射的光被反射后偏离轴线 16$^\circ$，落在点线（约 5$^\circ$）之外，回不到纤芯里。}
+\end{center}
+\end{exam}
+
+% =====================================================================
+\section{偏振 OTDR 与相干、相位敏感 OTDR}\label{ds:potdr}
+
+\subsection{偏振光时域反射仪（POTDR）}
+光是横波，电场在垂直于传播方向的平面里振动，振动的方向和形状（直线、椭圆或圆）就是\textbf{偏振态}。
+
+实际光纤有\textbf{双折射}，即两个互相垂直方向振动的光折射率略有不同，走着走着两者的相位差就变了，偏振态也就跟着变（第 \ref{ch:pr} 章）。压力、弯曲、扭转、磁场都会改变局部的双折射，背向散射光的偏振态也就随之变化。
+
+POTDR 在接收端加了偏振分析器，测的是背向散射光沿光纤的偏振演化，包括主轴方向、椭圆度、双折射与 PMD（偏振模色散，两个偏振分量跑得快慢不同造成的脉冲展宽）、偏振度（DOP，光里有多大比例是有确定偏振的）\kj{感5}{23-24}。因此它能\textbf{定位使偏振突变的外界扰动}，也可以用来测通信光纤的 PMD 分布。
+
+\subsection{相干 OTDR 与 $\Phi$-OTDR}\label{ds:phiotdr}
+\begin{idea}[把回声当成干涉图样来看]
+普通 OTDR 用宽谱光源，脉冲内各散射点的回波互不相干，所以只能看强度。改用\textbf{窄线宽激光器}以后，同一个脉冲覆盖的那一小段光纤里，千万个散射点的回波会互相干涉，曲线变成一条锯齿状的散斑曲线，\textbf{形状虽然乱，却是固定不变的}。
+
+哪里的光纤被敲了一下，那一处的光程就变了，散斑也就在那个位置跳动，从跳动的相位能把振动还原出来，这就是相位敏感 OTDR\ix{相位敏感OTDR}。
+\end{idea}
+
+\noindent 相干和不相干的区别可以这样理解。相干的光波彼此有固定的相位关系，叠加时是振幅相加，同相的地方加强，反相的地方抵消，结果取决于各个波差了多少相位；不相干的光相位关系乱跳，叠加时只能把强度简单相加，\textbf{相位信息就丢了}。
+
+把激光笔照在粗糙的墙上，会看到满是亮暗颗粒的光斑，叫做\textbf{散斑}，它和 $\Phi$-OTDR 的锯齿曲线是同一回事：墙面每个小坑散射的光互相干涉，亮暗由坑的位置决定。墙不动，图样就不动；墙面某处稍微一动，那里的亮暗就变。这个比方只在一点上不准：墙上的散斑铺在二维平面上，而光纤的散斑是按回波时间排成的一维曲线。
+
+\noindent \textbf{相干 OTDR（COTDR）}\ix{相位敏感OTDR}的光路是这样走的。窄线宽连续激光先被一分为二，一路留在仪器里作\textbf{本振}（LO，意思是本地的参考光），另一路经过声光调制器。
+
+声光调制器用晶体里的声波去衍射光，衍射出来的光频率被移动了一个固定量 $\Delta\omega$，同时调制器只在很短的时间里打开，把连续光斩成窄脉冲射入光纤。
+
+光纤里的背向散射光回来后，与本振在耦合器中合在一起。两束频率相差 $\Delta\omega$ 的光叠加，合成的光强会以 $\Delta\omega$ 的频率一强一弱地起伏，这叫\textbf{外差或拍频}，就像两个音高相近的音叉一起响时，听到的声音会忽大忽小。
+
+耦合器的两个输出口各接一个探测器，两路信号相减（平衡探测），\textbf{两路共有的直流部分抵消}，剩下的就是携带信息的交流项（整条光路见下图）\kj{感5}{25-29}，写在下面的公式框里。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,bx/.style={draw,rounded corners=2pt,minimum height=0.75cm,inner sep=3pt,align=center}]
+\node[bx] (ls) at (0,0) {窄线宽\\连续激光};
+\node[draw,circle,inner sep=1.5pt,font=\scriptsize] (c1) at (2.0,0) {分束};
+\node[bx] (ao) at (4.2,-0.9) {声光调制器\\移频 $\Delta\omega$，斩成脉冲};
+\node[draw,circle,inner sep=1.5pt,font=\scriptsize] (c2) at (6.6,-0.9) {耦合器};
+\node[draw,circle,inner sep=1.5pt,font=\scriptsize] (c3) at (6.6,0.9) {合光};
+\node[bx] (pd) at (9.0,0.9) {两个探测器\\相减（平衡探测）};
+\draw[->,thick] (ls)--(c1); \draw[->,thick] (c1) |- (ao); \draw[->,thick] (ao)--(c2);
+\draw[->,thick] (c1) |- (c3) node[pos=0.75,above,font=\scriptsize]{本振 LO};
+\draw[thick,decorate,decoration={snake,amplitude=1.2pt,segment length=10pt}] (c2.east)--(10.4,-0.9) node[right]{被测光纤};
+\draw[->,thick,dashed] (8.6,-0.65)--(7.2,-0.65); \node[above,font=\scriptsize] at (8.6,-0.6){背向散射};
+\draw[->,thick,dashed] (c2)--(c3);
+\draw[->,thick] (c3)--(pd); \draw[->,thick] (pd.east)--++(0.6,0) node[right]{$I_1-I_2$};
+\end{tikzpicture}
+
+{\small COTDR 的光路。本振留在仪器里，脉冲光经声光调制器移频后射入光纤；背向散射光（虚线）回来与本振合光，两路探测器相减后得到拍频信号。}
+\end{center}
+
+\begin{formula}{相干 OTDR 的平衡外差信号与 $\Phi$-OTDR 的相位提取}\label{ds:f-cotdr}
+\[
+I_1-I_2\propto E_LE_0\,r\,\ee^{-\alpha z}\cos\theta\,\sin(\Delta\omega t+\Delta\phi),
+\]
+其中 $E_L$ 是本振光场幅度，$E_0$ 是入纤脉冲光场幅度，$r$ 是该处的瑞利背向散射系数，$\cos\theta$ 是散射光与本振偏振方向夹角的余弦（偏振正交时信号消失），$\Delta\omega$ 是声光移频量（rad/s）。$z$ 是散射点的位置，$\ee^{-\alpha z}$ 计入光纤损耗（$\alpha$ 与 $z$ 的单位互为倒数，如 1/km 与 km）；$\Delta\phi$ 是该处散射光携带的相位（rad）。$\Phi$-OTDR 把拍频信号做 IQ 正交分解：
+\[
+\mathrm I\propto\cos\Delta\phi,\qquad \mathrm Q\propto\sin\Delta\phi\qquad\Longrightarrow\qquad \Delta\phi=\arctan\frac{\mathrm Q}{\mathrm I},
+\]
+再做相位解包。
+\end{formula}
+
+信号正比于本振的幅度，\textbf{相当于把微弱的回波放大了}，因为两束光叠加后的强度里有一个交叉项，大小正比于两个场的乘积，本振越强，这一项越大。举个数字，散射光只有 1\,nW，本振有 1\,mW，交叉项的幅度约为 $2\sqrt{1\,\mathrm{mW}\times1\,\mathrm{nW}}=2\,\mu$W，是散射光本身的 2000 倍。再配上窄带滤波，信噪比可以大幅提高，所以 COTDR 适合\textbf{远距离、微弱信号的探测}。
+
+\noindent \textbf{$\Phi$-OTDR} 的结构与 COTDR 相似，但目标是从拍频信号 $\sin(\Delta\omega t+\Delta\phi)$ 里提取相位 $\Delta\phi$：先做 IQ 正交分解再取反正切，然后做\textbf{相位解包}（把跳变的 $2\pi$ 接起来）。
+
+具体来说，先把拍频信号分别乘上同频率的余弦和正弦，滤掉高频后得到两个分量，一个正比于 $\cos\Delta\phi$（I），一个正比于 $\sin\Delta\phi$（Q），两者相除再取反正切就得到 $\Delta\phi$，即公式框（\pageref{ds:f-cotdr}）里的第二个式子。
+
+反正切只能给出 $-\pi$ 到 $\pi$ 之间的值，相位一旦越过 $\pi$ 就会突然跳回 $-\pi$，所以还要把这些 $2\pi$ 的跳变补回去，得到连续的相位曲线。
+
+$\Delta\phi$ 包含局部光纤的伸缩和折射率变化，正是待测的振动或动态应变。\textbf{相位对伸缩极其敏感}，第 \ref{ch:if} 章算过，1\,m 光纤伸长 1\ue 单程就有几弧度的相位变化，$\Phi$-OTDR 正是靠这一点听见微弱振动的。两者的区别在于，COTDR 关注静态的微弱信号，$\Phi$-OTDR 关注动态信号。
+
+\subsection{DAS 的频率上限与应用}
+\begin{formula}{DAS 的频率上限}\label{ds:f-das}
+每发一个脉冲，每个位置被采样一次，所以每个位置的振动采样率就是脉冲重复频率 $f$，按采样定理有
+\[
+f_{\rm vib,max}=\frac{f}{2}\le\frac{c}{4nL}
+\]
+光纤越长，能测的振动频率越低。
+\end{formula}
+
+\noindent 采样定理说的是，要还原一个振动，每个周期至少要采两个点，所以\textbf{能测的最高振动频率是采样率的一半}。采得太稀会出错：拍电影时车轮转得太快，画面里的车轮看起来会倒着转，就是每圈采到的画面太少造成的假象。
+
+上式的推导分两步：第一步，振动上限是采样率 $f$ 的一半；第二步，$f$ 本身又受 OTDR 重复频率的限制，不能超过 $c/(2nL)$，两者合起来就是 $c/(4nL)$：
+\[
+f_{\rm vib,max}=\frac{f}{2},\qquad f\le\frac{c}{2nL}\qquad\Longrightarrow\qquad f_{\rm vib,max}\le\frac{c}{4nL}.
+\]
+
+\noindent \textbf{分布式声学传感（DAS）}\ix{分布式声学传感}就是用 $\Phi$-OTDR 来测声和振动，它可以实时定位声源，频率从几 Hz 到几十 kHz（课件给的上限约 50\,kHz，但上限由光纤长度决定，见上式，要到 50\,kHz 光纤须短于约 1\,km），能测出声音的频率、相位和幅度 \kj{感5}{31}。它的应用包括周界安防、管道泄漏与第三方施工预警、铁路列车跟踪、油井地震勘探，以及海底光缆地震监测。
+
+\begin{exam}{DAS 能听到多高的频率}\label{ds:e-das}
+\textbf{题}：DAS 接 10\,km 光纤（$n=1.46$），最高能测多高频率的振动？若要测 20\,kHz 的超声，光纤最长多少？
+
+\textbf{解}：$f_{\max}=\dfrac{3\times10^8}{2\times1.46\times10^4}=10.3\,$kHz，振动上限 $5.1\,$kHz。
+测 20\,kHz 需 $f\ge40\,$kHz，$L\le\dfrac{c}{2nf}=\dfrac{3\times10^8}{2\times1.46\times4\times10^4}=2.6\,$km。
+\end{exam}
+
+% =====================================================================
+\section{拉曼分布式测温（ROTDR / DTS）}\ix{拉曼测温}\label{ds:raman}
+
+\begin{idea}[反斯托克斯光是温度计]
+拉曼散射里，反斯托克斯光要从分子振动那里拿能量，这就需要分子本来处在振动激发态，而激发态上的分子数按玻尔兹曼分布随温度增加。
+
+玻尔兹曼分布说的是，能量高出 $\Delta E$ 的状态上的粒子数，与基态相比要乘一个因子 $\exp(-\Delta E/k_BT)$，温度越高这个因子越大。对石英的这个振动，$\Delta E$ 约 0.055\,eV，室温下的热能 $k_BT$ 约 0.026\,eV，两者是同一个量级，所以温度稍有变化，\textbf{激发态上的分子数就有明显变化}。
+
+斯托克斯光则不同，它把能量交给分子，处在基态的分子就能做到，而基态分子占绝大多数，数目几乎不随温度变。所以\textbf{反斯托克斯光强随温度变化明显}，斯托克斯光却几乎不变。
+
+取两者之比，光源功率、光纤损耗、接头这些共同因素都约掉了，剩下的只有温度。又因为拉曼频移只与分子振动有关，与应变几乎无关，\textbf{拉曼只测温度，没有应变交叉敏感}，这是它最受欢迎的原因。
+\end{idea}
+
+\subsection{温度怎样写进强度比}
+\begin{formula}{反斯托克斯与斯托克斯强度比}\label{ds:f-raman}
+\[
+R(T)=\frac{I_{aS}}{I_S}=\Bigl(\frac{\lambda_S}{\lambda_{aS}}\Bigr)^4\exp\Bigl(-\frac{hc\,\Delta\tilde\nu}{k_BT}\Bigr)
+\]
+$\Delta\tilde\nu\approx440\,\mathrm{cm^{-1}}$ 为拉曼频移（波数），$hc\Delta\tilde\nu/k_B=1.4388\,\mathrm{cm\cdot K}\times440\,\mathrm{cm^{-1}}\approx633\,$K。
+
+\textbf{波数}就是 1\,cm 里有几个波长，光谱学里习惯用它表示频移，乘上光速就换回频率：440\,cm$^{-1}$ 对应约 13.2\,THz。$hc\Delta\tilde\nu$ 正是一个声子的能量 $\Delta E$，所以指数项就是上面直觉框里的玻尔兹曼因子；把它除以 $k_B$ 写成 633\,K，意思是这个振动的能量相当于 633\,K 的热能。
+
+前面的 $(\lambda_S/\lambda_{aS})^4$ 来自散射效率与波长的四次方成反比，反斯托克斯光波长短一些，散射得更强，\textbf{这一项是常数}（1550\,nm 泵浦时约 1.7），不随温度变。温度相对灵敏度要看 $R$ 随 $T$ 变化的快慢：对 $\ln R=\text{常数}-633/T$ 求导，得到
+\[
+\frac{1}{R}\frac{\dd R}{\dd T}=\frac{hc\Delta\tilde\nu}{k_BT^2}\approx\frac{633}{T^2}\quad(300\,\mathrm K\ \text{时约}\ 0.7\%/\mathrm K).
+\]
+实用系统常用两个波长的损耗差做校正，或用一段已知温度的光纤定标。\kj{感5}{40-41}
+\end{formula}
+
+\begin{exam}{拉曼比值随温度变多少}\label{ds:e-raman}
+\textbf{题}：1550\,nm 泵浦，$\Delta\tilde\nu=440\,\mathrm{cm^{-1}}$。求 300\,K 和 310\,K 时 $\exp(-hc\Delta\tilde\nu/k_BT)$ 的值，以及比值变化的百分比。
+
+\textbf{解}：$\exp(-633/300)=\exp(-2.110)=0.1212$；$\exp(-633/310)=\exp(-2.042)=0.1298$。温度升高 10\,K，比值增大 $0.1298/0.1212-1=7.1\%$，约每开尔文 0.7\%，与公式一致。如果系统能分辨 0.1\% 的比值变化，温度分辨率就约为 0.15\,K。
+\end{exam}
+
+\subsection{测量指标与应用}
+\noindent 拉曼信号极弱，必须大量平均，因此测量时间与距离、空间分辨率、温度分辨率\textbf{互相牵制。课件的指标表} \kj{感5}{44-45} 给出了一个例子：同样是 2\,km 量程，平均 $2^{12}$ 次时温度分辨率约 $\pm16.6\,^\circ$C，平均 $2^{20}$ 次时约 $\pm1.1\,^\circ$C；量程缩短到 500\,m 时，平均 $2^{20}$ 次可以到约 $\pm0.3\,^\circ$C。
+
+为了多收集散射光，系统常用芯径大的多模渐变光纤（芯大、数值孔径大，能兜住的散射光就多）；为了避免应变，光缆做成金属管松套并留出余长。目前已经开发出 $-196$ 到 $500\,^\circ$C 的传感光缆。
+
+\noindent 拉曼测温用在电力电缆表面温度与地沟火灾预警、变电站与发电机组温度监测、隧道火灾报警、天然气储气管泄漏（气体泄漏时膨胀降温），以及油井测温 \kj{感5}{49-51}。
+
+% =====================================================================
+\section{布里渊分布式传感（BOTDR / BOTDA）}\label{ds:brillouin}
+
+\begin{idea}[光被一列声波光栅反射]
+光纤里永远有热运动激起的声波，声波让密度和折射率周期起伏，构成了一个\textbf{以声速运动的光栅}。光被这个运动光栅 Bragg 反射，同时产生多普勒频移，这就是布里渊散射。声速取决于材料的弹性和密度，而温度和应变都会改变它们，所以布里渊频移会\textbf{同时随温度和应变线性移动}。
+\end{idea}
+
+\subsection{布里渊频移的来历}
+\noindent 频移公式可以分三步得到（见下图）。第一步，声波光栅要能把光反射回去，它的周期（也就是声波的波长）必须满足第 \ref{ch:fg} 章的布拉格条件，等于光在光纤里波长的一半，1550\,nm 时约 0.53\um。
+
+第二步，这个声波以声速 $V_a$ 前进，它的频率是声速除以波长。
+
+第三步，光从一面运动的镜子上反射回来，频率会改变，就像救护车开过时警笛的音调会变，这就是\textbf{多普勒效应}；从运动光栅反射回来的光，频率恰好改变了声波的频率。三步依次写出来，最后一行就是布里渊频移：
+\begin{align*}
+\Lambda_a&=\lambda/(2n) &&\text{布拉格条件：声波波长是光在光纤里波长的一半}\\
+V_a/\Lambda_a&=2nV_a/\lambda &&\text{声波的频率等于声速除以声波波长}\\
+\nu_B&=2nV_a/\lambda &&\text{反射光的多普勒频移等于声波的频率}
+\end{align*}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\draw (0,-0.55)--(8,-0.55); \draw (0,0.55)--(8,0.55);
+\foreach \x in {1.0,1.6,...,6.4} \fill[gray!35] (\x,-0.55) rectangle ++(0.25,1.1);
+\draw[<->] (2.2,-0.8)--(2.8,-0.8) node[midway,below,font=\scriptsize]{$\Lambda_a$};
+\draw[->,thick] (6.9,0) -- (7.9,0); \node[right,align=left,font=\scriptsize] at (8.0,0){声波光栅以声速 $V_a$\\向前运动};
+\draw[->,thick] (-1.6,0.25)--(0.9,0.25) node[midway,above,font=\scriptsize]{入射光};
+\draw[<-,thick,dashed] (-1.6,-0.25)--(0.9,-0.25) node[midway,below,font=\scriptsize,align=center]{背向散射光\\频率移动 $\nu_B$};
+\node[above,font=\scriptsize] at (3.7,0.6){声波造成的折射率周期起伏（灰条表示密处）};
+\end{tikzpicture}
+
+{\small 布里渊散射的图像：声波在光纤里形成周期为 $\Lambda_a$ 的运动光栅，满足布拉格条件的光被它反射回来，同时带上多普勒频移 $\nu_B$。}
+\end{center}
+
+\subsection{频移的温度和应变系数}
+\begin{formula}{布里渊频移及其温度、应变系数}\label{ds:f-brillouin}
+\[
+\boxed{\nu_B=\frac{2nV_a}{\lambda}}\ix{布里渊频移}\qquad(V_a\approx5.9\,\mathrm{km/s},\ n\approx1.45,\ \lambda=1.55\um\ \Rightarrow\ \nu_B\approx11\,\mathrm{GHz})
+\]
+\[
+\Delta\nu_B=C_T\,\Delta T+C_\varepsilon\,\varepsilon,\qquad
+C_T\approx1\,\mathrm{MHz}/^\circ\mathrm{C},\quad C_\varepsilon\approx0.05\,\mathrm{MHz}/\mu\varepsilon\ (=493\,\mathrm{MHz}/\%)
+\]
+1.3\um 波段应变系数约 581\,MHz/\%。布里渊增益谱线宽约 30\,MHz。\kj{感5}{60}
+\end{formula}
+
+\noindent 第二个式子说的是频移的变化量由两部分线性相加：$\Delta T$ 是温度变化，$\varepsilon$ 是应变，$C_T$、$C_\varepsilon$ 是两者各自的系数。
+
+从这些数的大小可以看出测量要做得多精细。温度升高 1\,$^\circ$C，11\,GHz 的频移只变 1\,MHz，\textbf{相对变化不到万分之一}；而 20\,$\mu\varepsilon$ 的应变产生的频移也差不多是 1\,MHz，所以单看频移，分不出是升温 1\,$^\circ$C 还是伸长了 20\,$\mu\varepsilon$。仪器要把约 30\,MHz 宽的谱峰的中心定到 1\,MHz 左右，才能做到 1\,$^\circ$C 的温度分辨率。
+
+\subsection{受激布里渊散射}
+受激布里渊散射是一个\textbf{正反馈过程}：泵浦光通过电致伸缩激起声波（电致伸缩是指强光的电场会把玻璃轻微地挤压，光强的地方玻璃就密一点），声波构成运动光栅，散射泵浦光，产生频率下移的斯托克斯光；斯托克斯光与泵浦光拍频，又反过来加强声波。从光子的角度看，一个泵浦光子湮灭，产生一个斯托克斯光子和一个声子。
+
+它\textbf{与 SRS 的区别}在于，SBS 只有后向斯托克斯波、频移约 11\,GHz、阈值极低（宽脉冲或连续光约 1\,mW，短于 10\,ns 的窄脉冲基本不发生），参与的是声学声子；SRS 前后向都有、频移约 13\,THz、阈值高得多，参与的是光学声子 \kj{感5}{54}。
+
+\subsection{BOTDR 与 BOTDA}
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}P{2.1cm}P{6.5cm}P{6.4cm}@{}}
+\toprule
+技术 & 原理 & 特点\\ \midrule
+BOTDR\ix{布里渊散射} & 单端注入脉冲，接收\textbf{自发}布里渊背向散射，与本振外差后扫频找峰值频率 & 只需一端，光纤断了也能测到断点前；信号弱，精度一般\\
+BOTDA\ix{布里渊散射} & 两端注入：一端打脉冲泵浦，另一端打连续探测光，频差扫过 $\nu_B$ 时探测光获得受激布里渊增益最大 & 信号强、精度高、距离长；需要光纤两端都接入（成环）\\
+BOFDA & 频域版的 BOTDA，用调制的连续光，测传递函数再反变换到距离 & 动态范围大\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent 表里两种主要技术的光路值得各走一遍。BOTDR 从一端打进脉冲，和 OTDR 一样听背向散射，只是它要的是自发布里渊光的频率。
+
+前面说过，布里渊光离瑞利光只有约 0.09\,nm，光学滤波器分不开，所以让回来的光与本振外差，把 11\,GHz 左右的频率差变成电信号，再用电子学的办法扫频，找出每个位置上谱峰在哪个频率，按回波时间定位。
+
+BOTDA 则从两端同时注入（见下图）：一端打进脉冲泵浦光，另一端打进连续的探测光，两者在光纤里迎面相遇。当泵浦与探测光的频差正好等于某处的 $\nu_B$ 时，那里的泵浦会通过受激布里渊散射把能量交给探测光，\textbf{探测光就被放大一点}。在泵浦进入的那一端接收探测光，看它在哪个时刻被放大，就知道是哪个位置（换算方法和 OTDR 一样）；再一点点改变频差，找出每个位置放大最强的频差，就得到沿光纤的 $\nu_B$ 分布。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\draw[thick,decorate,decoration={snake,amplitude=1.2pt,segment length=10pt}] (0,0)--(9,0);
+\node[above] at (5.6,0.45){被测光纤（两端都接到仪器上）};
+\node[draw,rounded corners=2pt,align=center,inner sep=3pt] (L) at (-1.6,0) {脉冲泵浦光源\\+ 接收探测光};
+\node[draw,rounded corners=2pt,align=center,inner sep=3pt] (Rr) at (10.5,0) {连续探测光};
+\draw (L)--(0,0); \draw (Rr)--(9,0);
+\draw[fill=gray!35] (2.2,0.22) rectangle (2.8,0.5); \draw[->,thick] (2.9,0.36)--(3.9,0.36); \node[above,font=\scriptsize] at (2.5,0.5){泵浦脉冲};
+\draw[<-,thick,dashed] (0.3,-0.36)--(8.7,-0.36); \node[below,font=\scriptsize] at (7.6,-0.4){连续探测光};
+\draw[<-] (5.6,-0.05)--(5.9,-0.95) node[below,font=\scriptsize,align=center]{频差等于这里的 $\nu_B$ 时，\\探测光在这里被放大};
+\fill (5.6,0) circle (2pt);
+\end{tikzpicture}
+
+{\small BOTDA 的光路。泵浦脉冲与连续探测光迎面相遇，泵浦进入的一端接收探测光，按被放大的时刻定位。}
+\end{center}
+
+\textbf{受激放大比自发散射强得多}，所以 BOTDA 信号强、精度高，代价是光纤两端都要接到仪器上。
+
+\begin{recipe}{布里渊温度应变题}\label{ds:r-brillouin}
+① 先写 $\Delta\nu_B=C_T\Delta T+C_\varepsilon\varepsilon$，统一单位：$C_\varepsilon$ 用 MHz/$\mu\varepsilon$（493\,MHz/\% $=0.0493\,$MHz/$\mu\varepsilon$）；\\
+② 一个未知数：直接除；两个未知数：需要第二个方程，常用一根\textbf{松套光纤}（不受力，只测温度）陪着一根\textbf{紧套光纤}，或配合拉曼测温；\\
+③ 定位与分辨率照 OTDR：$z=ct/(2n)$，$\Delta z=c\tau/(2n)$；\\
+④ 注意布里渊的空间分辨率一般只做到约 1\,m：脉冲短于约 10\,ns（声子寿命，即声波建立和衰减所需的时间）时布里渊谱会展宽，精度下降；而 10\,ns 脉宽按 $c\tau/(2n)$ 换算正好约 1\,m。
+\end{recipe}
+
+\begin{exam}{布里渊频移求应变}\label{ds:e-brillouin}
+\textbf{题}：(1) 估算 $n=1.45$、$V_a=5960\,$m/s 时 1550\,nm 的布里渊频移。(2) 隧道衬砌内埋了两根光纤：松套光纤测得频移变化 $+12\,$MHz，紧贴结构的光纤测得 $+70\,$MHz。求温度变化和结构应变。
+
+\textbf{解}：(1) $\nu_B=\dfrac{2\times1.45\times5960}{1.55\times10^{-6}}=1.12\times10^{10}\,$Hz $\approx11.2\,$GHz。
+(2) 松套光纤只受温度：$\Delta T=12/1=12\,^\circ$C。紧套光纤和它埋在同一处，温度变化相同，所以它的 70\,MHz 里有 12\,MHz 是温度贡献的，剩下的才是应变：$\varepsilon=\dfrac{70-12\times1}{0.0493}=1176\,\mu\varepsilon$，约 0.12\%。
+\end{exam}
+
+\begin{warn}[拉曼测不了应变，布里渊分不开温度和应变]
+拉曼只测温度，没有应变交叉敏感。布里渊不同，温度和应变\textbf{都}会改变频移，一根光纤只有一个读数，解不出两个量，所以必须加松套参考光纤或拉曼测温，或者同时测布里渊频移和强度（强度也随两者变化，只是系数不同）。考试常让对比这两种技术。
+\end{warn}
+
+% =====================================================================
+\section{光频域反射仪（OFDR）简介}\label{ds:ofdr}
+\ix{光频域反射仪}OFDR 不发脉冲，而是让窄线宽激光的频率线性扫描，扫频速率为 $\gamma$（每秒频率升高多少，单位 Hz/s），扫频范围为 $\Delta F$。
+
+打个比方，这像一个音调匀速升高的警报器：你此刻听到的回声是它早些时候发出的，音调比它现在的低，回声越远，音调差得越多，所以听音调差就能知道回声来自多远。
+
+OFDR 里，来自位置 $z$ 的背向散射比本振晚到 $t=2nz/c$，这段时间里激光频率已经变了，两者的频率差 $f_b=\gamma t$，所以\textbf{拍频正比于距离}，对拍频信号做傅里叶变换（把信号拆成各个频率成分），就得到沿光纤的反射分布。定位公式只需把 $t=2nz/c$ 代进 $f_b=\gamma t$ 再解出 $z$（几何关系见下图）：
+\[
+f_b=\gamma\cdot2nz/c\quad\Longrightarrow\quad z=\frac{c\,f_b}{2n\gamma}.
+\]
+空间分辨率则这样来：一次扫频持续 $\Delta F/\gamma$ 这么久，在这么长的时间里，能分辨的最小频率差约为它的倒数，把这个拍频差代进第一个式子，就得到能分辨的距离差：
+\begin{align*}
+\delta f_b&\approx\gamma/\Delta F &&\text{能分辨的最小拍频差，即扫频时长的倒数}\\
+\Delta z&=\frac{c\,\delta f_b}{2n\gamma}=c/(2n\Delta F) &&\text{代进第一个式子}
+\end{align*}
+可见 \textbf{OFDR 的分辨率只由扫频范围决定}，扫得越宽分得越细。两个结果汇总在下面的公式框里。
+
+\begin{formula}{OFDR 的定位与空间分辨率}\label{ds:f-ofdr}
+\[
+z=\frac{c\,f_b}{2n\gamma},\qquad \Delta z=\frac{c}{2n\,\Delta F}.
+\]
+$f_b$ 是拍频（Hz），$\gamma$ 是扫频速率（Hz/s），$\Delta F$ 是扫频范围（Hz），$n$ 是光纤折射率，$c$ 是真空光速（m/s），$z$ 和 $\Delta z$ 以 m 为单位。
+\end{formula}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,x=1cm,y=1cm]
+\draw[->] (0,0)--(7.2,0) node[right]{时间};
+\draw[->] (0,0)--(0,3.4) node[above]{光频率};
+\draw[thick] (0,0.3)--(5,2.8) node[pos=0.45,above left,font=\scriptsize]{本振（斜率 $\gamma$）};
+\draw[thick,dashed] (1.4,0.3)--(6.4,2.8) node[pos=0.85,below right,font=\scriptsize]{来自 $z$ 处的回波};
+\draw[<->] (0,0.12)--(1.4,0.12) node[midway,below,font=\scriptsize]{晚到 $t=2nz/c$};
+\draw[<->] (3.0,1.1)--(3.0,1.8); \draw (3.0,1.45)--(4.3,0.75) node[right,font=\scriptsize]{竖直间距：拍频 $f_b=\gamma t$};
+\draw[densely dotted] (5,2.8)--(5,0); \draw[densely dotted] (0,2.8)--(5,2.8);
+\draw[<->] (-0.35,0.3)--(-0.35,2.8) node[midway,left,font=\scriptsize]{扫频范围 $\Delta F$};
+\draw[<->] (0,-0.55)--(5,-0.55) node[midway,below,font=\scriptsize]{一次扫频时长 $\Delta F/\gamma$};
+\end{tikzpicture}
+
+{\small OFDR 的频率随时间线性扫描。回波是激光早先发出的光，频率比此刻的本振低，两条线之间的竖直距离就是拍频 $f_b$，它与晚到的时间、也就是与距离成正比。}
+\end{center}
+
+
+扫频 10\,nm（约 1.25\,THz）时 $\Delta z\approx\dfrac{3\times10^8}{2\times1.46\times1.25\times10^{12}}=82\um$，分辨率可达亚毫米；不过受激光相干长度的限制，距离一般只有几十米到几公里。它的思想与传感网络里的 FMCW 复用相同（第 \ref{ch:nw} 章）。
+
+OFDR 还可以把每段光纤的\textbf{瑞利散斑谱当作指纹}，测出指纹的频移就得到温度和应变，因此能用于高精度的形状传感，例如手术器械的形状重建。
+
+% =====================================================================
+\section{技术对比与应用}\label{ds:compare}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}P{2.0cm}P{2.0cm}P{2.5cm}P{2.6cm}P{2.6cm}P{3.0cm}@{}}
+\toprule
+技术 & 散射 & 被测量 & 典型距离 & 典型分辨率 & 典型应用\\ \midrule
+\endhead
+OTDR & 瑞利 & 损耗、断点、接头 & 几十到上百 km & 米级 & 光缆施工与维护\\
+POTDR & 瑞利 & 偏振、PMD、扰动 & 几十 km & 米级 & PMD 分布、扰动定位\\
+$\Phi$-OTDR / DAS & 瑞利（相干） & 振动、声波、动态应变 & 几十 km & 米级；可测频率随距离下降（10\,km 约 5\,kHz） & 周界安防、管道、铁路、地震\\
+ROTDR（DTS） & 拉曼 & 温度 & 几到几十 km & 约 1\,m，约 1\,$^\circ$C & 电缆、隧道火灾、油井\\
+BOTDR / BOTDA & 布里渊 & 温度、应变 & 几十 km（BOTDA 可上百） & 约 1\,m，约 1\,$^\circ$C、$20\,\mu\varepsilon$ & 桥梁、大坝、隧道、管道形变\\
+OFDR & 瑞利 & 温度、应变、形状 & 几十 m 到 km & 亚毫米 & 器件检测、形状传感\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\noindent 课件举的应用例子 \kj{感5}{62-65} 有电力电缆监测、混凝土与碳纤维增强结构的应变监测、温度监测，以及用城市里现成的通信光缆感知交通和施工的智慧城市；绪论里提到的海底光缆监测地震和洋流也属于这一类 \kj{感0}{26}。
+
+\begin{recipe}{分布式传感选型}\label{ds:r-choose}
+① 只测温度 $\to$ 拉曼 DTS（无应变干扰）；\\
+② 测应变（或温度加应变）$\to$ 布里渊（BOTDA 精度高，BOTDR 单端方便），配松套光纤分离温度；\\
+③ 测振动、声音、入侵 $\to$ $\Phi$-OTDR / DAS；\\
+④ 查损耗和断点 $\to$ OTDR；\\
+⑤ 要毫米级分辨率、距离短 $\to$ OFDR；\\
+⑥ 只关心有限几个点、要求精度高速度快 $\to$ 退回准分布式 FBG 阵列（第 \ref{ch:fg} 章）。
+\end{recipe}
+
+% =====================================================================
+\section{本章小结}\label{ds:summary}
+\begin{itemize}
+\item 分布式：光纤本身是传感器，靠回波时间（OTDR 类）或拍频（OFDR 类）定位；准分布式是 FBG 等点阵列。
+\item 三种散射：瑞利（不变频，最强）、布里渊（约 11\,GHz，频移测温度和应变）、拉曼（约 13\,THz，反斯托克斯强度测温度）。
+\item OTDR：$z=ct/(2n)$、$\Delta z=c\tau/(2n)$（10\,ns 约 1\,m）、$f\le c/(2nL)$；读曲线：斜率是损耗，台阶是接头弯曲，尖峰是反射。
+\item $\Phi$-OTDR/DAS：窄线宽相干探测，提取相位测振动，频率上限 $c/(4nL)$。
+\item ROTDR：$I_{aS}/I_S\propto\exp(-hc\Delta\tilde\nu/k_BT)$，约 0.7\%/K，只测温度。
+\item 布里渊：$\nu_B=2nV_a/\lambda$，约 1\,MHz/$^\circ$C、0.05\,MHz/$\mu\varepsilon$；BOTDR 单端自发，BOTDA 双端受激。
+\end{itemize}

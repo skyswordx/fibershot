@@ -1,0 +1,659 @@
+% =====================================================================
+% 第 2 章 波动理论与模式（波1 p28–79，感1 p25–40，波2 s13–19, s73–75）
+% =====================================================================
+\chapter{波动理论与模式}\label{ch:wv}
+
+\whereami{3}
+
+\begin{idea}[这一章讲什么、怎么读]
+单模光纤的芯径只有 $8\sim9\um$，和波长（$1.3\sim1.55\um$）差不多大，光线的说法在这里失效了，必须把光当成电磁波，去解麦克斯韦方程。好在解出来的结论不多，记住下面这几条就能做大部分题。
+
+先说本章最重要的新概念\textbf{模式}。所谓一个模式，就是光在光纤横截面上能够稳定存在的一种光斑形状，它沿光纤一路走下去，形状始终不变。为什么只有某几种形状能稳定存在？可以拿吉他弦来比：弦两端固定，只有整数个半波长恰好放得下的振动方式才能持续，所以弦只会发出基音和一系列泛音，不会发出任意的音。
+
+光被芯包界面关在横截面里，情况类似，\textbf{只有某些能在截面里放得下的光场分布}才能一直传下去。
+
+这个比方在两点上不准：弦是一维的、两端死死固定，光纤截面是二维的，光场在芯包界面上也不是突然归零，而是会漏进包层一小截；另外光还有偏振，同一种光斑形状可以有两个偏振方向。
+
+光纤里的光只能以一组离散的\textbf{模式}存在，每个模式有自己的传播常数 $\beta$（这个模式沿轴每走一米，相位转过多少弧度）和横截面上的光斑形状（\S\ref{wv:lp}）。光纤里有几个模式，由一个数决定，就是归一化频率 $V=\dfrac{2\pi a}{\lambda}\NA$（\S\ref{wv:uvw}）。
+
+当 $V<2.405$ 时只剩一个基模 LP$_{01}$（HE$_{11}$，这是同一个模式的两种命名，\S\ref{wv:lp} 讲它们的关系），这就是\textbf{单模条件}，它对应的截止波长是 $\lambda_c=\dfrac{2\pi a\NA}{2.405}$（\S\ref{wv:single}）。对多模光纤，模式数可以估算为 $N\approx V^2/2$（阶跃）或 $V^2/4$（抛物线）；而对单模光纤，模场直径随波长变大（\S\ref{wv:count}、\S\ref{wv:mfd}）。
+
+零基础的读者第一遍可以跳过 \S\ref{wv:helm}、\S\ref{wv:sep}、\S\ref{wv:char} 的推导，只看每节的直觉框和公式框，先把 \S\ref{wv:single}、\S\ref{wv:count} 的计算练熟；第二遍再顺着推导走一遍，期末大题常要求写出\textbf{从麦克斯韦方程到亥姆霍兹方程}和\textbf{单模条件}的推导思路。
+\end{idea}
+
+% =====================================================================
+\section{为什么要波动理论}\label{wv:why}
+
+\begin{idea}[芯径和波长相当时，光线近似就不够用了]
+几何光学是电磁理论在\textbf{波长趋于零}时的近似。当芯径和波长处在同一量级时，光会衍射，还会在包层里留下一截尾巴（倏逝场），这时光线的说法就算不对了\kj{波1}{29}。
+\end{idea}
+
+\noindent 这里的\textbf{衍射}是指光束受限在很窄的范围里时会向四周散开，越窄散得越厉害；\textbf{倏逝场}是指光虽然在芯包界面上全反射了，场却并不在界面上戛然而止，而是有一小截伸进包层，强度随离开界面的距离迅速衰减。光线理论把光当成没有粗细的直线，这两件事都描述不了。
+
+\noindent 有一批现象，光线理论解释不了，波动理论却能解释：模式与截止、单模传输、模场分布（光斑不是均匀的，而且伸进包层）、包层模、模式耦合，以及偏振态与双折射。用波动理论分析它们，走的都是同一条推导路线，如下图所示。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,
+  bx/.style={draw,rounded corners=2pt,align=center,minimum height=1.0cm,inner sep=3pt,text width=2.25cm}]
+\node[bx] (a) at (0,0) {麦克斯韦方程\\+ 物质方程};
+\node[bx] (b) at (2.75,0) {矢量波动方程\\（均匀介质）};
+\node[bx] (c) at (5.5,0) {亥姆霍兹方程\\（单色波）};
+\node[bx] (d) at (8.25,0) {纵横分离\\只解 $E_z,H_z$};
+\node[bx] (e) at (11.0,0) {圆柱坐标分离变量\\贝塞尔函数};
+\node[bx] (f) at (13.75,0) {边界条件\\$\Rightarrow$ 特征方程};
+\foreach \u/\v in {a/b,b/c,c/d,d/e,e/f} \draw[->,thick] (\u)--(\v);
+\node[font=\scriptsize,align=center] at (13.75,-1.05) {截止、单模条件\\LP 模、$b$-$V$ 曲线};
+\node[font=\scriptsize] at (4.1,-0.85) {\S\ref{wv:helm}};
+\node[font=\scriptsize] at (9.6,-0.85) {\S\ref{wv:sep}};
+\end{tikzpicture}
+\end{center}
+
+\noindent 整个推导的思路可以用几句话讲完。我们从电磁学的基本方程出发，先把电场和磁场的纠缠消掉，得到一个只含电场的波动方程；光源是单一频率时，时间部分可以拿掉，剩下的叫亥姆霍兹方程。光纤沿轴处处一样，所以场沿轴的变化方式是确定的，把它剥离以后，\textbf{只剩横截面上的二维问题}。
+
+横截面是圆，用圆柱坐标去解，纤芯和包层里各得到一种特殊函数（贝塞尔函数）。最后要求两个区域的解在芯包界面上接得上，这个要求只有某些离散的 $\beta$ 才能满足，每个满足的 $\beta$ 就是一个模式。下面各节按这个顺序一步步推。
+
+% =====================================================================
+\section{从麦克斯韦方程到亥姆霍兹方程}\label{wv:helm}
+
+\noindent 光纤是无源（无自由电荷、无电流）、非磁性（$\mu=\mu_0$）、各向同性的介质，$\varepsilon=\varepsilon_r\varepsilon_0=n^2\varepsilon_0$\kj{波1}{30}。这几个词的意思是：玻璃里没有会到处跑的电荷和电流，它对磁场的反应和真空一样，光往哪个方向偏振，材料的反应都相同。最后一个式子把电磁学里的介电常数和光学里的折射率连了起来，\textbf{折射率就是相对介电常数的平方根}。
+
+下框是麦克斯韦方程，四个式子依次是说，变化的磁场会激起绕圈的电场，变化的电场会激起绕圈的磁场，没有自由电荷，磁力线没有起点终点。$\nabla\times$ 叫\textbf{旋度}，衡量场绕圈的程度；$\nabla\cdot$ 叫\textbf{散度}，衡量场从一点向外发散的程度。光能传播，靠的就是前两个式子：电场变化产生磁场，磁场变化又产生电场，一环扣一环地向前推进。
+
+\begin{formula}{麦克斯韦方程与物质方程（无源介质）}\label{wv:f-maxwell}
+\[
+\nabla\times\bm E=-\frac{\partial\bm B}{\partial t},\quad
+\nabla\times\bm H=\frac{\partial\bm D}{\partial t},\quad
+\nabla\cdot\bm D=0,\quad
+\nabla\cdot\bm B=0;\qquad
+\bm D=\varepsilon\bm E,\ \ \bm B=\mu_0\bm H .
+\]
+\end{formula}
+
+\noindent 下面的推导要做的事，是把电场和磁场两个未知量消成一个，得到只含 $\bm E$ 的方程。办法是对第一式再取一次旋度，这样右边出现了磁场的旋度，正好可以用第二式换成电场。
+
+\begin{recipe}{推导矢量波动方程与亥姆霍兹方程（可照抄的答卷）}\label{wv:r-helm}
+① 对第一式两边取旋度，代入第二式（$\nabla\times\bm H$ 换成 $\partial\bm D/\partial t=\varepsilon\,\partial\bm E/\partial t$）：
+\[
+\nabla\times\nabla\times\bm E=-\mu_0\dfrac{\partial}{\partial t}\nabla\times\bm H=-\mu_0\varepsilon\dfrac{\partial^2\bm E}{\partial t^2}.
+\]
+② 用矢量恒等式把左边拆开：
+\[
+\nabla\times\nabla\times\bm E=\nabla(\nabla\cdot\bm E)-\nabla^2\bm E .
+\]
+③ 由第三式求 $\nabla\cdot\bm E$：
+\[
+\nabla\cdot(\varepsilon\bm E)=\varepsilon\nabla\cdot\bm E+\bm E\cdot\nabla\varepsilon=0
+\quad\Longrightarrow\quad
+\nabla\cdot\bm E=-\bm E\cdot\dfrac{\nabla\varepsilon}{\varepsilon}.
+\]
+均匀光纤（芯、包层各自均匀）$\nabla\varepsilon=0$，于是 $\nabla\cdot\bm E=0$，②里的 $\nabla(\nabla\cdot\bm E)$ 一项消失。\\
+④ 把②③代回①，并用 $\mu_0\varepsilon=\mu_0\varepsilon_0n^2=1/v^2$，得到矢量波动方程
+\[
+\nabla^2\bm E-\dfrac{1}{v^2}\dfrac{\partial^2\bm E}{\partial t^2}=0,\qquad v=\dfrac{c}{n},\qquad c=\dfrac1{\sqrt{\mu_0\varepsilon_0}};
+\]
+$\bm H$ 同理。\kj{波1}{32}\\
+⑤ 单色波 $\bm E(\bm r,t)=\bm E(\bm r)\ee^{\,\mathrm j\omega t}$，$\partial^2/\partial t^2\to-\omega^2$，得到\textbf{亥姆霍兹方程}（见下框）。\kj{波1}{33}\kj{波1}{34}
+\end{recipe}
+
+\begin{formula}{亥姆霍兹方程}\label{wv:f-helm}
+\[
+\nabla^2\bm E+k_0^2n^2\bm E=0,\qquad \nabla^2\bm H+k_0^2n^2\bm H=0,\qquad k_0=\frac{\omega}{c}=\frac{2\pi}{\lambda}.
+\]
+在折射率均匀的区域里，直角坐标下每个分量都满足同一个\textbf{标量}方程 $\nabla^2\psi+k_0^2n^2\psi=0$。\kj{波1}{34}
+\end{formula}
+
+\noindent 怎么读这个方程？$\nabla^2$ 是三个方向二阶导数之和，衡量场在空间里弯曲得多厉害；$k_0$ 是真空中的波数，即每米相位转多少弧度，乘上 $n$ 就是在介质里的波数。方程的意思是，场在空间里的弯曲程度，与场本身的大小成正比、符号相反，\textbf{这正是正弦振荡的特征}（$\sin$ 的二阶导数等于负的它自己）。所以它的解是在空间里起伏的波，波长为 $\lambda/n$。例如 $1.55\um$ 的光，$k_0\approx4.05\um^{-1}$，在 $n=1.45$ 的石英里波数约 $5.88\um^{-1}$，波长缩短到约 $1.07\um$。
+
+第⑤步之所以能把 $\partial^2/\partial t^2$ 换成 $-\omega^2$，是因为 $\ee^{\,\mathrm j\omega t}$ 每对时间求一次导就多乘一个 $\mathrm j\omega$，求两次就是 $-\omega^2$；再利用 $\omega/v=k_0n$，时间就从方程里消失了：
+\[
+\nabla^2\bm E-\frac{1}{v^2}(-\omega^2)\bm E=\nabla^2\bm E+\frac{\omega^2}{v^2}\bm E=\nabla^2\bm E+k_0^2n^2\bm E=0 .
+\]
+
+\begin{warn}[推导里最常丢的一步]
+从 $\nabla\times\nabla\times\bm E$ 到 $-\nabla^2\bm E$ 必须先说明 $\nabla\cdot\bm E=0$，而它成立的前提是\textbf{介质均匀}（$\nabla\varepsilon=0$）。渐变光纤里 $\nabla\varepsilon\ne0$，严格说要多出一项，课件的普适方程 (1.30)(1.31) 就保留了这一项。答卷里写一句前提，这一步才完整。
+\end{warn}
+
+% =====================================================================
+\section{纵横分离：沿轴是行波，横截面是驻波}\label{wv:sep}
+
+\begin{idea}[剥掉沿轴的行波，只剩横截面上的驻波]
+光纤沿 $z$ 方向无限长，截面处处相同，所以场沿 $z$ 只能是一个不断转相位的\textbf{行波} $\ee^{-\mathrm j\beta z}$，强度不随 $z$ 变；在横截面上，场则是被芯包结构\textbf{关住的驻波}。把 $z$ 的部分剥掉，三维问题就变成了二维问题\kj{波1}{34}。
+\end{idea}
+
+\subsection{分离出横向方程}
+\begin{formula}{纵横分离与横向方程}\label{wv:f-sep}
+设 $\bm E=\bm E(x,y)\,\ee^{\,\mathrm j(\omega t-\beta z)}$（$\beta$ 为\textbf{传播常数}），代入亥姆霍兹方程：
+\[
+\nabla_t^2\bm E+(k_0^2n^2-\beta^2)\bm E=0,\qquad \nabla_t^2=\frac{\partial^2}{\partial x^2}+\frac{\partial^2}{\partial y^2}.
+\]
+记 $k_c^2=k_0^2n^2-\beta^2$（横向传播常数的平方）。\kj{波1}{35}
+\end{formula}
+
+\noindent 代入时，拉普拉斯算子 $\nabla^2$ 拆成横向部分 $\nabla_t^2$ 和沿轴的 $\partial^2/\partial z^2$，而 $\ee^{-\mathrm j\beta z}$ 对 $z$ 求两次导数，正好乘出 $-\beta^2$，于是 $z$ 从方程里消失，只剩 $x,y$：
+\[
+\nabla^2=\nabla_t^2+\frac{\partial^2}{\partial z^2},\qquad
+\frac{\partial^2}{\partial z^2}\ee^{-\mathrm j\beta z}=-\beta^2\ee^{-\mathrm j\beta z}
+\quad\Longrightarrow\quad
+\nabla_t^2\bm E+(k_0^2n^2-\beta^2)\bm E=0 .
+\]这里的 $\beta$ 就是模式沿轴每走一米相位转过的弧度。
+
+$k_c$ 的意思可以用光线的图像来理解（见下图）：一列在纤芯里斜着走的波，总波数是 $k_0n_1$，它像一个矢量一样分解成沿轴和横向两个分量，若光线与轴成 $\theta$ 角，两个分量分别是
+\[
+\beta=k_0n_1\cos\theta,\qquad k_c=k_0n_1\sin\theta ,
+\]
+两者平方和等于总波数的平方，这正是纤芯里（$n=n_1$）的 $k_c^2=k_0^2n^2-\beta^2$：
+\[
+\beta^2+k_c^2=k_0^2n_1^2\quad\Longrightarrow\quad k_c^2=k_0^2n^2-\beta^2 .
+\]
+光线越贴着轴走，$\beta$ 越大，横向起伏越慢。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\fill[gray!22] (0,0) rectangle (4.2,1.2); \draw (0,0)--(4.2,0) (0,1.2)--(4.2,1.2);
+\node[anchor=south west,font=\scriptsize] at (0,1.2) {纤芯 $n_1$};
+\draw[dashed,gray] (-0.2,0.6)--(4.4,0.6); \node[anchor=west,font=\scriptsize] at (4.4,0.6) {轴};
+\draw[very thick,->] (0.4,0.1)--(2.13,1.1)--(3.86,0.1);
+\draw[densely dotted] (0.4,0.1)--(1.3,0.1);
+\draw (1.1,0.1) arc[start angle=0,end angle=30,radius=0.7]; \node at (1.35,0.3) {$\theta$};
+\begin{scope}[xshift=6.2cm]
+\draw[very thick,->] (0,0)--(2.25,1.3); \node[above left] at (1.1,0.65) {$k_0n_1$};
+\draw[thick,->] (0,0)--(2.25,0); \node[anchor=north] at (1.12,-0.05) {沿轴分量 $\beta=k_0n_1\cos\theta$};
+\draw[thick,dashed,->] (2.25,0)--(2.25,1.3); \node[anchor=west] at (2.3,0.65) {横向分量 $k_c=k_0n_1\sin\theta$};
+\draw (0.7,0) arc[start angle=0,end angle=30,radius=0.7]; \node at (0.95,0.2) {$\theta$};
+\end{scope}
+\end{tikzpicture}
+
+{\small 左：纤芯里与轴成 $\theta$ 角斜着走的波（画成光线）；右：它的总波数 $k_0n_1$ 分解成沿轴和横向两个分量。}
+\end{center}
+
+
+\subsection{先求纵向分量，再求横向分量}
+\noindent 求场的顺序是\textbf{先纵后横}\kj{波1}{36}\kj{波1}{37}。光纤是圆柱形的，要用圆柱坐标。在圆柱坐标里，$E_r$、$E_\phi$ 的方程互相纠缠（它们的方向随位置转），六个分量里只有方向始终沿轴的 $E_z$、$H_z$ 能写成单独的标量方程，所以先解出 $E_z$、$H_z$，这样要解的就只是两个互不纠缠的标量方程，而不是六个缠在一起的分量。
+
+解出它们以后，再由麦克斯韦方程的分量式求出四个横向分量（以 $\ee^{\,\mathrm j(\omega t-\beta z)}$ 为约定）：
+\[
+E_x=-\frac{\mathrm j}{k_c^2}\Big(\beta\frac{\partial E_z}{\partial x}+\omega\mu_0\frac{\partial H_z}{\partial y}\Big),\quad
+E_y=\frac{\mathrm j}{k_c^2}\Big(-\beta\frac{\partial E_z}{\partial y}+\omega\mu_0\frac{\partial H_z}{\partial x}\Big),
+\]
+\[
+H_x=\frac{\mathrm j}{k_c^2}\Big(\omega\varepsilon\frac{\partial E_z}{\partial y}-\beta\frac{\partial H_z}{\partial x}\Big),\quad
+H_y=-\frac{\mathrm j}{k_c^2}\Big(\omega\varepsilon\frac{\partial E_z}{\partial x}+\beta\frac{\partial H_z}{\partial y}\Big).
+\]
+这四个式子不用背，只要记住\textbf{横向分量全由 $E_z$、$H_z$ 决定}就够了。
+
+% =====================================================================
+\section{圆柱坐标下的解：贝塞尔函数}\label{wv:bessel}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\fill[gray!10] (0,0) circle (1.6);
+\fill[gray!30] (0,0) circle (0.8);
+\draw (0,0) circle (1.6) (0,0) circle (0.8);
+\draw[->] (0,0)--(2.2,0) node[right]{$x$};
+\draw[->] (0,0)--(0,2.0) node[above]{$y$};
+\draw[->,thick] (0,0)--(50:1.25) node[above right=-2pt]{$r$};
+\draw (0.45,0) arc (0:50:0.45); \node at (0.6,0.25) {$\phi$};
+\node at (-0.35,-0.35) {$n_1$}; \node at (-1.0,-1.0) {$n_2$};
+\draw[<->] (0,-0.05)--(0,-0.75); \node[anchor=west] at (0.02,-0.55) {$a$};
+\node[align=left,anchor=west] at (2.6,0.6) {圆柱坐标 $(r,\phi,z)$，$z$ 沿光纤轴\\纤芯半径 $a$，包层半径 $b$（视为无穷大）};
+\end{tikzpicture}
+\end{center}
+
+\subsection{角向方程与径向方程}
+\noindent 用 $\psi$ 代表 $E_z$ 或 $H_z$，令 $\psi=R(r)\Phi(\phi)\,\ee^{-\mathrm j\beta z}$，分离变量\kj{波1}{40}\kj{波1}{41}。\textbf{分离变量}是解偏微分方程的常用办法：先猜场能写成只依赖半径的部分 $R(r)$ 和只依赖方位角的部分 $\Phi(\phi)$ 的乘积，代进方程后，两部分各自满足一个普通的常微分方程，一个难题就拆成了两个容易的题。
+
+角向部分最简单。绕光纤转一整圈回到原处，场必须和原来一样，所以 $\Phi$ 必须以 $2\pi$ 为周期，只能是 $\cos m\phi$ 或 $\sin m\phi$，$m$ 是整数，它数的是场沿圆周转一圈起伏了几次。
+
+径向部分则得到一个叫贝塞尔方程的式子。贝塞尔函数不必怕，可以把它们\textbf{看成圆柱形状下的余弦和指数}：$J_m$ 像一条振幅慢慢变小的余弦，一路起伏，$J_0$ 的第一个零点在 2.405；$K_m$ 则像指数衰减，单调地降向零。
+
+\begin{formula}{分离变量后的两个方程}\label{wv:f-bessel}
+\[
+\Phi(\phi)=\begin{Bmatrix}\cos m\phi\\ \sin m\phi\end{Bmatrix},\quad m=0,1,2,\dots;\qquad
+r^2\frac{\dd^2R}{\dd r^2}+r\frac{\dd R}{\dd r}+\big[(k_0^2n^2-\beta^2)r^2-m^2\big]R=0 .
+\]
+径向方程是 $m$ 阶\textbf{贝塞尔方程}\ix{贝塞尔函数}：$k_0^2n^2-\beta^2>0$ 时解是 $J_m$、$N_m$（振荡）；$<0$ 时是\textbf{虚宗量贝塞尔方程}，解是 $I_m$、$K_m$（单调）。\kj{波1}{42}
+\end{formula}
+
+\subsection{纤芯和包层各取哪个解}
+\noindent 纤芯和包层里该用哪一种，由 $k_0^2n^2-\beta^2$ 的正负决定。一个被关住的模式，在纤芯里要来回起伏（横截面上的驻波），所以 $\beta<k_0n_1$；\textbf{在包层里要衰减掉}，不然能量会源源不断地往外跑，所以 $\beta>k_0n_2$。于是纤芯里括号为正，得到振荡的解；包层里括号为负，得到单调的解。
+
+每个区域都有两个解，要按物理合理性挑掉一个\kj{波1}{44}\kj{波1}{46}。在纤芯里（$r<a$，$k_0n_1>\beta$），$N_m$ 在 $r\to0$ 处发散，所以舍去，只留 $J_m$；在包层里（$r>a$，$k_0n_2<\beta$），$I_m$ 在 $r\to\infty$ 处发散，同样舍去，只留按指数衰减的 $K_m$。轴上的场是无穷大，或者离光纤越远场越强，都不符合实际，所以这样挑是自然的。
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize]
+\begin{axis}[width=7.8cm,height=4.6cm,xmin=0,xmax=3,ymin=-0.15,ymax=1.12,
+  xlabel={$r/a$},ylabel={基模场振幅（归一化）},axis lines=left,xtick={0,1,2,3},ytick={0,0.5,1},
+  legend style={draw=none,font=\scriptsize,at={(1.02,0.95)},anchor=north west}]
+\fill[gray!15] (axis cs:0,-0.15) rectangle (axis cs:1,1.12);
+% 纤芯 J0(Ur/a)/J0(U)，U=1.646；用级数近似 J0
+\addplot[very thick,domain=0:1,samples=60] {(1-(1.646*x)^2/4+(1.646*x)^4/64-(1.646*x)^6/2304)};
+% 包层 K0 渐近形式 sqrt(1/r)*exp(-W(r-1))，乘以边界值 J0(U)≈0.4295（U=1.645）
+\addplot[very thick,dashed,domain=1:3,samples=60] {0.4295*sqrt(1/x)*exp(-1.747*(x-1))};
+\addplot[thin,dotted,domain=0:3,samples=60] {exp(-(x/1.10)^2)};
+\node[font=\scriptsize] at (axis cs:0.5,1.05) {纤芯};
+\legend{纤芯：$J_0(Ur/a)$,包层：$K_0(Wr/a)$ 指数衰减,高斯近似}
+\end{axis}
+
+\end{tikzpicture}
+
+{\small $V=2.4$ 时基模 LP$_{01}$ 的径向场：纤芯内是 $J_0$ 的中央鼓包，界面处与包层里的 $K_0$ 衰减尾巴光滑相接；点线是高斯近似（\S\ref{wv:mfd}）。包层里那段尾巴就是\textbf{倏逝场}，光线理论里不存在。}
+\end{center}
+
+% =====================================================================
+\section{$U$、$W$、$V$：三个归一化参数}\label{wv:uvw}
+
+\noindent 上一节的解里，纤芯和包层各有一个横向参数，再乘上纤芯半径 $a$ 就变成没有单位的数，用起来方便。$U$ 是纤芯里的横向波数乘以 $a$，表示场从轴到纤芯边缘起伏了多少弧度；$W$ 是包层里的衰减快慢乘以 $a$，场在包层里大致按 $\ee^{-Wr/a}$ 衰减，$W$ 越大衰减得越快。
+
+把两者的平方相加，$\beta^2$ 一正一负正好抵消：
+\[
+U^2+W^2=a^2(k_0^2n_1^2-\beta^2)+a^2(\beta^2-k_0^2n_2^2)=k_0^2a^2(n_1^2-n_2^2)=V^2 ,
+\]
+剩下的 $V$ 与模式无关，\textbf{只由光纤的芯径、NA 和波长决定}，所以 $V$ 能当作一根光纤在某个波长下的总体指标。
+
+\begin{formula}{归一化横向参数与归一化频率}\label{wv:f-uvw}
+\[
+U=a\sqrt{k_0^2n_1^2-\beta^2},\qquad W=a\sqrt{\beta^2-k_0^2n_2^2},\qquad
+V=\sqrt{U^2+W^2}=k_0a\sqrt{n_1^2-n_2^2}=\frac{2\pi a}{\lambda}\NA .
+\]
+纵向场则写成
+\[
+E_z=\begin{cases}A\,\dfrac{J_m(Ur/a)}{J_m(U)}\cos m\phi\;\ee^{-\mathrm j\beta z}, & r<a\\[3mm]
+A\,\dfrac{K_m(Wr/a)}{K_m(W)}\cos m\phi\;\ee^{-\mathrm j\beta z}, & r>a\end{cases}
+\qquad(H_z\text{ 同形，}\cos\to\sin)
+\]
+\kj{波1}{47}\kj{波1}{48}
+\end{formula}
+
+\noindent 纵向场的写法里，分别除以 $J_m(U)$ 和 $K_m(W)$，是为了让两个式子在 $r=a$ 处都等于 $A$，场在芯包界面上自然接得上。下表把这几个参数各管什么列在一起。
+
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}P{2.0cm}P{6.2cm}P{7.0cm}@{}}
+\toprule
+参数 & 管什么 & 大小的含义\\ \midrule
+$m$ & 场沿圆周 $\phi$ 方向的变化 & $m=0$ 轴对称\\
+$U$ & 纤芯内场沿半径的振荡 & $U$ 越大，芯内起伏越多\\
+$W$ & 包层内场沿半径衰减的快慢 & $W$ 大：能量集中在芯；$W\to0$：能量弥散到包层，模式趋于截止\\
+$V$ & 光纤和波长的综合参数，与频率成正比 & $V$ 越大，能传的模式越多\\
+$\beta$ & 沿轴的传播，$\neff=\beta/k_0$ & $n_2<\neff<n_1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{formula}{导模条件、有效折射率、归一化传播常数}\label{wv:f-guide}
+\[
+k_0n_2<\beta<k_0n_1\iff n_2<\neff<n_1,\qquad \neff=\frac{\beta}{k_0},\qquad
+b=\frac{\neff^2-n_2^2}{n_1^2-n_2^2}=\frac{W^2}{V^2}\in(0,1).
+\]
+$b$ 的意思是 $\neff$ 落在 $n_2$ 和 $n_1$ 之间的哪个位置：贴着 $n_2$ 时 $b$ 接近 0，贴着 $n_1$ 时接近 1，相当于把有效折射率换成一个 0 到 1 之间的百分比。$W$ 为正实数时是\textbf{导模}；$W\to0$ 是截止点；$W^2<0$ 时包层场变成汉克尔函数（向外传播的柱面波），是\textbf{辐射模}，这时光纤像天线一样把能量辐射出去。\kj{波1}{48}\kj{波1}{54}
+\end{formula}
+
+\begin{idea}[有效折射率的直觉]
+一个模式的光一部分在纤芯（$n_1$）里，一部分在包层（$n_2$）里，它感受到的平均折射率就是 $\neff$，所以它必然夹在 $n_2$ 和 $n_1$ 之间。越接近 $n_1$，说明光越集中在芯里（远离截止）；越接近 $n_2$，说明光大量跑到了包层（接近截止）。在光线理论里，与它对应的是 $\bar\beta=n_1\cos\theta_1$。
+\end{idea}
+
+\begin{exam}{算 $V$，判断单模还是多模}\label{wv:e-v}
+这是课件里的一道例题。渐变光纤芯径 $d=62.5\um$，$\NA=0.275$，$\lambda=1300\nm$，求 $V$\kj{波2}{16}。
+
+\textbf{解}：$V=\dfrac{\pi d}{\lambda}\NA=\dfrac{\pi\times62.5\times0.275}{1.3}=41.5$。$V\gg2.405$，是多模光纤（模式数见 \S\ref{wv:count}）。
+\end{exam}
+
+\begin{warn}[$V$ 里用半径还是直径]
+$V=\dfrac{2\pi a}{\lambda}\NA$ 用的是\textbf{半径} $a$，换成直径就是 $\dfrac{\pi d}{\lambda}\NA$。题目给的是芯径（直径）时，最容易多乘一个 2。
+\end{warn}
+
+% =====================================================================
+\section{特征方程：模式的身份证}\label{wv:char}
+
+\begin{idea}[在芯包界面上拼接，拼得上的才是模式]
+纤芯解和包层解各带待定系数，它们要在 $r=a$ 处拼接起来，也就是 $E_z,H_z,E_\phi,H_\phi$ 切向连续。四个连续条件对四个系数，要有非零解，系数行列式就必须为零，这给出一个只含 $U$、$W$ 的方程，叫\textbf{特征方程}\ix{特征方程}。再配合 $U^2+W^2=V^2$，给定 $V$ 就能解出一组离散的 $U$，每个解就是一个模式\kj{波1}{49}\kj{波1}{50}。
+\end{idea}
+
+\subsection{拼接条件怎样给出特征方程}
+\noindent 这个框里有三步，分开说。第一步，切向连续是电磁学的边界条件：电场和磁场中平行于界面的那部分，在界面两侧必须一样大，不能突变。
+
+第二步，为什么非零解要求行列式为零。四个条件是关于四个系数的齐次线性方程组，等号右边全是零。这种方程组总有一个没意思的解，就是四个系数全为零，也就是根本没有光。要有光，方程组就必须有非零解，而线性代数告诉我们，\textbf{这只在系数行列式等于零时才可能}。
+
+拿两个未知数的情形想一想：$x+y=0$ 和 $x+2y=0$ 两条直线只交于原点，只有零解；只有当第二个方程是第一个的倍数、两条直线重合时，才有无穷多非零解，这时系数行列式恰好为零。
+
+第三步，这个行列式里含有 $\beta$，于是行列式为零变成了对 $\beta$（也就是对 $U$、$W$）的限制，只有离散的几个值能满足，这和吉他弦只能发出某些音是同一个道理。
+
+\begin{formula}{阶跃光纤的特征方程与模式分类}\label{wv:f-char}
+记 $\mathcal J=\dfrac{J_m'(U)}{UJ_m(U)}$，$\mathcal K=\dfrac{K_m'(W)}{WK_m(W)}$，精确的特征方程是
+\[
+\Big(\mathcal J+\mathcal K\Big)\Big(\mathcal J+\frac{n_2^2}{n_1^2}\mathcal K\Big)=m^2\Big(\frac1{U^2}+\frac1{W^2}\Big)\Big(\frac1{U^2}+\frac{n_2^2}{n_1^2}\frac1{W^2}\Big).
+\]
+\begin{itemize}
+\item $m=0$：$\mathcal J+\mathcal K=0$ 为 TE$_{0n}$ 模（$E_z=0$），$\mathcal J+\frac{n_2^2}{n_1^2}\mathcal K=0$ 为 TM$_{0n}$ 模（$H_z=0$）。对应子午光线。
+\item $m\ge1$：两组解，EH$_{mn}$ 与 HE$_{mn}$ 混合模（$E_z,H_z$ 都不为零）。对应偏斜光线。
+\end{itemize}
+\textbf{弱导近似}（$n_1\approx n_2$）下化为 $\mathcal J+\mathcal K=\pm m\big(\frac1{U^2}+\frac1{W^2}\big)$，用贝塞尔递推关系可改写成\kj{波1}{52}：
+\[
+\text{EH}:\ \frac{J_{m+1}(U)}{UJ_m(U)}=-\frac{K_{m+1}(W)}{WK_m(W)},\qquad
+\text{HE}:\ \frac{J_{m-1}(U)}{UJ_m(U)}=\frac{K_{m-1}(W)}{WK_m(W)},
+\]
+\[
+\text{TE/TM}:\ \frac{J_1(U)}{UJ_0(U)}=-\frac{K_1(W)}{WK_0(W)}.
+\]
+\end{formula}
+
+\begin{warn}[HE 式的符号]
+抽出的课件文字里，HE 模特征方程的右边带了负号。拿 HE$_{11}$ 检查一下：$U<2.405$ 时左边 $\frac{J_0}{UJ_1}>0$，而 $K_m$ 恒为正，如果右边带负号就无解，基模也就不存在了。所以 HE 式右边应为正号，廖延彪《光纤光学》和 Okamoto 都是这个形式。这一处不影响截止结论。
+\end{warn}
+
+\noindent 精确的特征方程看起来吓人，但它只有一个用途：给定 $V$，找出满足它的 $U$。\textbf{考试不会让你解它}，要会的是下一节从它推出的截止条件。
+
+\subsection{TE、TM、HE、EH 的含义}
+框里的 TE 表示电场全在横截面内（横电），TM 表示磁场全在横截面内（横磁），HE 和 EH 是 $E_z$、$H_z$ 都不为零的混合模，分别对应 $m\ge1$ 时特征方程的两组解。
+
+模式名字（HE、EH、TE、TM）里的下标 $m$ 是贝塞尔函数的阶数，对应角向；$n$ 是同一 $m$ 下的第几个根，对应径向。后面 \S\ref{wv:lp} 的 LP 模也用 $m$、$n$ 两个下标，但 LP 的 $m$ 和这里的 $m$ 差 1，见那里的易错框。
+
+% =====================================================================
+\section{截止与单模条件}\label{wv:single}
+
+\begin{idea}[归一化频率一路减小，模式一个个被放走]
+把 $V$ 从大往小调（相当于波长变长或芯径变细），每个模式的 $W$ 都越来越小，光越来越往包层跑；到 $W=0$ 时，这个模式就不再被关住了，这叫\textbf{截止}\ix{截止}。此时 $V=V_c=U_c$，称为这个模式的\textbf{归一化截止频率}\ix{归一化截止频率}。所以只要 $V$ 小于某个模的 $V_c$，这个模就传不了。
+\end{idea}
+
+\subsection{各类模式的截止条件}
+\noindent 为什么 $W=0$ 就是截止？$W$ 衡量的是场在包层里衰减得多快。$W$ 越小，场在包层里拖的尾巴越长，越来越多的能量跑到包层；$W$ 降到零，场在包层里不再衰减，\textbf{光就不再被纤芯关住}。又因为 $U^2+W^2=V^2$，$W=0$ 时 $U=V$，所以截止时的 $V$ 就等于那时的 $U$，记作 $V_c=U_c$。
+
+具体做法是把 $W\to0$ 时 $K_m(W)$ 的小宗量渐近式（宗量就是函数的自变量，小宗量渐近式就是自变量很小时的近似表达式）（$K_0\to\ln\frac2W$，$K_m\to\frac{(m-1)!}{2}(\frac2W)^m$）代入特征方程，由此得到各类模式的截止条件\kj{波1}{55}至\kj{波1}{63}：
+
+\begin{formula}{各类模式的截止条件}\label{wv:f-cutoff}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+TE$_{0n}$、TM$_{0n}$ & $J_0(U_c)=0$ & $U_c=2.405,\ 5.520,\ 8.654,\dots$\\
+EH$_{mn}$（$m\ge1$） & $J_m(U_c)=0$，$U_c\ne0$ & EH$_{11}$：3.832\\
+HE$_{1n}$ & $U_cJ_1(U_c)=0$（含 $U_c=0$） & HE$_{11}$：0；HE$_{12}$：3.832\\
+HE$_{mn}$（$m\ge2$） & $J_{m-2}(U_c)=0$（弱导） & HE$_{21}$：2.405；HE$_{31}$：3.832\\
+\end{tabular}
+
+\smallskip
+\textbf{HE$_{11}$ 的截止频率为 0}，也就是说它没有截止，任何波长都能传，因此是光纤的\textbf{主模}（基模）。（不过波长太长时，它的能量会大量进入包层，损耗变大，实际上也传不好。）\kj{波1}{62}
+\end{formula}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}c|cccc@{}}
+\toprule
+贝塞尔函数零点 & 第 1 个 & 第 2 个 & 第 3 个 & 第 4 个\\ \midrule
+$J_0$ & \textbf{2.405} & 5.520 & 8.654 & 11.792\\
+$J_1$ & （0）\textbf{3.832} & 7.016 & 10.173 & 13.324\\
+$J_2$ & 5.136 & 8.417 & 11.620 & \\
+$J_3$ & 6.380 & 9.761 & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent 读这张表时要知道，每个模式都有一个\textbf{门槛} $U_c$，光纤的 $V$ 超过这个门槛，这个模式才能存在。比如 TE$_{01}$ 的截止条件是 $J_0(U_c)=0$，$J_0$ 的第一个零点是 2.405，所以 $V>2.405$ 时 TE$_{01}$ 才能传。
+
+门槛最低的是 HE$_{11}$，为 0，门槛第二低的一组都是 2.405。所以只要把 $V$ 压在 2.405 以下，除 HE$_{11}$ 外的所有模式都被挡在门外，这就是下面的单模条件。
+
+\subsection{单模条件与截止波长}
+\begin{formula}{单模条件与截止波长}\label{wv:f-single}
+次低阶模（TE$_{01}$、TM$_{01}$、HE$_{21}$，即 LP$_{11}$）的截止频率是 2.405，所以只传 HE$_{11}$ 的条件是
+\[
+0<V=\frac{2\pi a}{\lambda}\sqrt{n_1^2-n_2^2}<2.405
+\quad\Longleftrightarrow\quad
+\lambda>\lambda_c=\frac{2\pi a\sqrt{n_1^2-n_2^2}}{2.405}=\frac{2\pi a\NA}{2.405}.
+\]
+单模光纤的工作波长必须\textbf{长于}截止波长。\kj{波1}{65}\kj{波1}{73}
+\end{formula}
+
+\noindent 截止波长就是令 $V=2.405$ 后反解出的波长。$V$ 与波长成反比，波长越长，$V$ 越小，能存在的模式越少。直观地说，\textbf{光纤的粗细是用波长来量的}：波长变长，纤芯相对于波长就显得更细，横截面里能放下的光斑花样也就越少，最后只剩最简单的那一个。
+
+\begin{recipe}{单模条件题的四种问法}\label{wv:r-single}
+① \textbf{判单模/多模}：算 $V=\frac{2\pi a}{\lambda}\NA$，与 2.405 比；$V>2.405$ 时再与 3.832、5.136、5.520 比，数出有哪几个 LP 模（下节的表）。\\
+② \textbf{求截止波长}：$\lambda_c=2\pi a\NA/2.405$；工作波长 $>\lambda_c$ 才单模。\\
+③ \textbf{求单模的最大芯径}：$a_{\max}=\dfrac{2.405\lambda}{2\pi\NA}$。\\
+④ \textbf{求单模的最大折射率差}：$\NA_{\max}=\dfrac{2.405\lambda}{2\pi a}$，再由 $\NA=n_1\sqrt{2\Delta}$ 得 $\Delta_{\max}=\NA_{\max}^2/(2n_1^2)$。\\
+最后写一句：$V$ 越接近 2.405，基模越集中在芯里、越抗弯；太小则模场扩散进包层、弯曲损耗大。实际单模光纤 $V$ 常取 $2.0\sim2.4$。
+\end{recipe}
+
+\begin{exam}{同一根光纤，1310 和 1550 都单模吗}\label{wv:e-single}
+纤芯半径 $a=4.5\um$，$n_1=1.450$，$n_2=1.444$（$\NA=0.132$，见第~\ref{ch:ry}~章）。这是一根为了演示故意取大芯径的光纤，和商用 G.652 不同。求截止波长；在 1310\,nm 和 1550\,nm 是否单模？1310\,nm 时有哪些模式？
+
+\textbf{解}：$2\pi a\NA=2\pi\times4.5\times0.1318=3.726\um$。
+$\lambda_c=3.726/2.405=1.549\um$。\\
+1550\,nm：$V=3.726/1.55=2.404<2.405$，恰好单模（贴着边界）。\\
+1310\,nm：$V=3.726/1.31=2.845$，介于 2.405 与 3.832 之间，除 LP$_{01}$ 外还有 LP$_{11}$（即 TE$_{01}$、TM$_{01}$、HE$_{21}$），是双模（少模）光纤。
+
+\textbf{读结果}：同一根光纤是单模还是多模，取决于工作波长。商用 G.652 光纤芯径更小，例如 $a=4.1\um$、$\NA=0.12$ 时理论截止波长 $\lambda_c=1.285\um$，略高于 1310 窗口的下沿。不过标准规定的是成缆后实测的截止波长 $\lambda_{cc}\le1260$\,nm：光纤成缆、弯曲以后 LP$_{11}$ 的损耗很大，传不了多远，实际起作用的截止波长比理论值短，所以 1310 与 1550 都是单模。
+\end{exam}
+
+\begin{exam}{单模光纤的最大芯径}\label{wv:e-amax}
+$n_1=1.48$，$\Delta=0.3\%$，工作波长 $1.31\um$。要保证单模，纤芯直径最大多少？
+
+\textbf{解}：$\NA=1.48\sqrt{0.006}=0.1146$。$a_{\max}=\dfrac{2.405\times1.31}{2\pi\times0.1146}=4.37\um$，直径 $\le8.7\um$。
+\end{exam}
+
+% =====================================================================
+\section{弱导光纤与线偏振模 LP}\label{wv:lp}
+
+\begin{idea}[折射率差很小，场就能当成标量来解]
+通信光纤的 $\Delta<1\%$，光线几乎平行于轴，场几乎全在横截面内（纵向分量很小，电场、磁场几乎都在横截面内，和平面波差不多，叫准 TEM 波），而且偏振方向一路不变。既然如此，就可以选一个固定的横向偏振方向（比如 $x$），把场当成标量来解，得到的模式叫\textbf{线偏振模}\ix{线偏振模} LP$_{mn}$。它是由几个截止频率相同、传播常数几乎相同的矢量模叠加出来的\kj{波1}{67}。
+\end{idea}
+
+\subsection{LP 模的特征方程与截止}
+\noindent 这里要用到\textbf{简并}这个词：几个不同的模式传播常数相同，沿光纤跑得一样快，它们叫作互相简并。几个简并的矢量模一起出发、一起到达，相对相位一直不变，叠加出来的总光斑也就一路保持不变。我们在光纤出口实际看到的，正是这种叠加后的光斑，所以用 LP 模来描述光纤，比用一个个矢量模更直接。严格说这些矢量模的传播常数只是接近，弱导时差别小到可以忽略，它们才近似简并，能合成一个 LP 模。
+
+\begin{formula}{LP 模的特征方程、截止与远离截止}\label{wv:f-lp}
+\[
+\frac{UJ_{m-1}(U)}{J_m(U)}=-\frac{WK_{m-1}(W)}{K_m(W)}
+\quad\Big(\text{等价形式 }\frac{UJ_{m+1}(U)}{J_m(U)}=\frac{WK_{m+1}(W)}{K_m(W)}\Big).
+\]
+截止时（$W\to0$），LP$_{0n}$ 满足 $J_1(U_c)=0$，$U_c=0,\ 3.832,\ 7.016,\dots$；LP$_{mn}$（$m\ge1$）满足 $J_{m-1}(U_c)=0$，$U_c\ne0$。\\
+远离截止时（$V\to\infty$，$W\to\infty$），$J_m(U)\to0$，$U$ 趋于 $J_m$ 的第 $n$ 个零点。所以 LP$_{01}$ 的 $U$ 在 $0\sim2.405$ 之间变化，LP$_{11}$ 在 $2.405\sim3.832$ 之间。\kj{波1}{68}至\kj{波1}{72}
+\end{formula}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}cccP{4.6cm}c@{}}
+\toprule
+LP 模 & $V_c$ & 由哪些矢量模组成 & 简并度（偏振 $\times$ 方位） & 光斑\\ \midrule
+LP$_{01}$ & 0 & HE$_{11}\times2$ & 2（两个正交偏振） & 1 个圆斑\\
+LP$_{11}$ & 2.405 & TE$_{01}$、TM$_{01}$、HE$_{21}\times2$ & 4 & 2 瓣\\
+LP$_{21}$ & 3.832 & EH$_{11}\times2$、HE$_{31}\times2$ & 4 & 4 瓣\\
+LP$_{02}$ & 3.832 & HE$_{12}\times2$ & 2 & 中心斑 + 1 圈环\\
+LP$_{31}$ & 5.136 & EH$_{21}\times2$、HE$_{41}\times2$ & 4 & 6 瓣\\
+LP$_{12}$ & 5.520 & TE$_{02}$、TM$_{02}$、HE$_{22}\times2$ & 4 & 2 瓣 $\times$ 2 圈\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+一般说来，LP$_{0n}$ 就是 HE$_{1n}$，LP$_{1n}$ 由 TE$_{0n}$、TM$_{0n}$ 和 HE$_{2n}$ 合成，LP$_{mn}$（$m\ge2$）则由 EH$_{m-1,n}$ 和 HE$_{m+1,n}$ 合成。\kj{波1}{64}\kj{波1}{73}
+\end{center}
+
+\noindent 表里 $V_c$ 一列是这个 LP 模的门槛，第三列说明它由哪几个矢量模合成，第四列是合成时一共算几个模式。下面的光斑图给出了每个 LP 模在出口端面上实际看起来的样子。
+
+\begin{warn}[LP 的下标和 HE、EH 的下标差 1]
+LP 模的 $m$ 和 HE、EH 模的 $m$ 不是同一个数：LP$_{mn}$ 对应 HE$_{m+1,n}$ 和 EH$_{m-1,n}$，所以基模 LP$_{01}$ 就是 HE$_{11}$，LP$_{11}$ 里含的是 HE$_{21}$。看到上表里下标对不上，不是印错了。
+\end{warn}
+
+\subsection{LP 模的光斑与简并度}
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize]
+% LP01
+\begin{scope}
+\draw (0,0) circle (0.9); \shade[inner color=black,outer color=white] (0,0) circle (0.6);
+\node at (0,-1.25) {LP$_{01}$};
+\end{scope}
+% LP11
+\begin{scope}[xshift=2.6cm]
+\draw (0,0) circle (0.9);
+\shade[inner color=black,outer color=white] (-0.38,0) circle (0.35);
+\shade[inner color=black,outer color=white] (0.38,0) circle (0.35);
+\draw[dashed,gray] (0,-0.9)--(0,0.9);
+\node at (0,-1.25) {LP$_{11}$：$2m=2$ 瓣};
+\end{scope}
+% LP21
+\begin{scope}[xshift=5.2cm]
+\draw (0,0) circle (0.9);
+\foreach \a in {0,90,180,270} \shade[inner color=black,outer color=white] (\a:0.42) circle (0.28);
+\node at (0,-1.25) {LP$_{21}$：4 瓣};
+\end{scope}
+% LP02
+\begin{scope}[xshift=7.8cm]
+\draw (0,0) circle (0.9);
+\draw[line width=4pt,gray!70] (0,0) circle (0.62);
+\shade[inner color=black,outer color=white] (0,0) circle (0.3);
+\node at (0,-1.25) {LP$_{02}$：中心 + 1 环};
+\end{scope}
+% LP31
+\begin{scope}[xshift=10.4cm]
+\draw (0,0) circle (0.9);
+\foreach \a in {0,60,...,300} \shade[inner color=black,outer color=white] (\a:0.5) circle (0.22);
+\node at (0,-1.25) {LP$_{31}$：6 瓣};
+\end{scope}
+% LP12
+\begin{scope}[xshift=13.0cm]
+\draw (0,0) circle (0.9);
+\foreach \x in {-0.22,0.22} \shade[inner color=black,outer color=white] (\x,0) circle (0.17);
+\foreach \x in {-0.62,0.62} \shade[inner color=black,outer color=white] (\x,0) circle (0.2);
+\draw[dashed,gray] (0,-0.9)--(0,0.9);
+\node at (0,-1.25) {LP$_{12}$：2 瓣 $\times$ 2 圈};
+\end{scope}
+\end{tikzpicture}
+
+{\small LP$_{mn}$ 模光斑示意（深色为亮）：$m\ge1$ 时沿圆周有 $2m$ 个亮瓣，$m=0$ 时光斑圆对称；沿半径有 $n$ 层亮区（中心那个斑也算一层）。\kj{波1}{74}\kj{波1}{77}}
+\end{center}
+
+\begin{warn}[简并度]
+LP$_{0n}$ 是\textbf{二重}简并（只有两个偏振），LP$_{mn}$（$m\ge1$）是\textbf{四重}简并（两个偏振 $\times$ 两种方位 $\cos m\phi$、$\sin m\phi$）。所以所谓单模光纤，实际传的是两个偏振正交的 HE$_{11}$，二者的传播常数一旦不等，就是双折射（第~\ref{ch:pr}~章）。
+\end{warn}
+
+\begin{exam}{$V=4.5$ 时有哪些模}\label{wv:e-modes}
+阶跃光纤 $V=4.5$，列出所有导模（LP 与矢量模），并计算总模式数（计偏振与方位）。
+
+\textbf{解}：截止频率小于 4.5 的有：LP$_{01}$（0）、LP$_{11}$（2.405）、LP$_{21}$ 与 LP$_{02}$（3.832）。LP$_{31}$（5.136）、LP$_{12}$（5.520）截止。
+矢量模：HE$_{11}$；TE$_{01}$、TM$_{01}$、HE$_{21}$；EH$_{11}$、HE$_{31}$；HE$_{12}$。
+总数 $2+4+4+2=12$。对照估算式 $V^2/2=10.1$，两者在同一量级。
+\end{exam}
+
+% =====================================================================
+\section{$b$-$V$ 曲线与色散曲线}\label{wv:bv}
+
+\begin{idea}[在竖线上数交点，就数出了模式]
+把每个模式的归一化传播常数 $b$（或 $\neff$）画成 $V$ 的函数，就得到光纤的\textbf{色散曲线}。每条曲线都从自己的截止频率 $V_c$（$b=0$，$\neff=n_2$）出发，随 $V$ 增大而趋近 $b=1$（$\neff\to n_1$）。因此在竖线 $V=$ 常数上数一数有几个交点，就知道这根光纤此时有几个模式\kj{波1}{74}\kj{波1}{75}。
+\end{idea}
+
+\noindent 为什么叫色散曲线？对一根给定的光纤，$V$ 与光频率成正比，$b$ 又直接对应 $\neff$ 和 $\beta$，所以这张图实际画的是每个模式的 $\beta$ 怎样随频率变化。第~\ref{ch:pr}~章讲色散时，用的正是 $\beta$ 对频率的依赖。
+
+读图时注意两头：刚过截止时 $b$ 接近 0，$\neff$ 接近包层的 $n_2$，光大多在包层里；$V$ 很大时 $b$ 接近 1，光几乎全在纤芯里。
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize]
+\begin{axis}[width=10cm,height=5.6cm,xmin=0,xmax=6.5,ymin=0,ymax=1,
+  xlabel={$V$},ylabel={$b=W^2/V^2$},axis lines=left,xtick={0,2.405,3.832,5.136,5.520},
+  xticklabels={0,2.405,3.832,5.136,$\ \ $5.520},ytick={0,0.5,1},x tick label style={font=\scriptsize}]
+% LP01 近似 b=(1.1428-0.996/V)^2，适用 1.5<V<2.5，外推仅示意
+\addplot[very thick,domain=0.9:6.5,samples=80] {(1.1428-0.996/x)^2};
+% 高阶模示意曲线：从截止点出发
+\addplot[thick,dashed,domain=2.405:6.5,samples=60] {0.78*(1-(2.405/x)^2)^1.1};
+\addplot[thick,dotted,domain=3.832:6.5,samples=60] {0.62*(1-(3.832/x)^2)^1.1};
+\addplot[thick,dashdotted,domain=3.832:6.5,samples=60] {0.48*(1-(3.832/x)^2)^1.2};
+\draw[gray] (axis cs:2.405,0)--(axis cs:2.405,1);
+\node[font=\scriptsize,anchor=west] at (axis cs:5.0,0.83) {LP$_{01}$};
+\node[font=\scriptsize,anchor=west] at (axis cs:5.6,0.53) {LP$_{11}$};
+\node[font=\scriptsize,anchor=west] at (axis cs:5.9,0.25) {LP$_{21}$};
+\node[font=\scriptsize,anchor=west] at (axis cs:5.9,0.11) {LP$_{02}$};
+\node[font=\scriptsize,align=left,anchor=west] at (axis cs:0.25,0.88) {单模区\\$V<2.405$};
+\end{axis}
+\end{tikzpicture}
+
+{\small 实线：LP$_{01}$（用近似式 $b\approx(1.1428-0.996/V)^2$ 画出，$1.5<V<2.5$ 内误差约 0.2\%）；虚线、点线、点划线：高阶模的走势示意。}
+\end{center}
+
+\begin{formula}{基模 $b$ 的近似式（估算用）}\label{wv:f-bapprox}
+\[
+b_{01}(V)\approx\Big(1.1428-\frac{0.996}{V}\Big)^2\quad(1.5<V<2.5),\qquad
+\neff\approx n_2+b\,(n_1-n_2)\quad(\text{弱导}).
+\]
+\end{formula}
+
+\begin{exam}{算基模的有效折射率}\label{wv:e-neff}
+$n_1=1.450$，$n_2=1.444$，$V=2.0$。估算基模的 $b$、$\neff$ 与 $U$、$W$。
+
+\textbf{解}：$b\approx(1.1428-0.498)^2=0.6448^2=0.416$。$\neff\approx1.444+0.416\times0.006=1.4465$。
+$W=V\sqrt b=2.0\times0.645=1.29$，$U=\sqrt{V^2-W^2}=\sqrt{4-1.664}=1.53$（在 $0\sim2.405$ 之间，符合 LP$_{01}$）。
+\end{exam}
+
+% =====================================================================
+\section{多模光纤的模式数估算}\label{wv:count}
+
+\noindent $V$ 很大时，一个个数模式太麻烦，可以用估算式。模式数为什么和 $V^2$ 成正比，可以这样粗略地理解：一个模式大致对应一种光线方向，纤芯面积越大、NA 越大（允许的光线方向越多）、波长越短，能放下的模式就越多，而模式数大致正比于纤芯面积乘以 $\NA^2$ 再除以 $\lambda^2$，正好是 $V^2$ 的量级。
+
+\begin{formula}{模式总数估算（$V\gg1$）}\label{wv:f-count}
+\[
+N\approx\frac{V^2}{2}\cdot\frac{g}{g+2}:\qquad
+\text{阶跃 }(g=\infty)\ N\approx\frac{V^2}{2},\quad
+\text{抛物线 }(g=2)\ N\approx\frac{V^2}{4},\quad
+\text{三角 }(g=1)\ N\approx\frac{V^2}{6}.
+\]
+$N$ 计入了偏振和方位简并。芯径和 NA 相同时，渐变光纤的模式数只有阶跃的一半。\kj{波2}{17}\kj{波2}{18}
+\end{formula}
+
+\begin{exam}{渐变多模光纤的模式数（课件例题）}\label{wv:e-count}
+(1) 抛物线渐变光纤，$d=50\um$，$\NA=0.2$，$\lambda=1\um$，求模式数\kj{波2}{19}。(2) 接 \ref{wv:e-v} 的 $62.5\um$ 光纤（$V=41.5$）。
+
+\textbf{解}：(1) $V=\pi\times50\times0.2/1=31.4$，$N\approx V^2/4=247$。\\
+(2) $N\approx41.5^2/4=431$。若同参数做成阶跃光纤，$N\approx41.5^2/2=862$。
+\end{exam}
+
+\begin{warn}[$N$ 是近似值]
+$V^2/2$ 只在 $V$ 很大时才准确。$V$ 只有 $3\sim5$ 时，应该照 \S\ref{wv:lp} 的截止表一个个数（如 \ref{wv:e-modes}）；题目问有哪几个模时，一定要数，不能用估算式。
+\end{warn}
+
+% =====================================================================
+\section{模场直径：单模光纤里光斑有多大}\label{wv:mfd}
+
+\begin{idea}[光斑伸进包层，所以要用模场直径]
+单模光纤的基模光斑接近高斯分布，而且有一部分伸进了包层，光斑比纤芯大，所以工程上不说芯径，而说\textbf{模场直径}\ix{模场直径} MFD，它是光强降到轴上最大值的 $1/\ee^2$ 处两点间的距离。连接损耗、弯曲损耗和非线性有效面积，都由它决定\kj{波2}{73}。
+\end{idea}
+
+\noindent $1/\ee^2$ 约等于 0.135，也就是光强降到中心的 13.5\% 左右的位置。
+
+为什么用它来定义光斑大小？因为基模光斑接近高斯形状，而高斯光斑没有清楚的边，强度只是越往外越弱，必须约定一个比例来量直径。按下框的高斯式，在 $r=w_0$ 处电场正好降到中心的 $1/\ee$，光强降到 $1/\ee^2$，用这个位置来定义，公式写起来最简洁。
+
+\begin{formula}{高斯近似与 Marcuse 公式}\label{wv:f-mfd}
+\[
+E(r)\approx E_0\exp\!\Big(-\frac{r^2}{w_0^2}\Big),\quad I\propto\exp\!\Big(-\frac{2r^2}{w_0^2}\Big),\quad \mathrm{MFD}=2w_0,
+\]
+\[
+\frac{w_0}{a}\approx0.65+\frac{1.619}{V^{3/2}}+\frac{2.879}{V^6}\quad(0.8<V<2.5),\qquad
+\Gamma_{\text{芯}}\approx1-\exp\!\Big(-\frac{2a^2}{w_0^2}\Big).
+\]
+$w_0$ 是模斑半径（课件记作 $s_0$，第 \ref{ch:pr}、\ref{ch:cn} 章也写 $w_0$），$\Gamma_{\text{芯}}$ 是纤芯内的功率比例。$V$ 减小（波长变长）时 $w_0/a$ 变大，\textbf{MFD 随波长增大}。\kj{波2}{75}
+\end{formula}
+
+\noindent Marcuse 公式是对精确解拟合出来的经验式，用法就是代入 $V$ 算出 $w_0/a$。MFD 为什么随波长增大，可以用 $W$ 来理解：波长变长，$V$ 变小，基模的 $W$ 也跟着变小，\textbf{场在包层里衰减得更慢}，尾巴拖得更长，光斑就摊开了。
+
+\begin{exam}{SMF-28 的模场直径}\label{wv:e-mfd}
+$a=4.1\um$，$\NA=0.12$，求 1550\,nm 处的 $V$、MFD 和纤芯内功率比例；1310\,nm 呢？
+
+\textbf{解}：1550\,nm：$V=\frac{2\pi\times4.1\times0.12}{1.55}=1.99$。
+$w_0/a=0.65+\frac{1.619}{2.81}+\frac{2.879}{62.4}=0.65+0.576+0.046=1.272$，$w_0=5.22\um$，MFD $\approx10.4\um$。
+$\Gamma=1-\exp(-2/1.272^2)=1-\ee^{-1.236}=0.71$。\\
+1310\,nm：$V=2.36$，$w_0/a=0.65+0.447+0.017=1.114$，MFD $\approx9.1\um$，$\Gamma=0.80$。
+
+\textbf{读结果}：结果与产品手册（1310\,nm 约 $9.2\um$，1550\,nm 约 $10.4\um$）吻合。1550\,nm 有约 30\% 的光在包层里走，所以 1550 比 1310 更怕弯。
+\end{exam}
+
+% =====================================================================
+\section{本章小结}\label{wv:sum}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}P{3.4cm}P{6.6cm}P{5.6cm}@{}}
+\toprule
+要会的事 & 公式 & 一句话\\ \midrule
+亥姆霍兹方程 & $\nabla^2\bm E+k_0^2n^2\bm E=0$ & 均匀介质 + 单色波\\
+纵横分离 & $\nabla_t^2\bm E+(k_0^2n^2-\beta^2)\bm E=0$ & 先解 $E_z,H_z$ 再求横向\\
+场的形式 & 芯 $J_m(Ur/a)$，包层 $K_m(Wr/a)$ & 驻波 + 指数衰减尾巴\\
+归一化频率 & $V=\frac{2\pi a}{\lambda}\NA=\sqrt{U^2+W^2}$ & 半径不是直径\\
+导模条件 & $n_2<\neff<n_1$，$b=W^2/V^2$ & $W\to0$ 截止\\
+单模条件 & $V<2.405$，$\lambda>\lambda_c=\frac{2\pi a\NA}{2.405}$ & HE$_{11}$ 不截止\\
+模式表 & 0；2.405；3.832；5.136；5.520 & LP$_{01}$；LP$_{11}$；LP$_{21}$+LP$_{02}$；LP$_{31}$；LP$_{12}$\\
+模式数 & 阶跃 $V^2/2$，抛物线 $V^2/4$ & 大 $V$ 才准\\
+模场直径 & $w_0/a\approx0.65+1.619V^{-3/2}+2.879V^{-6}$ & 随波长增大\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent 这一章得到的结果，下一章（第~\ref{ch:pr}~章）都会用上：用这里的 $\beta(\omega)$ 讲色散，用两个偏振的 HE$_{11}$ 讲双折射，用 MFD 讲非线性有效面积。

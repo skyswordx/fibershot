@@ -1,0 +1,130 @@
+\providecommand{\phead}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{blue!55!black}#1}\quad}
+\chapter{课程实践报告怎么做}\label{ch:pc}
+
+\begin{idea}[这一章讲什么]
+传感课有 18 学时的课后实践，占总成绩的 30\%（平时成绩共 40\%，其中出勤 10\%、实践作业 30\%）\kj{感0}{6}，要求自选题目，独立完成一份按学术论文格式写的报告。本章把课件里的要求、可选的题目方向、报告结构，以及一个能在一两周内做完的数值仿真方案整理在一起。
+\end{idea}
+
+\section{要求一览（新版课件）}\label{pc:req}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}P{3.2cm}P{12cm}@{}}
+\toprule
+项目 & 要求\\ \midrule
+选题 & 无硬性要求，与本课程有关即可。课件给的方向：研究热点文献综述；自己的研究想法与方案；应用热点阐述；对某部分理论的细致推导或数值仿真；自行设计小型光纤传感系统（原理、预期结果）；联系助教做实验验证；其他。\\
+格式 & 参考学术论文，结构规范、逻辑清晰；参考文献规范引用并列出。\\
+评价重点 & 体现对选题内容的\textbf{自我理解和掌握程度}，鼓励开放思维。\\
+红线 & 杜绝抄袭。\\
+截止 & 以课件公布的时间为准。逾期按实际成绩的 80\% 折算。\\
+提交 & PDF，文件名为\textbf{学号 + 姓名}，上传到课件给出的网盘链接（提取码见课件）。\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent 出处：\kj{感实践}{2}、\kj{感实践}{3}（新版课件中的课程实践作业 pptx）。
+
+\section{选题：从容易做扎实的方向挑}\label{pc:topic}
+
+纯综述最容易写，但也最难写出自己的理解。旧版课件里的一份示例报告就是应用热点综述，结构依次是引言、核心传感机理、三个应用热点、发展趋势和总结。
+
+如果想让报告有分量，建议写成\textbf{综述 + 一个自己算出来的东西}，哪怕只是一张自己仿真画出的图，也能直接体现自我理解。下表的每个方向都对应本书的一章，并标了难度和大致工作量。
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}P{4.0cm}P{7.6cm}P{1.6cm}P{1.8cm}@{}}
+\toprule
+题目方向 & 自己能做出来的东西 & 难度 & 本书\\ \midrule
+\endhead
+均匀 FBG 反射谱仿真 & 用耦合模解析式或传输矩阵法画反射谱，研究长度、调制深度对峰值反射率和带宽的影响；再加切趾、啁啾对比 & 中 & 第 8 章\\
+FBG 温度应变解耦 & 推导矩阵法，讨论系数比接近时的病态问题（条件数），用数值例子展示误差放大 & 低 & 第 8 章\\
+阶跃光纤 LP 模求解 & 数值解弱导特征方程，画 $b$-$V$ 曲线和 LP$_{01}$、LP$_{11}$ 光斑，与课件曲线对照 & 中 & 第 2 章\\
+OTDR / Φ-OTDR 信号仿真 & 生成随机瑞利散射点，模拟脉冲回波曲线、加一个振动事件，演示空间分辨率与脉宽的折中 & 中 & 第 10 章\\
+干涉仪解调对比 & 仿真 PGC 与 3×3 耦合器解调，比较动态范围、对光强波动的敏感性 & 中高 & 第 9 章\\
+光纤陀螺灵敏度分析 & 从 Sagnac 公式出发，分析线圈长度、直径、波长对灵敏度和体积的取舍 & 低 & 第 9 章\\
+分布式传感应用综述 & DAS 在地震、海底光缆、管道安防的应用；对比 DTS、BOTDR 的指标 & 低 & 第 10 章\\
+可穿戴 / 医学光纤传感综述 & FBG 测脉搏呼吸、POF 传感、微纳光纤柔性传感器 & 低 & 第 11 章\\
+小型系统设计 & 例如用一个 FBG 加边缘滤波器做温度计：画系统框图、算灵敏度和分辨率、估计误差来源 & 中 & 第 7、8 章\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\noindent 表里有些词第一次见可能不懂，先简单交代，细节都在对应的章里。\textbf{切趾}是让光栅的折射率调制幅度从两头向中间逐渐变大，而不是一刀切地开始和结束，这样反射谱主峰两边的小峰（旁瓣）会被压低，主峰与旁瓣的高度之比就是旁瓣抑制比；\textbf{啁啾}是让光栅周期沿长度逐渐变化。
+
+\textbf{传输矩阵法}是把光栅切成很多小段，每段当成均匀光栅，用一个 $2\times2$ 矩阵描述，再把各段矩阵依次相乘。\textbf{条件数}衡量一个线性方程组对测量误差有多敏感，两个光栅的系数比越接近，条件数越大，测量值的一点误差就会在解里被放大很多。$b$-$V$ 曲线是各个模式的归一化传播常数随 $V$ 变化的曲线。PGC 是相位生成载波，一种干涉仪解调方法。
+
+\begin{warn}[选题时注意]
+题目要\textbf{小而具体}。光纤传感综述这样的题目太大，写不出深度，而 FBG 反射谱随切趾函数变化的仿真分析就具体得多。
+
+做仿真类题目时，务必把公式的来源（课件页码、教材、论文）写清楚，并检查结果与课件或文献的数值是否一致，例如均匀 FBG 的峰值反射率应当等于 $\tanh^2(\kappa L)$。
+
+如果用了 AI 工具辅助，要按学校和老师的要求如实说明；文字一定要在自己理解之后重写，参考文献也要\textbf{逐条核对是否真实存在}。
+\end{warn}
+
+\section{报告结构模板}\label{pc:struct}
+
+\begin{recipe}{实践报告的章节骨架}\label{pc:r-struct}
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{封面}：课程名称、报告题目、授课教师、姓名、学号、学院、完成日期。
+\item \textbf{摘要与关键词}：200 到 300 字，写清做了什么、用什么方法、得到什么结论（最好带一个数）。
+\item \textbf{引言}：背景（为什么这个问题重要）、现状（别人做到什么程度，引 3 到 5 篇文献）、本文做什么。
+\item \textbf{原理}：只写和本文直接相关的公式，每个符号都说明含义；引用课件或教材。
+\item \textbf{方法 / 系统设计 / 仿真设置}：参数表（波长、长度、折射率等）、算法流程或系统框图。
+\item \textbf{结果与分析}：图表 + 分析。每张图都要回答一个问题，并解释现象背后的物理原因，而不是只描述曲线走势。
+\item \textbf{讨论}：局限性、误差来源、可以改进的地方、与文献结果的对比。
+\item \textbf{结论}：三到五条，带数字。
+\item \textbf{参考文献}：统一格式（GB/T 7714 或 IEEE），10 篇左右，正文中有对应引用标号。
+\end{enumerate}
+\end{recipe}
+
+\section{一个两周能做完的仿真示例：均匀 FBG 反射谱}\label{pc:fbg}
+
+\subsection{反射谱的解析式}
+一束宽谱光射进光纤光栅，每个波长被反射回来的比例不同，在布拉格波长处最高，离开它越远越低，这条反射率随波长变化的曲线就是\textbf{反射谱}。描述它需要三个量：一个量说这个波长离布拉格波长有多远（失谐量 $\delta$），一个量说光栅每米能把多少前向光转成反向光（耦合系数 $\kappa$），再加上光栅长度 $L$。
+
+均匀 FBG 的耦合模方程有解析解。记纤芯模的传播常数 $\beta=2\pi\neff/\lambda$，失谐量 $\delta=\beta-\pi/\Lambda=2\pi\neff/\lambda-\pi/\Lambda$（文献里也写作 $\hat\sigma$，这里忽略了直流自耦合项），折射率调制幅度 $\delta n$，耦合系数 $\kappa=\pi\delta n/\lambda$，$s=\sqrt{\kappa^2-\delta^2}$，则
+\[
+R(\lambda)=\frac{\kappa^2\sinh^2(sL)}{\delta^2\sinh^2(sL)+s^2\cosh^2(sL)}\quad(\kappa^2>\delta^2),
+\]
+$\kappa^2<\delta^2$ 时记 $q=\sqrt{\delta^2-\kappa^2}$，则 $R=\dfrac{\kappa^2\sin^2(qL)}{\delta^2\sin^2(qL)+q^2\cos^2(qL)}$。这一支是把 $s$ 换成 $\ii q$ 得到的，分子分母里的负号正好消掉，照着手动替换时\textbf{最容易漏掉这一步}而算出负的反射率；它也说明了第一零点为什么在 $qL=\pi$ 处。峰值 $\delta=0$ 时 $R=\tanh^2(\kappa L)$（第 8 章，\pageref{ch:fg}；例题见第 12 章）。
+
+这两个式子可以这样读。把 $\lambda=\lamB=2\neff\Lambda$ 代进 $\delta$ 的定义，两项正好相等，$\delta=0$，所以 $\delta$ 衡量的就是偏离布拉格波长的程度。当 $|\delta|<\kappa$ 时，$s$ 是实数，双曲函数随长度一直增长，光栅越长反射越接近全反射，这是谱的\textbf{中央主峰}；当 $|\delta|>\kappa$ 时，换成了正弦函数，反射率随波长一起一伏，主峰两边就出现了\textbf{一串小的旁瓣}。
+
+\subsection{可以研究的问题}
+\begin{enumerate}
+\item 固定 $\delta n$，改变长度 $L$（2、5、10、20\,mm），峰值反射率和带宽怎样变？与 $\tanh^2(\kappa L)$ 和带宽公式对照。
+\item 固定 $L$，改变 $\delta n$，什么时候反射谱顶部变平、带宽开始随 $\delta n$ 增大？
+\item 用传输矩阵法（把光栅分成 $M$ 段，每段当均匀光栅）计算高斯切趾光栅，比较旁瓣抑制比。
+\item 给光栅加 500\ue 应变或 20\,°C 温升，画出反射谱整体平移，验证 1.2\,pm/\ue 和约 10\,pm/°C。
+\end{enumerate}
+
+\subsection{程序骨架}
+（Python，几十行即可；在自己电脑或实验室服务器上运行）
+\begin{center}
+\begin{minipage}{0.92\linewidth}
+\small
+\begin{verbatim}
+import numpy as np, matplotlib.pyplot as plt
+neff, L, dn = 1.447, 10e-3, 2e-4
+lamB = 1550e-9; Lam = lamB / (2 * neff)
+lam = np.linspace(1549e-9, 1551e-9, 4001)
+delta = 2 * np.pi * neff / lam - np.pi / Lam
+kappa = np.pi * dn / lam
+s = np.sqrt((kappa**2 - delta**2).astype(complex))
+R = np.abs(kappa * np.sinh(s * L) /
+           (delta * np.sinh(s * L) + 1j * s * np.cosh(s * L)))**2
+plt.plot(lam * 1e9, R); plt.xlabel('wavelength (nm)'); plt.ylabel('R')
+\end{verbatim}
+\end{minipage}
+\end{center}
+（这里用的是复数形式 $r=\dfrac{-\kappa\sinh(sL)}{\delta\sinh(sL)+\ii s\cosh(sL)}$，$R=|r|^2$，对 $\kappa^2<\delta^2$ 自动成立，不用分情况。分子的负号只影响相位，取模平方时消掉，所以代码里省了。）
+
+代码逐行对应上面的式子：第二、三行设定参数，并由 $\lamB=2\neff\Lambda$ 算出光栅周期；第四行在布拉格波长两侧各取 1\nm，分成 4001 个波长点；第五、六行按定义算出每个波长的 $\delta$ 和 $\kappa$；第七行算 $s$，先转成复数，这样 $\kappa^2<\delta^2$ 时开方得到虚数，不会报错；第八、九行套公式算反射率，最后一行画图。
+
+\subsection{检查仿真结果}
+$L=10$\,mm、$\delta n=2\times10^{-4}$ 时，峰值约为 99.9\%，第一零点全宽约 0.27\nm（第 12 章例题）。如果你的图对不上，\textbf{先检查单位}（nm 和 m）和 $\kappa$ 的定义。
+
+\section{写作检查清单}\label{pc:check}
+\begin{itemize}
+\item 每个公式的符号都有说明，单位齐全；图有坐标轴名称和单位，曲线有图例。
+\item 每张图后面都有一段分析：现象、原因、与理论是否一致。
+\item 引用的课件、教材、论文都在参考文献里，反过来参考文献里的每一条正文都引用到。
+\item 文件导出为 PDF，文件名为学号 + 姓名，在截止时间前上传。
+\end{itemize}

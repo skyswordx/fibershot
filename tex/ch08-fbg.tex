@@ -1,0 +1,633 @@
+% =====================================================================
+% 第 8 章 光纤光栅（感3a、感3b，波6 6.8，波8 8.6）
+% =====================================================================
+\providecommand{\fgKe}{K_{\varepsilon}}
+\providecommand{\fgKT}{K_{T}}
+
+\chapter{光纤光栅}\label{ch:fg}
+\whereami{4,6}
+
+\begin{idea}[这一章讲什么、怎么读]
+光纤光栅是在纤芯里刻出的一段周期性的折射率起伏。它像一面只认一种颜色的镜子，只有满足 Bragg 条件的那一个波长被反射回来，其余波长照样穿过去。外界的拉伸和温度会改变周期和折射率，反射波长随之移动，这样就\textbf{把被测量编码到了波长上}。
+
+零基础的读者先抓住一个式子 $\lamB=2\neff\Lambda$（§\ref{fg:bragg}），\textbf{本章几乎所有计算题都从它出发}，无论是求周期、求掩模周期，还是求应变和温度造成的波长漂移。第二个要记牢的是灵敏度，1550\,nm 附近约为 $1.2\,\mathrm{pm}/\mu\varepsilon$ 和 $10\,\mathrm{pm}/^\circ\mathrm{C}$（§\ref{fg:sense}）。
+
+耦合模理论只需要会用它的结论，即峰值反射率 $R=\tanh^2(\kappa L)$ 和带宽公式（§\ref{fg:cmt}），不必推导整套方程。考试的重点是 Bragg 条件与制备（相位掩模、全息）、FBG 与 LPFG 的区别、反射率与带宽、应变温度灵敏度与交叉敏感解耦，以及复用与解调方法。
+
+本章的主体来自传感课的第 3 章（感3a、感3b），光波导课第 6 章 6.8 和第 8 章 8.6 讲的是同一套内容的简化版。
+\end{idea}
+
+% =====================================================================
+\section{光纤光栅是什么}\label{fg:intro}
+
+\begin{idea}[装在光纤里的窄带滤波器]
+光纤光栅就是纤芯折射率沿轴向周期变化的一段光纤，相当于一个\textbf{装在光纤里的窄带滤波器}。周期短（约 0.5\um）的叫 Bragg 光栅（FBG），它反射一个窄峰；周期长（一百到几百微米）的叫长周期光栅\ix{长周期光栅}（LPFG），它在透射谱上挖出几个凹谷。
+\end{idea}
+
+\subsection{只反射一段窄波长}
+\noindent 窄带滤波器的意思是它\textbf{只对很窄一段波长起作用}。比如入射的是 1525 到 1565\,nm 的宽带光，一个 1550\,nm 的 FBG 只把 1550\,nm 附近零点几纳米宽的一小段反射回来，其余波长照样透过。下图顺着光路画出了这件事：宽带光从左边进来，光栅区只把 $\lamB$ 反射回去，透射光里就缺了这一段。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+% 光纤
+\draw[thick] (0,0.9)--(11,0.9); \draw[thick] (0,-0.9)--(11,-0.9);
+\fill[gray!10] (0,-0.3) rectangle (11,0.3);
+\draw (0,0.3)--(11,0.3); \draw (0,-0.3)--(11,-0.3);
+% 光栅条纹
+\foreach \x in {3.6,3.8,...,7.4} \fill[gray!55] (\x,-0.3) rectangle (\x+0.09,0.3);
+\draw[decorate,decoration={brace,amplitude=4pt}] (3.6,0.95)--(7.49,0.95) node[midway,above=4pt]{光栅区，长度 $L$（几 mm 到几 cm）};
+\draw[<->] (3.6,-0.5)--(3.8,-0.5) node[midway,below=1pt]{$\Lambda$};
+\node[anchor=west] at (8.1,-1.25) {纤芯：$n_{\rm co}$，包层：$n_{\rm cl}$};
+% 入射、反射、透射
+\draw[->,thick] (0.2,0.1)--(2.9,0.1) node[midway,above=1pt]{宽带入射};
+\draw[->,thick,dashed] (2.9,-0.12)--(0.2,-0.12) node[midway,below=1pt]{只反射 $\lamB$};
+\draw[->,thick] (8.0,0.1)--(10.8,0.1) node[midway,above=1pt]{透射：缺 $\lamB$};
+% 三个小谱
+\begin{scope}[shift={(0.2,-3.2)},x=0.55cm,y=0.9cm]
+\draw[->] (0,0)--(4.2,0) node[right]{$\lambda$}; \draw[->] (0,0)--(0,1.3);
+\draw[thick] (0.2,0.9)..controls(1,1.05)and(3,1.05)..(3.8,0.9);
+\node at (2,-0.35){入射谱};
+\end{scope}
+\begin{scope}[shift={(4.0,-3.2)},x=0.55cm,y=0.9cm]
+\draw[->] (0,0)--(4.2,0) node[right]{$\lambda$}; \draw[->] (0,0)--(0,1.3);
+\draw[thick,dashed] (0.2,0.02)--(1.75,0.02)--(1.85,0.95)--(2.15,0.95)--(2.25,0.02)--(3.8,0.02);
+\node at (2,-0.35){反射谱};
+\end{scope}
+\begin{scope}[shift={(7.8,-3.2)},x=0.55cm,y=0.9cm]
+\draw[->] (0,0)--(4.2,0) node[right]{$\lambda$}; \draw[->] (0,0)--(0,1.3);
+\draw[thick] (0.2,0.9)--(1.75,0.95)--(1.85,0.08)--(2.15,0.08)--(2.25,0.95)--(3.8,0.9);
+\node at (2,-0.35){透射谱};
+\end{scope}
+\end{tikzpicture}
+
+{\small 实线：入射与透射；虚线：反射。反射谱的峰与透射谱的谷在同一波长 $\lamB$，两者相加等于入射（无损耗时能量守恒）。}
+\end{center}
+
+\subsection{基本参数与优点}
+\noindent 光纤光栅\ix{光纤光栅}有两个基本参数，一个是折射率调制深度 $\delta n$，一般为 $10^{-5}$ 到 $10^{-3}$，另一个是周期 $\Lambda$。课件列出的优点有很多 \kj{感3a}{3}，包括体积小、波长选择性好、对偏振不敏感、与光纤天然兼容、插入损耗小，而且可以批量制作。更重要的是，它的信号写在波长上，所以\textbf{不怕光源功率起伏和连接损耗变化}，这是它比强度型传感器（第 \ref{ch:ss} 章）可靠的根本原因。
+
+\subsection{FBG 与 LPFG 的区别}
+下表比较两种光栅时用到几个词。前向、后向指光的传播方向，前向就是入射光原来的方向，后向就是被反射回去的方向。包层模是能量主要分布在包层里的模式（第 \ref{ch:ss} 章微弯传感器一节），它的场能伸到包层外表面，摸得到外界，所以 \textbf{LPFG 对外界折射率敏感}，而 FBG 的光一直待在纤芯里，对外界折射率不敏感。
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}P{2.6cm}P{6.0cm}P{6.0cm}@{}}
+\toprule
+ & 光纤 Bragg 光栅（FBG） & 长周期光纤光栅（LPFG）\\ \midrule
+周期 $\Lambda$ & 约 0.5\um（1550\,nm 时约 535\,nm） & 100 到 1000\um\\
+耦合的两个模 & 前向纤芯模 $\leftrightarrow$ \textbf{后向}纤芯模 & 前向纤芯模 $\leftrightarrow$ \textbf{前向}包层模\\
+谐振条件 & $\lamB=2\neff\Lambda$ & $\lambda_m=(n_{\rm co}-n_{\rm cl}^{(m)})\Lambda$\\
+在哪看信号 & 反射谱一个窄峰（0.1 到 1\,nm） & 透射谱几个宽谷（10 到 30\,nm）\\
+对外界折射率 & 不敏感（光在纤芯里） & 敏感（包层模摸得到外界）\\
+典型用途 & 应变温度传感、滤波、激光腔镜、色散补偿 & 折射率生化传感、增益平坦、边缘滤波解调\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{Bragg 条件：为什么只反射一个波长}\label{fg:bragg}
+
+\begin{idea}[等间距台阶的反射同相叠加]
+每一个折射率台阶都会把一点点光反射回去，但单个台阶的反射很弱：按菲涅耳公式，折射率台阶 $\delta n$ 的振幅反射系数约为 $\delta n/(2n)$，$\delta n=10^{-4}$ 时只有 $3\times10^{-5}$ 左右，功率反射率更是只有 $10^{-9}$ 量级。成千上万个台阶（1\,cm 长的光栅就有约 1.9 万个）的反射要\textbf{同相叠加}才能变强。
+
+相邻两个台阶的反射光往返要多走 $2\Lambda$ 的路，而光在光纤里的波长缩短为 $\lambda/\neff$，所以当 $2\Lambda$ 恰好装下一个光纤内的波长，也就是光程 $2\neff\Lambda$ 恰好等于一个（真空）波长时，所有反射都同相，这个波长就被强烈反射，而别的波长的反射彼此抵消。X 射线在晶体里的 Bragg 衍射也是同一个道理。
+\end{idea}
+
+\subsection{同相反射的条件}
+\begin{formula}{Bragg 条件与 LPFG 谐振条件}\label{fg:f-bragg}
+\[
+\boxed{\lamB=2\neff\Lambda}\qquad\text{（FBG，前向纤芯模与后向纤芯模耦合）}
+\]
+\[
+\lambda_{m}=\bigl(n_{\rm eff}^{\rm co}-n_{\rm eff}^{{\rm cl},(m)}\bigr)\Lambda\qquad\text{（LPFG，纤芯模与第 $m$ 阶前向包层模耦合）}
+\]
+\[
+\lambda=\bigl(n_{\rm eff}^{\rm co}+n_{\rm eff}^{{\rm cl},(m)}\bigr)\Lambda\qquad\text{（FBG 中纤芯模与后向包层模耦合，落在 $\lamB$ 的短波一侧）}
+\]
+$\neff$ 是纤芯基模的有效折射率（约 1.447），不是纤芯材料折射率。\kj{感3a}{4}\ \kj{感3a}{20}
+\end{formula}
+
+\subsection{从相位匹配看 Bragg 条件}
+\noindent 第二、三个式子里，$n_{\rm eff}^{{\rm cl},(m)}$ 是第 $m$ 阶包层模的有效折射率。同样的结论也可以从\textbf{相位匹配}的角度得到。传播常数 $\beta=2\pi\neff/\lambda$ 表示一个模式每走一米相位转多少，正负号表示传播方向。两个模式之间要持续交换能量，前提是它们的\textbf{相位步调之差能被光栅补上}，这和第 \ref{ch:ss} 章微弯传感器要求弯曲周期与模式间相位差合拍是同一个道理。光栅每隔 $\Lambda$ 重复一次，相当于提供了一个每米 $2\pi/\Lambda$ 的相位节拍。
+
+要让两个模耦合，光栅必须补上它们传播常数的差，而光栅提供的波矢是 $K=2\pi/\Lambda$（就是上面说的相位节拍）。FBG 把 $+\beta$ 变成 $-\beta$，两者相差 $2\beta$，所以光栅要补的就是 $2\beta$；代入 $K$ 和 $\beta$ 的表达式，两边约去 $2\pi$，就是 Bragg 条件：
+\begin{align*}
+K&=2\beta &&(\text{FBG：}+\beta\to-\beta)\\
+2\pi/\Lambda&=2\cdot 2\pi\neff/\lambda &&(\text{代入 }K\text{ 与 }\beta)\\
+\lambda&=2\neff\Lambda &&(\text{两边约去 }2\pi)
+\end{align*}LPFG 只是把纤芯模换成同向的包层模，差值 $\beta_{\rm co}-\beta_{\rm cl}$ 很小，所以周期 $\Lambda$ 要很长。\ix{布拉格条件}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\begin{scope}
+\node at (2.2,1.1){(a) FBG：$\beta_{1}=+\beta$，$\beta_2=-\beta$};
+\draw[gray] (-0.3,0)--(4.8,0);
+\draw[->,very thick] (0,0.25)--(2,0.25) node[midway,above]{入射 $+\beta$};
+\draw[->,very thick,dashed] (2,-0.25)--(0,-0.25) node[midway,below]{反射 $-\beta$};
+\draw[->,thick,densely dotted] (4,-0.75)--(0,-0.75) node[midway,below]{光栅 $K=2\pi/\Lambda=2\beta$};
+\end{scope}
+\begin{scope}[shift={(6.8,0)}]
+\node at (2.4,1.1){(b) LPFG：$\beta_{\rm co}$ 与 $\beta_{\rm cl}$ 同向};
+\draw[gray] (-0.3,0)--(4.8,0);
+\draw[->,very thick] (0,0.25)--(4,0.25) node[midway,above]{纤芯模 $\beta_{\rm co}$};
+\draw[->,very thick,dashed] (0,-0.25)--(3.5,-0.25) node[midway,below]{包层模 $\beta_{\rm cl}$};
+\draw[->,thick,densely dotted] (4,-0.75)--(3.5,-0.75) node[right=6pt]{$K=\beta_{\rm co}-\beta_{\rm cl}$，很小};
+\end{scope}
+\end{tikzpicture}
+
+{\small 粗实线：入射纤芯模；粗虚线：被耦合出去的模；点线：光栅提供的波矢。FBG 要补一个大差值 $2\beta$，周期短；LPFG 只补一个小差值，周期长。}
+\end{center}
+
+\begin{exam}{由 Bragg 波长求周期}\label{fg:e-period}
+\textbf{题}：要在 $\neff=1.447$ 的单模光纤上写一个 $\lamB=1550\,\mathrm{nm}$ 的 FBG，光栅周期是多少？若改写 LPFG，纤芯模与某包层模有效折射率差 $0.003$，要在 1500\,nm 谐振，周期多大？
+
+\textbf{解}：FBG 的周期为 $\Lambda=\dfrac{\lamB}{2\neff}=\dfrac{1550}{2\times1.447}=535.6\,\mathrm{nm}$。
+
+LPFG 的周期为 $\Lambda=\dfrac{\lambda}{\Delta n}=\dfrac{1.5\um}{0.003}=500\um$。两者相差约 1000 倍，短周期与长周期的叫法就是这么来的。
+\end{exam}
+
+% =====================================================================
+\section{光敏性与光栅的制作}\label{fg:make}
+
+\subsection{光敏性：紫外光能永久改变纤芯折射率}\label{fg:photo}
+\ix{光敏性}掺锗石英光纤在紫外光照射下，纤芯折射率会永久升高 $10^{-5}$ 到 $10^{-3}$。按课件的要点 \kj{感3a}{8}，这种光敏性\textbf{首先依赖锗掺杂}：它的机理与锗相关的缺陷（氧空位，锗缺氧中心）有关，紫外光把这些缺陷打成别的结构，折射率也就随之改变。其次，它只对特定的紫外波段有效，在 195\,nm、242\,nm、256\,nm 附近吸收强，常用的光源有 ArF 准分子激光 193\,nm、倍频氩离子激光 244\,nm 和 KrF 准分子激光 248\,nm。再次，折射率的变化与光强和剂量有关，热稳定性则取决于具体机制，所以光栅写好后常要做退火。
+
+光敏性还可以人为增强，办法是\textbf{载氢增敏}：把光纤放在约 150 个大气压的氢气里泡几天，氢分子在紫外照射下与锗反应，光致折变可达 $10^{-3}$ 到 $10^{-2}$。代价是生成 OH，在 1400\,nm 附近多出一点吸收，不过光栅只有几厘米长，这点影响可以忽略。正是这一方法使普通通信光纤也能写光栅。
+
+\subsection{相位掩模法与全息法}\label{fg:mask}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\begin{scope}
+\node at (2,3.0){(a) 相位掩模法};
+\foreach \y in {2.6,2.4} \draw[->] (1.2,\y+0.3)--(1.2,\y);
+\foreach \x in {0.4,1.2,2.0,2.8,3.6} \draw[->,thick] (\x,2.9)--(\x,2.35);
+\node[right] at (3.8,2.6){紫外光};
+\fill[gray!25] (0,2.0) rectangle (4,2.3);
+\foreach \x in {0,0.4,...,3.6} \fill[gray!60] (\x,2.0) rectangle (\x+0.2,2.15);
+\node[right] at (4.05,2.15){掩模，周期 $\Lambda_{pm}$};
+\draw[dashed] (2,2.0)--(1.2,0.7); \draw[dashed] (2,2.0)--(2.8,0.7);
+\draw[gray,densely dotted] (2,2.0)--(2,0.8);
+\draw (2,1.5) arc (270:301.6:0.5); \node at (2.2,1.3){$\theta$};
+\node at (0.85,1.4){$-1$ 级}; \node at (3.2,1.4){$+1$ 级};
+\fill[gray!10] (0,0.35) rectangle (4,0.75); \draw (0,0.35) rectangle (4,0.75);
+\foreach \x in {0.1,0.3,...,3.9} \draw[gray] (\x,0.35)--(\x,0.75);
+\node[right] at (4.05,0.55){光纤：周期 $\Lambda_{pm}/2$};
+\end{scope}
+\begin{scope}[shift={(8,0)}]
+\node at (1.8,3.0){(b) 全息（双光束干涉）法};
+\draw[->,thick] (-0.6,2.6)--(1.7,0.85) node[pos=0.15,left]{光束 1};
+\draw[->,thick] (4.2,2.6)--(1.9,0.85) node[pos=0.15,right]{光束 2};
+\draw[gray,dashed] (1.8,2.6)--(1.8,0.75);
+\draw (1.8,1.6) arc (90:142:0.9); \node at (1.35,1.75){$\theta$};
+\fill[gray!10] (0,0.35) rectangle (3.6,0.75); \draw (0,0.35) rectangle (3.6,0.75);
+\foreach \x in {0.15,0.45,...,3.5} \draw[gray] (\x,0.35)--(\x,0.75);
+\node at (1.8,0.05){$\Lambda=\lambda_{uv}/(2\sin\theta)$};
+\end{scope}
+\end{tikzpicture}
+
+{\small (a) 掩模把紫外光分成 $\pm1$ 级（各偏离法线 $\theta$），两束在掩模下方干涉，条纹周期是掩模周期的一半；(b) 一束紫外光分成两束以半角 $\theta$ 交叠，改变 $\theta$ 就改变周期。}
+\end{center}
+
+\noindent 相位掩模是一块表面刻有周期为 $\Lambda_{pm}$ 的浅槽的石英平板，紫外光垂直照在它上面，透过以后不再沿原方向直走，而是主要分成向左偏和向右偏的两束，即 $-1$ 级和 $+1$ 级衍射光，直通的 0 级被刻意压得很弱。这两束光在掩模下方交叠，形成一明一暗的干涉条纹；光纤就紧贴在掩模下面，亮条纹处纤芯折射率被抬高，暗条纹处基本不变，\textbf{整段光栅一次写成}。
+
+条纹周期之所以\textbf{正好是掩模周期的一半}，可以这样算：$\pm1$ 级光各自偏离法线一个角度 $\theta$（见上图 (a)），按光栅衍射公式满足 $\sin\theta=\lambda_{uv}/\Lambda_{pm}$；而两束对称斜射的光干涉出的条纹周期是 $\lambda_{uv}/(2\sin\theta)$，也就是下面全息法的公式，把 $\sin\theta$ 代进去恰好得到 $\Lambda_{pm}/2$：
+\begin{align*}
+\sin\theta&=\lambda_{uv}/\Lambda_{pm} &&(\pm1\ \text{级的衍射角})\\
+\Lambda&=\lambda_{uv}/(2\sin\theta)=\lambda_{uv}\big/(2\lambda_{uv}/\Lambda_{pm})=\Lambda_{pm}/2 &&(\text{两束对称光的条纹周期})
+\end{align*}
+
+全息法的光路更直接：一束紫外光用分束器分成两束，再用反射镜让它们以半角 $\theta$ 交叠在光纤上，改变 $\theta$ 就改变条纹周期。
+
+\begin{formula}{两种写入方法的周期公式}\label{fg:f-mask}
+\[
+\text{相位掩模：}\ \Lambda=\frac{\Lambda_{pm}}{2}
+\qquad\Longrightarrow\qquad \lamB=2\neff\Lambda=\neff\Lambda_{pm}
+\]
+\[
+\text{全息干涉：}\ \Lambda=\frac{\lambda_{uv}}{2\sin\theta}\quad(\theta\ \text{为每束光与法线的夹角})
+\]
+\kj{感3a}{11}\ \kj{感3a}{12}
+\end{formula}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}P{2.2cm}P{6.3cm}P{6.3cm}@{}}
+\toprule
+方法 & 优点 & 缺点\\ \midrule
+相位掩模法\ix{相位掩模法} & 对紫外光源的相干性要求低（准分子激光就行），重复性好，适合批量生产 & 一块掩模只对应一个周期，换波长要换掩模（拉伸光纤可微调几 nm）\\
+全息法 & 改夹角就能连续调周期，波长灵活 & 需要高相干光源（倍频氩离子激光），光路对振动敏感\\
+逐点写入法 & 一个点一个点写，能写任意复杂结构 & 慢，对平移台精度要求高\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent LPFG 的周期在亚毫米量级，制作起来容易得多。可以用振幅掩模做紫外曝光，相当于复印模板图案；可以用 CO$_2$ 激光逐点加热，局部加热到 1000\,$^\circ$C 以上来改变折射率或应力；也可以用电弧放电，或者周期性地机械压制，压出来的光栅\textbf{松开就消失}，因此能做成可调器件 \kj{感3a}{13}。
+
+\begin{exam}{掩模周期与全息夹角}\label{fg:e-mask}
+\textbf{题}：(1) 用相位掩模写 $\lamB=1550\,\mathrm{nm}$、$\neff=1.447$ 的 FBG，掩模周期多大？(2) 改用 244\,nm 倍频氩离子激光全息写入，两束光与法线夹角 $\theta$ 为多少？
+
+\textbf{解}：(1) 光纤里的周期 $\Lambda=535.6\,$nm（见例 \ref{fg:e-period}），掩模周期 $\Lambda_{pm}=2\Lambda=1071\,$nm。
+(2) 由全息公式反解夹角：
+\[
+\sin\theta=\dfrac{\lambda_{uv}}{2\Lambda}=\dfrac{244}{2\times535.6}=0.2278,\qquad \theta=13.2^\circ .
+\]
+\end{exam}
+
+\begin{warn}[掩模周期是光纤周期的两倍]
+相位掩模下方干涉的是 $+1$ 和 $-1$ 两级，条纹周期是掩模周期的\textbf{一半}，所以 $\lamB=\neff\Lambda_{pm}$，而不是 $2\neff\Lambda_{pm}$。考试求掩模周期时，最容易在这里多乘或少乘一个 2。
+\end{warn}
+
+\subsection{光纤光栅的分类}\label{fg:types}
+按折射率调制的样子，光纤光栅可以分成下面六类 \kj{感3a}{15}，§\ref{fg:special} 会逐个介绍。
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize,x=1cm,y=0.5cm]
+\foreach \i/\t in {0/(a) 均匀,1/(b) 啁啾,2/(c) 切趾,3/(d) 取样,4/(e) 相移,5/(f) 倾斜}{
+ \begin{scope}[shift={(2.75*\i,0)}]
+ \draw (0,0) rectangle (2.4,1.6); \node at (1.2,-0.6){\t};
+ \end{scope}}
+% 均匀
+\foreach \x in {0.15,0.4,...,2.3} \draw[thick] (\x,0)--(\x,1.6);
+% 啁啾
+\begin{scope}[shift={(2.75,0)}]\foreach \x in {0.1,0.3,0.52,0.76,1.02,1.3,1.6,1.92,2.26} \draw[thick] (\x,0)--(\x,1.6);\end{scope}
+% 切趾：中间深两端浅
+\begin{scope}[shift={(5.5,0)}]\foreach \x in {0.15,0.4,...,2.3} {\pgfmathsetmacro{\h}{0.8*exp(-((\x-1.2)^2)/0.25)} \draw[thick] (\x,0.8-\h)--(\x,0.8+\h);}\end{scope}
+% 取样
+\begin{scope}[shift={(8.25,0)}]\foreach \s in {0.1,0.9,1.7} \foreach \d in {0,0.15,0.3,0.45} \draw[thick] (\s+\d,0)--(\s+\d,1.6);\end{scope}
+% 相移
+\begin{scope}[shift={(11,0)}]\foreach \x in {0.15,0.4,0.65,0.9} \draw[thick] (\x,0)--(\x,1.6); \foreach \x in {1.27,1.52,1.77,2.02,2.27} \draw[thick] (\x,0)--(\x,1.6); \node at (1.08,1.95){$\pi$};\end{scope}
+% 倾斜
+\begin{scope}[shift={(13.75,0)}]\foreach \x in {0.1,0.35,...,2.0} \draw[thick] (\x,0)--(\x+0.35,1.6);\end{scope}
+\end{tikzpicture}
+\end{center}
+
+% =====================================================================
+\section{耦合模理论的结论：反射率与带宽}\label{fg:cmt}
+
+\begin{idea}[只需要会用的三个结论]
+耦合模理论\ix{耦合模理论}把光栅里的光写成前向波 $A(z)$ 和后向波 $B(z)$，光栅让二者不断交换能量，耦合系数 $\kappa$ 衡量的就是每单位长度交换多少能量，它正比于调制深度 $\delta n$。方程解出来以后，考试和设计只用到三件事：峰值反射率 $\tanh^2(\kappa L)$，带宽随 $L$ 和 $\kappa$ 怎样变化，以及旁瓣从哪里来。
+\end{idea}
+
+\subsection{耦合模方程及其解}
+\noindent 前向波每经过光栅的一个周期，就有一点点能量被反射成后向波；后向波往回走的时候，同样会被反射回一点给前向波。$\kappa$ 越大、光栅越长，这种来回转移积累得越多，反射就越强。另一个关键量是\textbf{失谐量} $\delta$，它衡量入射波长离 Bragg 波长有多远：由 $\beta=2\pi\neff/\lambda$ 可知，$\delta=\beta-\pi/\Lambda$ 等于零正好就是 $\lambda=2\neff\Lambda$。$\delta=0$ 时各处的小反射同相，$|\delta|$ 越大，各处反射的相位越错乱，反射越弱。
+
+推导的骨架见课件 \kj{感3a}{16}至\kj{感3a}{19}，能复述即可。先把折射率写成 $n(z)=n_0+\delta n\cos(K z+\theta)$，$K=2\pi/\Lambda$，只保留一阶傅里叶分量。再把场试解为 $E=A(z)\ee^{\ii\beta z}+B(z)\ee^{-\ii\beta z}$，代入波动方程，用慢变包络近似，就得到耦合模方程
+\[
+\frac{\dd A}{\dd z}=\ii\kappa B\,\ee^{-2\ii\delta z},\qquad \frac{\dd B}{\dd z}=-\ii\kappa^* A\,\ee^{2\ii\delta z},
+\qquad \delta=\beta-\frac{\pi}{\Lambda}\ \text{（失谐量）}.
+\]
+这两个式子说的正是上面的图像：$A$ 的变化率正比于 $B$，$B$ 的变化率正比于 $A$，因子 $\ee^{\mp2\ii\delta z}$ 记录的是两者的相位合不合拍。最后加上边界条件，$z=0$ 处 $A=1$，$z=L$ 处 $B=0$（光栅后面没有反射光进来），就能解出反射系数 $r=B(0)/A(0)$。
+
+\begin{formula}{均匀 FBG 的反射率、峰值与带宽}\label{fg:f-cmt}
+记 $s=\sqrt{\kappa^2-\delta^2}$，耦合系数 $\kappa=\dfrac{\pi\,\delta n\,\eta}{\lambda}$（$\eta$ 是基模功率在纤芯中的比例，约 0.8，粗算可取 1）。
+\[
+R(\lambda)=\frac{\kappa^2\sinh^2(sL)}{s^2\cosh^2(sL)+\delta^2\sinh^2(sL)}
+\quad\bigl(|\delta|>\kappa\ \text{时把}\ s\ \text{换成}\ \ii q,\ q=\sqrt{\delta^2-\kappa^2}\bigr)
+\]
+\[
+\boxed{R_{\max}=\tanh^2(\kappa L)}\qquad(\delta=0,\ \text{即}\ \lambda=\lamB)
+\]
+\[
+\Delta\lambda_0=\frac{\lamB^2}{\pi\neff L}\sqrt{(\kappa L)^2+\pi^2}
+\quad\text{（主峰两侧第一零点之间的全宽）}
+\]
+\[
+\text{弱光栅 }(\kappa L\ll\pi):\ \Delta\lambda_0\approx\frac{\lamB^2}{\neff L};\qquad
+\text{强光栅 }(\kappa L\gg\pi):\ \Delta\lambda_0\approx\frac{\lamB^2\kappa}{\pi\neff}=\frac{\delta n\,\eta}{\neff}\lamB .
+\]
+\kj{感3a}{19}\ \kj{感3a}{20}
+\end{formula}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.78\linewidth,height=5.2cm,xlabel={归一化失谐量 $\delta L$},ylabel={反射率 $R$},
+  xmin=-12,xmax=12,ymin=0,ymax=1.05,samples=160,thick,font=\footnotesize,
+  legend style={draw=none,font=\scriptsize,at={(0.98,0.97)},anchor=north east}]
+% kappa L = 2
+\addplot[black,domain=-1.99:1.99] {4*sinh(sqrt(4-x^2))^2/((4-x^2)+4*sinh(sqrt(4-x^2))^2)};
+\addlegendentry{$\kappa L=2$}
+\addplot[black,domain=2.01:12,forget plot] {4*sin(deg(sqrt(x^2-4)))^2/((x^2-4)+4*sin(deg(sqrt(x^2-4)))^2)};
+\addplot[black,domain=-12:-2.01,forget plot] {4*sin(deg(sqrt(x^2-4)))^2/((x^2-4)+4*sin(deg(sqrt(x^2-4)))^2)};
+% kappa L = 0.8
+\addplot[black,dashed,domain=-0.79:0.79] {0.64*sinh(sqrt(0.64-x^2))^2/((0.64-x^2)+0.64*sinh(sqrt(0.64-x^2))^2)};
+\addlegendentry{$\kappa L=0.8$}
+\addplot[black,dashed,domain=0.81:12,forget plot] {0.64*sin(deg(sqrt(x^2-0.64)))^2/((x^2-0.64)+0.64*sin(deg(sqrt(x^2-0.64)))^2)};
+\addplot[black,dashed,domain=-12:-0.81,forget plot] {0.64*sin(deg(sqrt(x^2-0.64)))^2/((x^2-0.64)+0.64*sin(deg(sqrt(x^2-0.64)))^2)};
+\end{axis}
+\end{tikzpicture}
+
+{\small 实线：强光栅 $\kappa L=2$，峰值 $\tanh^2 2=0.93$，顶部较平；虚线：弱光栅 $\kappa L=0.8$，峰值 $\tanh^2 0.8=0.44$。两侧的小峰是旁瓣，来自光栅两端折射率突然开始和结束。}
+\end{center}
+
+\subsection{带宽随长度和调制深度的变化}
+\noindent 从这些公式可以读出课件总结的几条规律。\textbf{光栅越长，主峰越窄}，弱光栅时 $\Delta\lambda\propto1/L$；调制越深，即 $\kappa$ 越大，\textbf{峰就越宽}，反射也越强。$\tanh x$ 从 0 开始随 $x$ 增大并逐渐逼近 1，所以反射率随 $\kappa L$ 单调增加并逐渐饱和，$\kappa L=1$ 时为 58\%，$\kappa L=2$ 时为 93\%，$\kappa L=3$ 时达到 99\%。光谱的零点位于 $qL=m\pi$ 处，旁瓣的峰值近似落在一条洛伦兹形的包络上。没有吸收时 $R+T=1$，这是能量守恒的要求。
+
+\noindent 带宽为什么这样变，也可以用相位叠加来理解。弱光栅里光能穿过整个光栅，首尾两端的反射都参与叠加；波长稍稍偏离 $\lamB$，首尾两端反射光的相位就会错开，\textbf{光栅越长，错开得越快}，所以能被反射的波长范围越窄。
+
+强光栅里光还没走到末端就已经被反射得差不多了，真正起作用的只是前面约 $1/\kappa$ 那一段（下面例题中 $\kappa=162\,\mathrm{m^{-1}}$，$1/\kappa$ 约 6\,mm），这时带宽不再由 $L$ 决定，\textbf{而由调制深度决定}，这就是强光栅近似式里没有 $L$ 的原因。至于旁瓣，它和一段被突然截断的波形总会带出旁瓣是一回事：均匀光栅的调制在两端是突然开始、突然结束的。
+
+\begin{recipe}{求 FBG 的反射率与带宽}\label{fg:r-cmt}
+① 由 $\delta n$（与 $\eta$）和 $\lambda$ 求 $\kappa=\pi\delta n\eta/\lambda$，单位 m$^{-1}$；\\
+② 乘长度得 $\kappa L$（无量纲），峰值反射率 $R_{\max}=\tanh^2(\kappa L)$；\\
+③ 带宽代 $\Delta\lambda_0=\dfrac{\lamB^2}{\pi\neff L}\sqrt{(\kappa L)^2+\pi^2}$，注意 $\lamB^2$ 与 $L$ 用同一单位；\\
+④ 反过来给定 $R_{\max}$ 求长度：$L=\operatorname{artanh}(\sqrt{R_{\max}})/\kappa$。
+\end{recipe}
+
+\begin{exam}{峰值反射率与带宽}\label{fg:e-cmt}
+\textbf{题}：均匀 FBG，$\lamB=1550\,$nm，$\neff=1.447$，$\delta n=1\times10^{-4}$，$\eta=0.8$，长 $L=10\,$mm。求峰值反射率和主峰全宽。要 99\% 反射率，光栅至少多长？
+
+\textbf{解}：$\kappa=\dfrac{\pi\times10^{-4}\times0.8}{1.55\times10^{-6}}=162\,\mathrm{m^{-1}}$，$\kappa L=1.62$。
+
+$R_{\max}=\tanh^2(1.62)=0.925^2=0.855$，即 85.5\%。
+
+$\Delta\lambda_0=\dfrac{(1.55\times10^{-6})^2}{\pi\times1.447\times0.01}\sqrt{1.62^2+\pi^2}=5.29\times10^{-11}\times3.53=1.87\times10^{-10}\,$m $=0.187\,$nm。
+
+要达到 99\% 的反射率，按套路第④步反解长度：
+\begin{align*}
+\tanh(\kappa L)&=\sqrt{0.99}=0.995,\\
+\kappa L&=\operatorname{artanh}0.995=2.99,\\
+L&=2.99/162=18.5\,\text{mm}.
+\end{align*}
+\end{exam}
+
+\begin{warn}[$\kappa$ 里用的是调制深度，不是平均折射率]
+$\kappa=\pi\delta n\,\eta/\lambda$ 中的 $\delta n$ 是折射率\textbf{起伏的幅度}（$10^{-4}$ 量级），不是 $\neff$ 本身。另外，紫外曝光还会把平均折射率抬高一点，使 $\lamB$ 向长波移动零点几纳米，写光栅时边写边红移就是这个原因。
+\end{warn}
+
+\subsection{非均匀光栅与传输矩阵法}\label{fg:tmm}
+实际光栅的周期和调制深度可能沿 $z$ 变化（啁啾、切趾），这时耦合模方程没有解析解，只能数值计算。课件列了四种方法 \kj{感3a}{23}：传输矩阵法、龙格-库塔法、WKB 法和 Rouard 法，其中\textbf{传输矩阵法最常用}。
+
+它的思路是把光栅切成 $M$ 小段，\textbf{每一段都当作均匀光栅}，参数取该段的局部值；每段用一个 $2\times2$ 矩阵 $F_i$ 把输入端的 $(A,B)$ 和输出端联系起来，矩阵元由均匀光栅的解析解给出。整个光栅的矩阵就是 $F=F_M\cdots F_2F_1$，再加上边界条件 $B(L)=0$，得到 $r=-F_{21}/F_{22}$（矩阵定义的方向不同，记号会差一个符号），$R=|r|^2$。做课程实践时，用 Python 写一个传输矩阵程序，画出均匀、切趾、啁啾光栅的反射谱，是很好的数值仿真选题（第 \ref{ch:pc} 章）。
+
+% =====================================================================
+\section{几种特殊光栅}\label{fg:special}
+
+\subsection{几种光栅的结构与光谱}
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}P{2.4cm}P{5.0cm}P{4.0cm}P{3.6cm}@{}}
+\toprule
+类型 & 结构 & 光谱特点 & 用途\\ \midrule
+\endhead
+切趾光栅 & 调制深度沿光栅两端渐渐减到零（高斯、升余弦等包络） & \textbf{旁瓣被压低}，主峰略宽 & DWDM 滤波，减小相邻信道串扰\\
+相移光栅 & 光栅中间插入一个相位跳变（典型 $\pi$），相当于两个光栅中间错开半个周期 & 反射带中央开出一个\textbf{极窄的透射窗}（pm 量级） & 窄带滤波、DFB 光纤激光器、高分辨传感\\
+取样光栅 & 均匀光栅再按周期 $P$ 一段有一段无（取样） & 一排\textbf{等间隔的反射峰}，间隔 $\Delta\lambda=\lamB^2/(2\neff P)$ & 多波长激光器、可调谐激光器\\
+FBG-FP 腔 & 两个相同 FBG 隔开一段 $L_c$ & 反射带内出现若干窄透射峰，间隔约 $\lambda^2/(2nL_c)$ & 单纵模激光、传感\\
+啁啾光栅\ix{啁啾光栅} & 周期沿 $z$ 线性变化 $\Lambda(z)=\Lambda_0+Cz$ & 反射带\textbf{很宽}；不同波长在不同位置反射，产生群时延差 & 色散补偿、宽带反射镜\\
+倾斜光栅 & 栅面与光纤轴不垂直，倾角几度 & 除 Bragg 峰外出现一串\textbf{包层模谐振}谷 & 增益平坦、外界折射率与生化传感\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\subsection{啁啾光栅补偿色散}
+\begin{idea}[啁啾光栅为什么能补色散]
+单模光纤在 1550\,nm 是反常色散，长波走得慢：一个光脉冲本来就包含一小段波长范围，经过几十公里光纤后，长波成分落在后面，脉冲被拉宽。让脉冲射进一个啁啾光栅，把\textbf{长波安排在光栅前端}反射、短波安排在后端反射，短波就要多走一段回程，正好把落后的长波等回来。光栅前后两端反射的往返时间差是 $2\neff L/c$，把它分摊到反射带宽 $\Delta\lambda_{ch}$ 上，就得到色散量 $D_g=\dfrac{2\neff L}{c\,\Delta\lambda_{ch}}$，单位是 ps/nm，表示波长每差 1\,nm 能补回多少皮秒的时延。
+\end{idea}
+
+\begin{formula}{线性啁啾光栅的色散量与可补偿长度}\label{fg:f-chirp}
+\[
+\Delta\tau=\frac{2\neff L}{c},\qquad D_g=\frac{\Delta\tau}{\Delta\lambda_{ch}}=\frac{2\neff L}{c\,\Delta\lambda_{ch}}\ (\mathrm{ps/nm}),\qquad L_{\rm fiber}=\frac{D_g}{D}\ (\mathrm{km}).
+\]
+式中 $L$ 是光栅长度，$\neff$ 是有效折射率，$c$ 是真空光速，$\Delta\tau$ 是光栅两端反射的往返时间差，$\Delta\lambda_{ch}$ 是反射带宽（nm），$D_g$ 是光栅的色散量（ps/nm），$D$ 是被补偿光纤的色散系数（ps/(nm$\cdot$km)），$L_{\rm fiber}$ 是能补偿的光纤长度（km）。
+\end{formula}
+
+\begin{exam}{啁啾光栅补偿多少公里光纤}\label{fg:e-chirp}
+\textbf{题}：长 10\,cm、$\neff=1.45$ 的线性啁啾 FBG，反射带宽 1\,nm，能补偿多长的 G.652 光纤（$D=17\,\mathrm{ps/(nm\cdot km)}$）？
+
+\textbf{解}：带宽两端的波长分别在光栅两端反射，往返时间差除以带宽就是光栅色散，再除以光纤的色散系数就是可补偿的长度：
+\begin{align*}
+\Delta\tau&=\dfrac{2\times1.45\times0.1}{3\times10^8}=0.967\,\text{ns}=967\,\text{ps},\\
+D_g&=967\,\mathrm{ps}/1\,\mathrm{nm}=967\,\mathrm{ps/nm},\\
+L&=967/17\approx57\,\text{km}.
+\end{align*}
+\end{exam}
+
+% =====================================================================
+\section{光纤光栅传感：波长随应变和温度漂移}\label{fg:sense}
+
+\begin{idea}[一拉一热，波长就跑]
+$\lamB=2\neff\Lambda$ 里的两个量都会被外界改变。拉伸让周期 $\Lambda$ 变长，同时弹光效应让 $\neff$ 变小一点，净效果是红移；升温则通过热光效应让 $\neff$ 变大（这一项起主导作用），又通过热膨胀让 $\Lambda$ 稍稍变长，结果也是红移。所以只看一个光栅的波长漂移，分不清是拉了还是热了，\textbf{这就是交叉敏感}。
+\end{idea}
+
+\subsection{应变和温度灵敏度的来源}
+\noindent $\lamB$ 是 $\neff$ 和 $\Lambda$ 的乘积，和第 \ref{ch:ss} 章算相移时一样，乘积的相对变化等于两个因子相对变化之和，所以对 Bragg 条件取全微分，得到
+\[
+\frac{\Delta\lamB}{\lamB}=\frac{\Delta\neff}{\neff}+\frac{\Delta\Lambda}{\Lambda}.
+\]
+对于应变，\textbf{光栅的周期随光纤一起被拉长}，所以 $\Delta\Lambda/\Lambda=\varepsilon$，而弹光效应使 $\Delta\neff/\neff=-p_e\varepsilon$，其中的有效弹光系数
+$p_e=\dfrac{\neff^2}{2}\bigl[p_{12}-\nu(p_{11}+p_{12})\bigr]\approx0.22$（公式框见 \pageref{ss:f-pe}；石英：$p_{11}=0.113$，$p_{12}=0.252$，泊松比 $\nu=0.17$；这组数直接代入只得到约 0.20，课件取 0.22，原因见第 \ref{ch:ss} 章的易错框，考试按 0.22 算）。\ix{弹光效应}\ix{弹光效应}
+
+对于温度，热膨胀给出 $\Delta\Lambda/\Lambda=\alpha\Delta T$，$\alpha\approx0.55\times10^{-6}/^\circ$C；热光效应给出 $\Delta\neff/\neff=\xi\Delta T$，热光系数 $\xi=\dfrac{1}{\neff}\dfrac{\dd\neff}{\dd T}\approx6.2\times10^{-6}/^\circ$C，比 $\alpha$ 大一个数量级。这个 $\xi$ 是由 FBG 实测的合计值 $\alpha+\xi\approx6.7\times10^{-6}/^\circ$C 反推出来的 \kj{感3b}{18}；若按第 \ref{ch:ss} 章的 $\dd n/\dd T\approx1\times10^{-5}$\,K$^{-1}$ 估算会得到 $6.8\times10^{-6}$，那只是近似值。\ix{热光效应}
+
+\noindent 把两种情况各自代回上面的全微分式，就得到下面公式框里的两项：
+\begin{align*}
+\text{应变：}\quad&\frac{\Delta\Lambda}{\Lambda}=\varepsilon,\quad \frac{\Delta\neff}{\neff}=-p_e\varepsilon &&\Longrightarrow\quad \frac{\Delta\lamB}{\lamB}=(1-p_e)\,\varepsilon,\\
+\text{温度：}\quad&\frac{\Delta\Lambda}{\Lambda}=\alpha\Delta T,\quad \frac{\Delta\neff}{\neff}=\xi\Delta T &&\Longrightarrow\quad \frac{\Delta\lamB}{\lamB}=(\alpha+\xi)\,\Delta T.
+\end{align*}
+
+\begin{formula}{FBG 的应变与温度灵敏度}\label{fg:f-sense}
+\[
+\boxed{\frac{\Delta\lamB}{\lamB}=(1-p_e)\,\varepsilon+(\alpha+\xi)\,\Delta T}
+\qquad p_e\approx0.22,\quad \alpha+\xi\approx6.7\times10^{-6}/^\circ\mathrm{C}
+\]
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & 1300\,nm 波段 & 1550\,nm 波段\\ \midrule
+应变灵敏度 $\fgKe=0.78\lamB$ & $\approx1.0\,\mathrm{pm}/\mu\varepsilon$ & $\approx1.2\,\mathrm{pm}/\mu\varepsilon$\\
+温度灵敏度 $\fgKT=6.7\times10^{-6}\lamB$ & $\approx8.7\,\mathrm{pm}/^\circ$C & $\approx10\,\mathrm{pm}/^\circ$C\\
+\bottomrule
+\end{tabular}
+\end{center}
+表中 $1\,\mu\varepsilon=10^{-6}$（微应变），两种灵敏度都与 $\lamB$ 成正比。\kj{感3b}{17-18}
+\end{formula}
+
+\subsection{典型漂移量与算例}
+\noindent 以 1550\,nm 的光栅为例，0.1\% 的应变（即 1000\,$\mu\varepsilon$）让反射峰移动约 1.2\,nm，而温度升高 1\,$^\circ$C 只让它移动约 10\,pm。反过来说，测应变时 1\,$^\circ$C 的温度变化会冒充约 8.6\,$\mu\varepsilon$ 的应变，这就是下面例题要扣除温度的原因。
+
+\begin{exam}{已知温度变化，求应变}\label{fg:e-sense}
+\textbf{题}：1550\,nm 的 FBG 粘在钢梁上，加载后反射峰红移 0.60\,nm，同时用热电偶测得温度升高 10\,$^\circ$C。求梁表面应变。
+
+\textbf{解}：先由波长算两个灵敏度，再从总漂移里扣掉温度的贡献，剩下的除以应变灵敏度：
+\begin{align*}
+\fgKe&=0.78\times1550\,\mathrm{nm}\times10^{-6}=1.21\,\mathrm{pm}/\mu\varepsilon, &
+\fgKT&=6.7\times10^{-6}\times1550\,\mathrm{nm}=10.4\,\mathrm{pm}/^\circ\text{C},\\
+\text{温度贡献}&=10.4\times10=104\,\text{pm}, &
+\text{应变贡献}&=600-104=496\,\text{pm},\\
+\varepsilon&=496/1.21=410\,\mu\varepsilon .
+\end{align*}
+
+要注意，这里扣温度用的是裸光栅的 $\fgKT$，而光栅粘在钢上，升温时会被钢一起拉长（钢的热膨胀系数约 $12\times10^{-6}/^\circ$C，比石英大 20 倍左右）。按 \S\ref{fg:package} 的基底关系，$\Delta\lamB/\lamB=(1-p_e)[\varepsilon_{\text{载荷}}+(\alpha_{\text{钢}}-\alpha)\Delta T]+(\alpha+\xi)\Delta T$，所以这 410\,$\mu\varepsilon$ 是光栅相对自由状态的总应变，其中约 $(12-0.55)\times10\approx115\,\mu\varepsilon$ 来自钢自身的热膨胀。若要载荷引起的应变，还要再扣掉这部分，约 $295\,\mu\varepsilon$。工程上常在同一根梁上贴一个不受载荷的参考光栅，用它的漂移直接扣除，钢的热膨胀就一起扣掉了。
+\end{exam}
+
+\begin{warn}[单位换算的三个易错处]
+① 1\,nm = 1000\,pm；② $\mu\varepsilon$ 是 $10^{-6}$，$1\%$ 应变 $=10^4\,\mu\varepsilon$；③ 灵敏度系数 $1-p_e=0.78$ 乘的是 $\lamB$ 本身，算出来的是每单位应变的漂移，再乘 $10^{-6}$ 才是每 $\mu\varepsilon$ 的漂移。忘了第 ③ 步，就会得到 1209\,nm/$\mu\varepsilon$ 这种离谱的数。
+\end{warn}
+
+% =====================================================================
+\section{交叉敏感的解耦与封装}\label{fg:pack}
+
+\subsection{用两个光栅解耦}\label{fg:decouple}
+既然一个光栅分不清应变和温度，就用两个系数不同的光栅一起测。课件给了三种思路 \kj{感3b}{21-22}：一是用两个温度系数或应变系数不同的光栅，它们可以是不同的光纤材料或不同的封装；二是在同一段光纤上写两个波段的光栅（如 1310\,nm 和 1550\,nm），利用系数随波长不同；三是把光栅写在两种光纤的熔接处或一半拉细的光纤上，让两半的应变系数不同。
+
+最常用、考试也最常考的是\textbf{参考光栅法}，一个光栅同时感受应变和温度，另一个装在不受力的套管里，只感受温度。一般情况可以写成矩阵。矩阵写法看着陌生，\textbf{其实就是中学的二元一次方程组}：两个光栅给出两个方程，未知数是 $\varepsilon$ 和 $\Delta T$。
+
+\begin{formula}{双光栅灵敏度矩阵}\label{fg:f-matrix}
+\[
+\begin{pmatrix}\Delta\lambda_1\\ \Delta\lambda_2\end{pmatrix}
+=\begin{pmatrix}K_{\varepsilon1}&K_{T1}\\ K_{\varepsilon2}&K_{T2}\end{pmatrix}
+\begin{pmatrix}\varepsilon\\ \Delta T\end{pmatrix}
+\ \Longrightarrow\
+\begin{pmatrix}\varepsilon\\ \Delta T\end{pmatrix}
+=\frac{1}{D}\begin{pmatrix}K_{T2}&-K_{T1}\\ -K_{\varepsilon2}&K_{\varepsilon1}\end{pmatrix}
+\begin{pmatrix}\Delta\lambda_1\\ \Delta\lambda_2\end{pmatrix},
+\]
+\[
+D=K_{\varepsilon1}K_{T2}-K_{T1}K_{\varepsilon2}\neq0 .
+\]
+\end{formula}
+
+\noindent 式中 $D$ 是系数矩阵的行列式，也就是消元时的公分母。如果两个光栅的系数成比例，两个方程其实说的是同一件事，好比两条平行的直线找不到交点，这时 $D=0$，解不出来；系数只是接近成比例时，$D$ 很小，测量误差除以一个很小的 $D$ 就会被放大。所以选两个光栅时，\textbf{要让它们对应变和温度的响应比例尽量不同}。
+
+\begin{recipe}{温度应变双参量解耦}\label{fg:r-decouple}
+① 列出两个光栅各自的 $K_\varepsilon$、$K_T$（题目给，或按 F\ref{fg:f-sense} 由波长算）；\\
+② 写成 $2\times2$ 方程组，先算行列式 $D$，$D$ 接近 0 说明两光栅系数太像，解耦误差会被放大；\\
+③ 用逆矩阵（或直接消元）求 $\varepsilon$ 和 $\Delta T$；\\
+④ 代回两式验算。若用参考光栅法，$K_{\varepsilon2}=0$，可以直接由 $\Delta T=\Delta\lambda_2/K_{T2}$ 求出温度，再求应变。
+\end{recipe}
+
+\begin{exam}{双光栅同时测温度和应变}\label{fg:e-decouple}
+\textbf{题}：FBG1 是裸光栅，$K_{\varepsilon1}=1.2\,\mathrm{pm}/\mu\varepsilon$，$K_{T1}=10\,\mathrm{pm}/^\circ$C；FBG2 涂了聚合物，$K_{\varepsilon2}=0.9\,\mathrm{pm}/\mu\varepsilon$，$K_{T2}=30\,\mathrm{pm}/^\circ$C。测得 $\Delta\lambda_1=320\,$pm，$\Delta\lambda_2=420\,$pm。求 $\varepsilon$ 和 $\Delta T$。
+
+\textbf{解}：$D=1.2\times30-10\times0.9=27$。
+\[
+\varepsilon=\frac{30\times320-10\times420}{27}=\frac{5400}{27}=200\,\mu\varepsilon,\qquad
+\Delta T=\frac{1.2\times420-0.9\times320}{27}=\frac{216}{27}=8\,^\circ\mathrm{C}.
+\]
+验算：$1.2\times200+10\times8=320$ \ding{51}，$0.9\times200+30\times8=420$ \ding{51}。
+\end{exam}
+
+\subsection{温度不敏感封装与增敏封装}\label{fg:package}
+通信滤波器和只想测应变的传感器都希望 $\lamB$ 不随温度变化，这就需要温度补偿。办法是把光栅\textbf{预拉伸}后粘在负热膨胀系数（NTC）的陶瓷基底上，温度升高时基底收缩，光栅的应变随之减小，正好抵消热光效应带来的红移。之所以要预拉伸，是因为基底收缩时光栅受到的是压缩，光纤很细，一受压就会弯曲，事先拉紧才能让它在整个温度范围内\textbf{始终处于拉伸状态}。
+
+光栅粘牢在基底上以后，温度变化时它被基底带着伸缩，相对自由状态多出的应变是 $(\alpha_{\rm sub}-\alpha)\Delta T$，这部分应变经过系数 $(1-p_e)$ 让波长移动；再加上光栅自身的 $(\alpha+\xi)\Delta T$，\textbf{两项之和为零，波长就不随温度变}。为此，基底热膨胀系数 $\alpha_{\rm sub}$ 与光纤的 $\alpha$ 之差要满足下式（两项之和为零，再约去 $\Delta T$）：
+\[
+(1-p_e)(\alpha_{\rm sub}-\alpha)\Delta T+(\alpha+\xi)\Delta T=0 ,
+\]
+结论写在下面的框里。
+
+\begin{formula}{FBG 温度不敏感封装的基底条件}\label{fg:f-pack}
+\[
+(1-p_e)(\alpha_{\rm sub}-\alpha)=-(\alpha+\xi),\quad\text{即}\ \alpha_{\rm sub}-\alpha\approx-8.6\times10^{-6}/^\circ\mathrm{C}.
+\]
+式中 $\alpha_{\rm sub}$ 是基底的热膨胀系数，$\alpha$ 是光纤的热膨胀系数，$\xi$ 是热光系数（三者单位都是 $/^\circ$C），$p_e\approx0.22$ 是有效弹光系数。满足这个条件时，基底带来的应变项正好抵消光栅自身的温度漂移。\kj{感3b}{23-24}
+\end{formula}
+也可以用两种热膨胀系数不同的金属杆组成机械结构，得到所需的复合热膨胀系数 \kj{感3b}{23-24}。
+
+封装还有另外两个作用，一是\textbf{放大灵敏度}，二是\textbf{把别的物理量转换成应变}。课件里举的例子有：贴在鼓面（膜片）上测压力，贴在弹簧片上测位移，用三个 FBG 组成应变花测二维应力，埋进碳纤维复合材料做结构健康监测，以及利用金属腐蚀使应变释放来监测腐蚀 \kj{感3b}{25}至\kj{感3b}{28}。
+
+% =====================================================================
+\section{复用与解调}\label{fg:demod}
+
+\subsection{复用：一根光纤串几十个光栅}\label{fg:mux}
+\ix{波分复用}FBG 的信号写在波长上，天然适合\textbf{波分复用（WDM）}。让每个 FBG 占一段波长，串在同一根光纤上，用宽带光源照射，在反射端按波长分开来读，就构成了准分布式传感。
+
+具体来说，宽带光源的光经环形器（或耦合器）进入串着光栅的光纤，第一个光栅只把自己那一段波长反射回来，其余的光继续往前走到第二个光栅，以此类推；所有反射光沿原路返回，经环形器转到解调设备，解调设备按波长把它们分开，各自读出峰值。\textbf{准分布式}是说测点是离散的一个个光栅，而不是整根光纤处处都能测（那是第 \ref{ch:ds} 章的分布式传感）。整个光路见下图。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,bx/.style={draw,minimum height=0.6cm,inner sep=3pt,align=center}]
+\node[bx] (s) at (0,0.8) {宽带光源};
+\node[bx] (d) at (0,-0.8) {解调设备};
+\node[draw,circle,minimum size=0.9cm] (c) at (2.4,0) {};
+\draw[->] (c.north east) ++(-0.1,-0.05) arc (60:-200:0.3);
+\node[right] at (2.6,-0.75) {环形器};
+\draw[->,thick] (s.east)-|(c.north west) node[pos=0.3,above]{1};
+\draw[->,thick] (c.south west)|-(d.east) node[pos=0.7,below]{3};
+\draw[thick] (c.east)--(11.6,0) node[pos=0.03,above]{2};
+\foreach \x/\l in {4.6/1,7.0/2,9.4/3}{
+  \fill[gray!20] (\x,-0.25) rectangle (\x+1.2,0.25);
+  \foreach \t in {0,0.15,...,1.1} \draw[gray] (\x+\t,-0.25)--(\x+\t,0.25);
+  \node[above] at (\x+0.6,0.3) {FBG$_\l$（$\lambda_\l$）};
+  \draw[->,dashed] (\x,-0.4)--(\x-0.9,-0.4) node[below,pos=0.5]{$\lambda_\l$};}
+\draw[->,thick] (3.2,0.55)--(4.3,0.55) node[midway,above]{宽带};
+\node[right] at (11.6,0) {$\cdots$};
+\end{tikzpicture}
+
+{\small 波分复用的 FBG 串：每个光栅只反射自己那一段波长（虚线），其余光继续往前走；反射光经环形器端口 3 进入解调设备。}
+\end{center}
+
+每个光栅要占的带宽，等于测量范围内的最大漂移、光栅自身带宽和保护间隔\textbf{三者之和}。光栅数量超出光源带宽所能容纳的范围时，再加上\textbf{时分复用}（TDM），把同波长的光栅放在不同距离上，用脉冲按到达时间区分。组网的细节见第 \ref{ch:nw} 章。
+
+\begin{formula}{波分复用时每个光栅占的带宽与可串个数}\label{fg:f-mux}
+\[
+\Delta\lambda_{\rm slot}=\Delta\lambda_{\rm drift}+\Delta\lambda_{\rm FBG}+\Delta\lambda_{\rm guard},\qquad
+N\le\frac{\Delta\lambda_{\rm source}}{\Delta\lambda_{\rm slot}}\ (\text{取整}).
+\]
+式中 $\Delta\lambda_{\rm drift}$ 是量程内应变和温度引起的漂移的全范围（正负两侧都要算），$\Delta\lambda_{\rm FBG}$ 是光栅自身带宽，$\Delta\lambda_{\rm guard}$ 是相邻光栅的保护间隔，$\Delta\lambda_{\rm source}$ 是光源带宽，单位都取 nm；$N$ 是一根光纤上按 WDM 最多能串的光栅个数。
+\end{formula}
+
+\begin{exam}{一根光纤能串几个 FBG}\label{fg:e-mux}
+\textbf{题}：宽带光源 1525 到 1565\,nm。每个 FBG 应变量程 $\pm1500\,\mu\varepsilon$，温度变化 $\pm20\,^\circ$C，光栅带宽 0.2\,nm，相邻保护间隔 0.5\,nm。按 WDM 最多串几个？
+
+\textbf{解}：先算量程内的最大漂移，再加上光栅带宽和保护间隔，最后用光源带宽去除：
+\begin{align*}
+\text{应变漂移}&\ \pm1500\times1.2=\pm1.8\,\text{nm}, & \text{温度漂移}&\ \pm20\times10=\pm0.2\,\text{nm},
+\end{align*}
+合计 $\pm2.0\,$nm，即占 4.0\,nm；再加上带宽和保护间隔，
+\[
+4.0+0.2+0.5=4.7\,\text{nm},\qquad 40/4.7=8.5,
+\]
+所以最多串 8 个。
+\end{exam}
+
+\subsection{解调：怎么读出峰值波长}\label{fg:readout}
+FBG 的信号写在波长上，可探测器只认光强（第 \ref{ch:ss} 章），所以解调要做的，就是\textbf{把峰值波长的变化翻译成某个能测的量}，比如光强、电压或相位。下表各方法的区别就在于怎么翻译。
+
+以商用解调仪常用的可调谐 FP 滤波器为例，它相当于一扇只放过很窄一段波长的窗，窗的位置由压电陶瓷上的电压决定。扫描电压时，这扇窗从短波扫到长波，当窗口正好对准光栅的反射峰，\textbf{透过的光最强}，记下此刻的电压，查标定关系就得到峰值波长。
+
+边缘滤波法则用一个透过率随波长近似线性变化的滤波器，光栅反射光的波长往一侧走一点，透过的光就多一点，直接读光强。非平衡 MZ 干涉仪\textbf{把波长变化变成相位变化}：两臂的光程差 $nd$ 固定时，相位 $2\pi nd/\lambda$ 随 $\lambda$ 变化，对 $\lambda$ 求导就是表中的 $\Delta\phi$ 公式。
+
+\begin{formula}{非平衡 MZ 干涉仪解调的相位灵敏度}\label{fg:f-mzdemod}
+\[
+\phi=\frac{2\pi nd}{\lambda},\qquad \Delta\phi=-\dfrac{2\pi nd}{\lambda^2}\Delta\lambda .
+\]
+式中 $nd$ 是两臂的光程差（m），$\lambda$ 是光栅反射光的波长（m），$\Delta\lambda$ 是它的漂移，$\Delta\phi$ 是干涉相位的变化（rad）；光程差越大，同样的波长漂移换来的相位变化越大。
+\end{formula}
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}P{2.7cm}P{7.2cm}P{5.0cm}@{}}
+\toprule
+方法 & 原理 & 特点\\ \midrule
+光谱分析仪（OSA） & 直接测反射谱找峰 & 最直接、最准；贵、慢、不便野外\\
+可调谐光纤 FP 滤波器 & 压电陶瓷扫腔长，窄透射峰扫过光栅反射谱，透过光最强时的扫描电压对应峰值波长 & 分辨率高、范围宽、成本低，商用解调仪常用\\
+非平衡 MZ 干涉仪 & 光程差 $nd$ 固定，干涉相位 $\phi=2\pi nd/\lambda$ 随波长变：$\Delta\phi=-\dfrac{2\pi nd}{\lambda^2}\Delta\lambda$；用 $3\times3$ 耦合器读出三路相差 120$^\circ$ 的信号，免去工作点漂移 & 灵敏度极高，适合动态（振动、声）信号\\
+匹配光栅 / 边缘滤波 & 让光栅反射峰落在一个滤波器斜坡上，波长变化变成透过强度变化；LPFG 的谷宽，常用作边缘滤波器 & 简单、快；量程受斜坡宽度限制\\
+光栅解调仪 & 集成扫频激光器（或宽带光源）与波长检测，实时给出各峰波长 & 工程上最常用\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{exam}{非平衡 MZ 解调的灵敏度}\label{fg:e-mz}
+\textbf{题}：用光程差 $nd=10\,$mm 的非平衡 MZ 干涉仪解调 1550\,nm 的 FBG。波长变化 1\,pm 引起多大的相位变化？对应多少应变？
+
+\textbf{解}：代入 $\Delta\phi=-\dfrac{2\pi nd}{\lambda^2}\Delta\lambda$ 取绝对值，再用应变灵敏度换算：
+\[
+|\Delta\phi|=\dfrac{2\pi\times0.01}{(1.55\times10^{-6})^2}\times10^{-12}=\dfrac{6.28\times10^{-2}}{2.40\times10^{-12}}\times10^{-12}=0.026\,\text{rad},
+\]
+而 1\,pm 对应 $1/1.21=0.83\,\mu\varepsilon$。干涉仪的相位分辨率可以达到 $10^{-5}\,$rad 量级，所以动态应变的分辨率可以达到 n$\varepsilon$ 量级。
+\end{exam}
+
+\begin{recipe}{设计 FBG 传感系统时要回答的问题}\label{fg:r-design}
+① 被测量怎么变成应变或温度？（选封装：膜片、悬臂梁、套管）\\
+② 灵敏度多少？用 F\ref{fg:f-sense} 算 pm/单位被测量；\\
+③ 量程会让波长走多远？据此给每个光栅分配波长窗口，算能复用几个；\\
+④ 温度交叉敏感怎么处理？参考光栅、双光栅矩阵或温度补偿封装；\\
+⑤ 静态还是动态？静态用扫描 FP 或解调仪，动态用干涉解调或边缘滤波。
+\end{recipe}
+
+% =====================================================================
+\section{本章小结}\label{fg:summary}
+\begin{itemize}
+\item FBG：$\lamB=2\neff\Lambda$，反射窄峰；LPFG：$\lambda=(n_{\rm co}-n_{\rm cl})\Lambda$，透射宽谷，对外界折射率敏感。
+\item 制作：掺锗加紫外，载氢增敏；相位掩模 $\Lambda=\Lambda_{pm}/2$，全息 $\Lambda=\lambda_{uv}/(2\sin\theta)$。
+\item 耦合模结论：$R_{\max}=\tanh^2(\kappa L)$，$\kappa=\pi\delta n\eta/\lambda$；越长越窄，越深越宽。
+\item 六种光栅：均匀、啁啾（色散补偿）、切趾（压旁瓣）、取样（梳状）、相移（窄透射窗）、倾斜（包层模）。
+\item 传感：$\Delta\lamB/\lamB=0.78\varepsilon+6.7\times10^{-6}\Delta T$，即 1.2\,pm/$\mu\varepsilon$、10\,pm/$^\circ$C；交叉敏感用双光栅矩阵解耦。
+\item 复用靠 WDM 加 TDM；解调靠 OSA、扫描 FP、干涉仪、边缘滤波、解调仪。
+\end{itemize}

@@ -1,0 +1,726 @@
+% =====================================================================
+% 第 9 章 相位调制与光纤干涉仪（感4，波8 8.4）
+% =====================================================================
+\providecommand{\ifcoup}[2]{\draw[thick,fill=white] (#1,#2) ellipse (0.32 and 0.16);}% 耦合器小椭圆
+
+\chapter{相位调制与光纤干涉仪}\label{ch:if}
+\whereami{4,5,6}
+
+\begin{idea}[这一章讲什么、怎么读]
+光的相位是一把刻度极细的尺子：光纤里的光程每变化一个波长，相位就转过 $2\pi$。在 1550\,nm 下，这只需要光纤伸长约 1\um（再计入弹光效应约 1.4\um）；反射式结构里光要走两趟，伸长量减半就够了。
+
+外界的应变、温度、压力、转动都会改变光纤里光的相位，但探测器只认光强，所以要用\textbf{干涉仪}把相位差变成明暗变化，再用\textbf{解调}把明暗翻译回相位。
+
+如果还不熟悉相位和干涉，可以从光的振动说起。光是一种振动得极快的波，1550\,nm 的光每秒振动约 $1.9\times10^{14}$ 次，相位说的就是这个振动此刻进行到一个周期里的哪一步，一个周期是 $2\pi$。任何探测器都跟不上这么快的振动，只能测到光强的平均值，所以相位本身是看不见的。
+
+可是如果把两束光叠在一起，波峰对波峰时互相加强而变亮，波峰对波谷时互相抵消而变暗，两束光的相位差就这样变成了看得见的明暗，这个现象叫\textbf{干涉}。
+
+读这一章时，先抓住两个式子：一个是双光束干涉 $I=I_1+I_2+2\sqrt{I_1I_2}\cos\Delta\phi$（§\ref{if:basic}），另一个是相位变化 $\Delta\phi=k_0(n\Delta L+L\Delta n)$（§\ref{if:phase}）。有了它们，四种干涉仪（MZ、迈克耳孙、Sagnac、FP）就只需要各记一张结构图和一个公式（§\ref{if:mz} 到 §\ref{if:fp}）。
+
+读解调部分时，先弄清它要解决的问题：干涉输出是余弦，工作点会随环境漂移，灵敏度因此会衰落，相位超过 $2\pi$ 时还分不清转了几圈，零差、外差、$3\times3$ 耦合器和 PGC 都是针对这些问题想出来的办法（§\ref{if:demod}）。考试的重点在干涉公式与可见度、相位灵敏度估算、Sagnac 相移计算、FP 的 FSR 与细度、相位压缩系数，以及 PGC 原理。
+
+本章对应传感课第 4 章（感4，新版）和光波导课第 8 章 8.4（波8）。
+\end{idea}
+
+% =====================================================================
+\section{为什么要量相位}\label{if:why}
+
+\begin{idea}[相位型比强度型灵敏得多]
+强度型传感器（第 \ref{ch:ss} 章）测的是光变亮变暗了多少，所以光源一抖、连接损耗一变，读数就跟着受影响。相位型传感器测的却是光走的路\textbf{差了几分之一个波长}，灵敏度因此高出几个数量级，课件列出的典型极限是应变 $10^{-7}$、压力 $10^{-7}$\,Pa 量级、温度 $10^{-8}\,^\circ$C 量级 \kj{感4}{3}。
+\end{idea}
+
+\noindent 最极端的例子是 LIGO 引力波探测器。它是一台臂长 4\,km 的迈克耳孙干涉仪，测到的是两颗中子星或黑洞并合引起的臂长变化，这个变化约为 $10^{-18}$\,m 量级，还不到质子直径的百分之一。
+
+光纤干涉仪把同样的思想装进了一根光纤：一臂是暴露给被测量的\textbf{传感臂}，另一臂是屏蔽起来的\textbf{参考臂}，比较两臂的相位就能读出被测量。
+
+\noindent 这样的灵敏度也有代价。首先要用单模光纤，因为多模光纤里各个模式的相位不同，干涉条纹会糊掉，常常还要保偏或者做偏振控制；其次需要窄线宽光源；而且干涉仪对环境温度、振动这些\textbf{不想测的扰动同样敏感}。
+
+% =====================================================================
+\section{干涉的基本公式}\label{if:basic}
+
+\subsection{双光束干涉与条纹可见度}
+\noindent 先看两束光叠加时，光强为什么是下面框里的样子。光强正比于电场振幅的平方。两束光的电场相加再平方，会得到三项：第一束自己的光强 $I_1$，第二束自己的光强 $I_2$，以及\textbf{一个交叉项} $2\sqrt{I_1I_2}\cos\Delta\phi$，它取决于两束光的相位差 $\Delta\phi$。
+
+$\Delta\phi=0$（波峰对波峰）时交叉项最大，最亮；$\Delta\phi=\pi$（波峰对波谷）时交叉项最负，最暗。比如两束光一样强，$I_1=I_2$，最亮处是单束的 4 倍，最暗处为零。
+
+\begin{formula}{双光束干涉与条纹可见度}\ix{条纹可见度}\label{if:f-twobeam}
+两束同频、偏振相同、相位差固定的光叠加：
+\[
+\boxed{I=I_1+I_2+2\sqrt{I_1I_2}\cos\Delta\phi}=I_0\bigl(1+V\cos\Delta\phi\bigr),
+\qquad I_0=I_1+I_2
+\]
+\[
+V=\frac{I_{\max}-I_{\min}}{I_{\max}+I_{\min}}=\frac{2\sqrt{I_1I_2}}{I_1+I_2}\quad(\text{两束等强时 } V=1)
+\]
+若相位差随机乱跳，时间平均后 $\cos$ 项为零，$I=I_1+I_2$，看不到干涉。\kj{感4}{13}
+\end{formula}
+
+\noindent 可见度 $V$ 衡量条纹的明暗反差有多大：两束一样强时最暗处全黑，$V=1$；若一束的光强只有另一束的四分之一，最暗处不再全黑，$V=0.8$。可见度越低，\textbf{条纹越淡}，同样的相位变化引起的光强变化也越小。
+
+\subsection{相干条件与相干长度}
+要看到干涉，两束光必须满足\textbf{相干条件}：频率相同，振动方向相同（偏振一致），相位差恒定，并且两臂的光程差要小于光源的相干长度 $L_c$（估算式见下面的公式框）。最后这一条对光源的要求很具体：普通 LED 的 $\Delta\lambda$ 有几十 nm，$L_c$ 只有几十微米，而窄线宽激光器的 $L_c$ 可达几十米到几公里。
+
+为什么光程差不能太大？真实光源发出的不是单一波长，而是一小段波长范围，每个波长各自产生一套条纹，条纹的间距略有不同。光程差小时，这些条纹几乎重合，明暗清楚；光程差一大，有的波长正好亮、有的正好暗，叠在一起就糊成一片均匀的亮度。谱越宽，各套条纹错开得越快，\textbf{相干长度就越短}。把上面的条件和相干长度的估算式放在一起：
+
+\begin{formula}{相干条件与相干长度}\label{if:f-coh}
+两束光能稳定地干涉，要求频率相同、偏振一致、相位差恒定，并且两臂光程差小于光源的相干长度
+\[
+L_c\approx\lambda^2/\Delta\lambda
+\]
+$\lambda$ 是光源中心波长，$\Delta\lambda$ 是光源谱宽，两者用同一单位（如 nm），算出的 $L_c$ 也是这个单位。谱越宽，$L_c$ 越短。
+\end{formula}
+
+\subsection{多光束干涉}
+\begin{formula}{多光束干涉（FP 型）}\label{if:f-multi}
+反射率为 $R$ 的两面镜子之间来回反射，透射光强
+\[
+\frac{I_t}{I_0}=\frac{1}{1+F\sin^2(\phi/2)},\qquad F=\frac{4R}{(1-R)^2},\qquad \phi=\frac{4\pi nL}{\lambda}
+\]
+$R$ 越大，透射峰越尖，分辨能力越强。这里的 $F$ 叫\textbf{精细度系数}，和后面 §\ref{if:fp} 的细度 $\mathcal F$ 不是同一个量，二者的关系是 $\mathcal F=\frac{\pi}{2}\sqrt F$。\kj{感4}{13}
+\end{formula}
+
+\noindent 多光束干涉的光路是这样的（见下图）：光进入两面镜子之间以后，每次碰到镜子，大部分被反射回腔内，一小部分透出去，于是透射端得到一串强度越来越弱的光束，相邻两束多走了一个来回 $2L$。这一段光程是 $2nL$，乘上 $2\pi/\lambda$ 就换成了相位差：
+\[
+\phi=\frac{2\pi}{\lambda}\cdot2nL\quad\Longrightarrow\quad\phi=4\pi nL/\lambda .
+\]
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\fill[gray!8] (0,-0.45) rectangle (3.6,1.75);
+\draw[line width=2pt] (0,-0.45)--(0,1.75); \draw[line width=2pt] (3.6,-0.45)--(3.6,1.75);
+\node[above] at (0,1.75){镜面，反射率 $R$}; \node[above] at (3.6,1.75){镜面，反射率 $R$};
+\node at (1.8,1.5){折射率 $n$};
+\draw[->,thick] (-1.6,1.55)--(0,1.4); \node[left] at (-1.6,1.55){$I_0$};
+\draw[thick] (0,1.4)--(3.6,1.1);
+\draw[thick,densely dashed] (3.6,1.1)--(0,0.8)--(3.6,0.5);
+\draw[thick] (3.6,0.5)--(0,0.2)--(3.6,-0.1);
+\draw[->,line width=1.4pt] (3.6,1.1)--(5.2,0.95) node[right]{透射光束 1};
+\draw[->,thick] (3.6,0.5)--(5.2,0.35) node[right]{透射光束 2};
+\draw[->,thin] (3.6,-0.1)--(5.2,-0.25) node[right]{透射光束 3（越来越弱）};
+\draw[<-,thin] (-0.05,0.8)--(-0.5,0.55) node[left,font=\scriptsize,align=right]{虚线：光束 2 比光束 1\\多走的一个来回 $2L$\\（光程 $2nL$）};
+\draw[<->] (0,-0.7)--(3.6,-0.7) node[midway,below]{腔长 $L$};
+\end{tikzpicture}
+
+{\small 两面镜子之间的多光束干涉。为了把各束光分开画，光线画成略微倾斜，实际光沿轴入射；每次碰到右侧镜面都有一小部分透出，相邻两束透射光的相位差为 $\phi$，线越细表示光越弱。}
+\end{center}
+
+当 $\phi$ 是 $2\pi$ 的整数倍时，所有透出的光束同相，透射最强（无损耗时 $I_t=I_0$）；只要稍微偏离，许多束光的相位就逐渐错开、互相抵消。$R$ 越大，光在腔里来回的次数越多，参与叠加的光束越多，\textbf{对相位的偏离越敏感}，所以峰越尖。例如 $R=0.5$ 时 $F=8$，$R=0.9$ 时 $F=360$，下图画的就是这两种情况。
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.8\linewidth,height=4.6cm,xlabel={相位差 $\phi$ / rad},ylabel={归一化光强},
+  xmin=0,xmax=4*pi,ymin=0,ymax=1.08,samples=300,thick,font=\footnotesize,
+  xtick={0,3.1416,6.2832,9.4248,12.566},xticklabels={$0$,$\pi$,$2\pi$,$3\pi$,$4\pi$},
+  legend style={draw=none,font=\scriptsize,at={(0.5,1.02)},anchor=south},legend columns=3]
+\addplot[black,domain=0:4*pi] {0.5*(1+cos(deg(x)))}; \addlegendentry{双光束 $\tfrac12(1+\cos\phi)$}
+\addplot[black,dashed,domain=0:4*pi] {1/(1+4*0.5/(0.5^2)*sin(deg(x/2))^2)}; \addlegendentry{FP，$R=0.5$}
+\addplot[black,densely dotted,domain=0:4*pi] {1/(1+4*0.9/(0.1^2)*sin(deg(x/2))^2)}; \addlegendentry{FP，$R=0.9$}
+\end{axis}
+\end{tikzpicture}
+
+{\small 实线：双光束余弦条纹；虚线和点线：FP 透射，反射率越高峰越窄。}
+\end{center}
+
+% =====================================================================
+\section{光纤里的相位怎么被调制}\label{if:phase}
+
+\begin{idea}[相位 = 传播常数 × 长度]
+长 $L$ 的光纤，出射光的相位是 $\phi=\beta L=nk_0L$，所以外界作用只有两条路能改变它：要么\textbf{改长度} $L$（应变、热膨胀），要么\textbf{改折射率} $n$（弹光效应、热光效应）。光纤直径的微小变化也会让波导色散改变一点，不过通常可以忽略。
+\end{idea}
+
+\noindent 这里的推理和第 \ref{ch:ss} 章完全一样：相位是 $n$、$k_0$、$L$ 的乘积，所以相位的变化等于长度变化和折射率变化两部分之和，下面的公式框把应变和温度两种情况的结果汇总在一起。
+
+\begin{formula}{相位扰动的一般式与灵敏度}\label{if:f-dphi}
+\[
+\boxed{\Delta\phi=\beta\Delta L+L\Delta\beta=k_0\bigl(n\,\Delta L+L\,\Delta n\bigr)}
+\]
+\textbf{轴向应变} $\varepsilon$：$\Delta L=\varepsilon L$，$\Delta n=-\dfrac{n^3}{2}\bigl[p_{12}-\nu(p_{11}+p_{12})\bigr]\varepsilon=-np_e\varepsilon$（第 \ref{ch:ss} 章把应变记作 $e_z$，是同一个量），
+\[
+\frac{\Delta\phi}{\phi}=(1-p_e)\,\varepsilon\approx0.78\,\varepsilon,
+\qquad \frac{\Delta\phi}{L\,\varepsilon}=0.78\,nk_0 .
+\]
+\textbf{温度}：
+\[
+\frac{\Delta\phi}{L\,\Delta T}=k_0\Bigl(\frac{\dd n}{\dd T}+n\alpha\Bigr),\qquad \frac{\dd n}{\dd T}\approx1\times10^{-5}/^\circ\mathrm{C},\ \alpha\approx5.5\times10^{-7}/^\circ\mathrm{C}.
+\]
+\kj{感4}{7}\ \kj{感4}{9}
+\end{formula}
+
+\begin{exam}{一米光纤的相位灵敏度}\label{if:e-sens}
+\textbf{题}：单模光纤 $n=1.46$。分别在 1550\,nm 和 633\,nm 下，估算 1\,m 光纤每 $1\,\mu\varepsilon$ 和每 $1\,^\circ$C 的相位变化。
+
+\textbf{解}：1550\,nm：$k_0=2\pi/1.55\um=4.05\times10^6\,\mathrm{m^{-1}}$，$nk_0=5.92\times10^6\,\mathrm{rad/m}$。
+应变：$0.78\times5.92\times10^6\times10^{-6}=4.6\,\mathrm{rad/(m\cdot\mu\varepsilon)}$。
+温度：$4.05\times10^6\times(1\times10^{-5}+1.46\times5.5\times10^{-7})=4.05\times10^6\times1.08\times10^{-5}=44\,\mathrm{rad/(m\cdot^\circ C)}$。
+
+633\,nm：$k_0=9.93\times10^6\,\mathrm{m^{-1}}$，温度灵敏度约 $107\,\mathrm{rad/(m\cdot^\circ C)}$，与课件给的 $103\,\mathrm{rad/(^\circ C\cdot m)}$ 接近。
+
+课件取的是 $\frac1\phi\frac{\dd\phi}{\dd T}=0.71\times10^{-5}/^\circ$C，页上没写波长，按 633\,nm 算正好是 103，换到 1550\,nm 是 42 \kj{感4}{9}；这里用 $\dd n/\dd T=10^{-5}$ 估出 107 和 44，差别来自系数取值，考试按题目给的系数算。
+
+\textbf{体会}：干涉仪的相位分辨率常能达到 $10^{-6}\,$rad，这意味着 1\,m 光纤就能分辨约 $2\times10^{-8}\,^\circ$C（即 $10^{-6}/44$）的温度变化，和课件给的极限同一量级。反过来看，环境温度稍一飘，参考臂和传感臂的相位就会乱跑，所以\textbf{实际系统要做温度补偿和主动稳定}。
+\end{exam}
+
+\noindent 上面的估算只考虑了裸石英，而实际光纤外面还有一次和二次涂覆。外界的压力和温度要先作用在涂覆层上，再传给石英，所以灵敏度和涂覆材料关系很大，课件的结论是\textbf{二次涂覆对单模光纤的灵敏度影响最大} \kj{感4}{10}。也正因为这样，做水听器时会特意选软而厚的涂层，用它来放大声压的作用。
+
+% =====================================================================
+\section{马赫-曾德尔干涉仪与迈克耳孙干涉仪}\label{if:mz}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+% MZ
+\begin{scope}
+\node at (3.2,1.55){(a) Mach-Zehnder（透射式）};
+\draw[thick] (-0.3,0)--(1,0);
+\draw[thick] (1,0) .. controls (1.5,0) and (1.6,0.8) .. (2.1,0.8) -- (4.3,0.8) .. controls (4.8,0.8) and (4.9,0) .. (5.4,0);
+\draw[thick] (1,0) .. controls (1.5,0) and (1.6,-0.8) .. (2.1,-0.8) -- (4.3,-0.8) .. controls (4.8,-0.8) and (4.9,0) .. (5.4,0);
+\draw[thick] (5.4,0)--(6.6,0.3); \draw[thick] (5.4,0)--(6.6,-0.3);
+\ifcoup{1}{0}\ifcoup{5.4}{0}
+\node[left] at (-0.3,0){激光};
+\draw[decorate,decoration={coil,aspect=0.4,segment length=4pt,amplitude=3pt}] (2.4,0.8)--(4.0,0.8);
+\node[above] at (3.2,0.95){传感臂（受外界作用）};
+\node[below] at (3.2,-0.85){参考臂};
+\node[right] at (6.6,0.3){PD1}; \node[right] at (6.6,-0.3){PD2};
+\end{scope}
+% Michelson
+\begin{scope}[shift={(8.6,0)}]
+\node at (2.6,1.55){(b) Michelson（反射式）};
+\draw[thick] (-0.3,0.3)--(0.8,0.05); \draw[thick] (-0.3,-0.3)--(0.8,-0.05);
+\ifcoup{1}{0}
+\draw[thick] (1.2,0.05) .. controls (1.6,0.05) and (1.7,0.6) .. (2.1,0.6) -- (4.4,0.6);
+\draw[thick] (1.2,-0.05) .. controls (1.6,-0.05) and (1.7,-0.6) .. (2.1,-0.6) -- (4.4,-0.6);
+\draw[line width=2.2pt] (4.45,0.35)--(4.45,0.85); \draw[line width=2.2pt] (4.45,-0.35)--(4.45,-0.85);
+\draw[decorate,decoration={coil,aspect=0.4,segment length=4pt,amplitude=3pt}] (2.3,0.6)--(3.8,0.6);
+\node[left] at (-0.3,0.3){激光}; \node[left] at (-0.3,-0.3){PD};
+\node[right,align=left] at (4.55,0.6){反射端\\（或 FRM）}; \node[right] at (4.55,-0.6){反射端};
+\end{scope}
+\end{tikzpicture}
+
+{\small 椭圆：3\,dB 光纤耦合器；弹簧线：受外界作用的一段光纤。MZ 用两个耦合器，光各走一趟；迈克耳孙只用一个耦合器，光在两臂末端反射回来，走两趟。}
+\end{center}
+
+\subsection{两种干涉仪的光路与输出}
+\noindent 先顺着图 (a) 的光路走一遍。在\textbf{MZ 干涉仪}\ix{马赫-曾德尔干涉仪}里，激光进入第一个 3\,dB 耦合器（3\,dB 就是功率对半分），被分成相等的两路，一路走传感臂，一路走参考臂，各走一段之后在第二个 3\,dB 耦合器重新相遇、发生干涉，再从两个输出端分别送到 PD1 和 PD2。这两个输出端的光强是互补的，式子写在本节后面的公式框里。两个输出互补是能量守恒的要求，两臂的光加起来就那么多，一个端口亮了，另一个端口就暗。正因为互补，\textbf{把两路相减（平衡探测）}就能消掉直流和光源强度噪声。
+
+\noindent \textbf{迈克耳孙干涉仪}\ix{迈克耳孙干涉仪}只用一个耦合器。顺着图 (b) 走：激光从耦合器左侧的一端进入，被分进两臂；两臂末端镀了反射膜，光被反射回来，又回到同一个耦合器合光，干涉后的光从左侧另一端出去进入 PD。光在臂里一去一回走了两趟，所以\textbf{同样长度的传感臂相位变化翻倍}。下面的公式框把两种干涉仪的结果放在一起。
+
+\begin{formula}{MZ 与迈克耳孙干涉仪的输出}\label{if:f-mzmi}
+MZ（透射式），两个输出端互补：
+\[
+I_{1,2}=\frac{I_0}{2}\bigl(1\pm V\cos\Delta\phi\bigr),\qquad \Delta\phi=k_0(n_sL_s-n_rL_r)+\phi_{\rm signal}.
+\]
+迈克耳孙（反射式），光在臂里走两趟，外界作用引起的相位变化是相位扰动公式框（\pageref{if:f-dphi}）里的两倍：
+\[
+\Delta\phi=2k_0(n\Delta L+L\Delta n).
+\]
+式中 $n_sL_s$ 和 $n_rL_r$ 分别是传感臂和参考臂的光程，$\phi_{\rm signal}$ 是外界作用在传感臂上额外产生的相移（rad），$I_0$ 是输入光强，$V$ 是条纹可见度，$k_0=2\pi/\lambda$ 是真空波数，$\Delta L$、$\Delta n$ 是传感臂长度和折射率的变化。
+\end{formula}
+
+它只需从一端接入，很适合做探头；缺点是有一部分光会返回激光器，需要加隔离器。
+
+\begin{warn}[偏振衰落与法拉第旋转镜]
+普通单模光纤有随机双折射（两个偏振方向的折射率略有不同，而且随温度、弯曲随机变化，见第 \ref{ch:ss} 章），两臂回来的光偏振态可能不一致，一旦偏振正交，$V\to0$，信号就凭空消失了，这叫\textbf{偏振衰落}\ix{偏振衰落}。
+
+迈克耳孙干涉仪的经典解法是把两臂末端换成\textbf{法拉第旋转镜（FRM）}\ix{法拉第旋转镜}。光往返两次经过 45$^\circ$ 法拉第旋转器，一共转过 90$^\circ$，回程恰好抵消去程累积的双折射，于是返回光的偏振态与入射正交而且稳定，两臂回来的光偏振也就一致了。
+\end{warn}
+
+\subsection{外差型 MZ 干涉仪}
+\noindent 课件还给了一个外差型 MZ 的例子 \kj{感4}{16}。它用线性调频的 DFB 激光作光源，两臂固定约 10\,cm 的光程差（由光源线宽决定），于是输出出现拍频。
+
+线性调频是说激光的频率随时间匀速变化；两臂有光程差，同一时刻到达合光处的两束光是光源在先后不同时刻发出的，频率就差一个固定值。两个频率略有不同的光叠加，光强就以它们的差频一明一暗地起伏，这叫\textbf{拍频}，就像两个音高相近的音叉同时响时听到的忽强忽弱。
+
+相位信息就落在拍频信号的相位上，再用锁相、比较和计数读出来。拍频是靠光源调频产生的，\textbf{不需要声光调制器}，所以这种做法避开了声光外差结构复杂、体积大、调制频率范围小的矛盾，同时也解决了条纹细分困难、灵敏度随光程差变化、容易受环境影响等问题。
+
+% =====================================================================
+\section{Sagnac 干涉仪与光纤陀螺}\label{if:sagnac}
+
+\begin{idea}[绕一圈，一顺一逆]
+一束光分成两束，在同一个光纤环里\textbf{一个顺时针、一个逆时针}跑一圈，再回到耦合器。环不转时，两束走的路一样，相位差为零；环以角速度 $\Omega$ 转动时，顺着转向跑的那束要多追一点路，逆着跑的那束少走一点，两者之间就出现了相位差，这就是 Sagnac 效应\ix{Sagnac效应}。
+
+由于两束走的是同一根光纤，温度、应力这些\textbf{互易}扰动对它们的作用完全一样，会自动抵消，最后只剩下转动这种非互易效应。
+\end{idea}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+% 光纤环
+\draw[thick] (0,1.6) circle (1.1); \draw[thick] (0,1.6) circle (0.95);
+\draw[->,thick] (1.35,1.25) arc (-15:40:1.35);
+\node[right] at (1.4,1.7){CCW（逆时针）};
+\draw[->,thick,dashed] (-1.35,1.25) arc (195:140:1.35);
+\node[left] at (-1.4,1.7){CW（顺时针）};
+\node[align=center,font=\scriptsize] at (0,1.6){光纤环\\$L$, $D$, $N$ 圈};
+% 环的两端引到耦合器
+\draw[thick] (-0.5,0.62)--(-0.25,-0.25); \draw[thick] (0.5,0.62)--(0.25,-0.25);
+\ifcoup{0}{-0.4}
+\draw[thick] (-0.3,-0.45)--(-2.6,-0.45) node[left]{光源};
+\draw[thick] (0.3,-0.45)--(2.6,-0.45) node[right]{探测器};
+\draw[->] (2.9,2.3) arc (-40:40:0.5); \node[right] at (3.3,2.6){转速 $\Omega$};
+\end{tikzpicture}
+\end{center}
+
+\begin{formula}{Sagnac 相移}\label{if:f-sagnac}
+\[
+\boxed{\Delta\phi_S=\frac{8\pi AN}{\lambda c}\,\Omega=\frac{2\pi LD}{\lambda c}\,\Omega}
+\qquad(L=N\pi D,\ A=\pi D^2/4)
+\]
+$\lambda$ 为真空波长，$c$ 为真空光速，与光纤折射率无关。输出 $I\propto1+\cos\Delta\phi_S$。\kj{感4}{17}
+\end{formula}
+
+\subsection{Sagnac 相移的粗略推导}
+\noindent 这个公式可以用一个粗略的图像得到（见下图）。设环的半径为 $r$，先只看一圈。光绕一圈所需的时间里，耦合器（光的出发点和终点）随环转过了一段弧长。顺着转向跑的光要多追这一段，逆着转向跑的光少走这一段，所以两者的路程差是这段弧长的两倍。最后乘以 $2\pi/\lambda$ 换成相位差，绕 $N$ 圈再乘 $N$。按步骤写出来：
+\begin{align*}
+&t=2\pi r/c &&\text{光绕一圈的时间（近似）}\\
+&r\Omega t &&\text{这段时间里耦合器随环转过的弧长}\\
+&2r\Omega t=4\pi r^2\Omega/c=4A\Omega/c &&\text{顺、逆两束的路程差，}A=\pi r^2\\
+&\frac{2\pi}{\lambda}\cdot\frac{4A\Omega}{c}=8\pi A\Omega/(\lambda c) &&\text{乘以 }2\pi/\lambda\text{ 换成一圈的相位差}\\
+&\Delta\phi_S=\frac{8\pi AN}{\lambda c}\,\Omega &&\text{绕 }N\text{ 圈再乘 }N\text{，就是上面的公式框}
+\end{align*}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\draw[thick] (0,0) circle (1.6);
+\fill (0,0) circle (1pt); \draw[<->] (0,0)--(-1.6,0) node[midway,above]{$r$};
+\draw[line width=2.6pt] (-90:1.6) arc (-90:-65:1.6);
+\fill (-90:1.6) circle (2.2pt); \fill (-65:1.6) circle (2.2pt);
+\draw (-90:1.6)--(0,-2.45) node[below,font=\scriptsize]{出发时耦合器的位置};
+\draw (-65:1.6)--(2.3,-2.05) node[right,font=\scriptsize,align=left]{光绕一圈后耦合器已转到这里，\\粗线是转过的弧长 $r\Omega t$};
+\draw[->,thick] (-80:1.25) arc (-80:225:1.25);
+\node[font=\scriptsize,align=center] at (0,0.55){顺着转向跑的光\\要多追 $r\Omega t$};
+\draw[->,thick,dashed] (-100:1.95) arc (-100:-395:1.95);
+\node[left,font=\scriptsize,align=right] at (175:2.05){逆着转向跑的光\\少走 $r\Omega t$};
+\draw[->] (35:2.5) arc (35:70:2.5); \node[right] at (52:2.6){转速 $\Omega$};
+\end{tikzpicture}
+
+{\small Sagnac 相移的粗略图像。实线箭头：顺着转向跑的光；虚线箭头：逆着转向跑的光；两束光的路程差是 $2r\Omega t$。}
+\end{center}
+
+这个图像用的是真空中的光速；在光纤里严格推导要用相对论的速度合成，\textbf{结论相同，并且与折射率无关}。
+
+\begin{exam}{地球自转能产生多大的 Sagnac 相移}\label{if:e-sagnac}
+\textbf{题}：光纤陀螺线圈长 $L=1\,$km、直径 $D=10\,$cm，$\lambda=1550\,$nm。地球自转角速度 $15^\circ/\mathrm{h}=7.27\times10^{-5}\,$rad/s。求相移。
+
+\textbf{解}：
+\[
+\Delta\phi_S=\frac{2\pi\times1000\times0.1}{1.55\times10^{-6}\times3\times10^{8}}\times7.27\times10^{-5}
+=\frac{628.3}{465}\times7.27\times10^{-5}=9.8\times10^{-5}\,\mathrm{rad}.
+\]
+结果只有 $10^{-4}\,$rad 量级，相当于两束光的光程只差约 0.024\,nm。正因为相移这么小，光纤陀螺才要用公里级的线圈、偏置调制和极低噪声的检测电路。
+\end{exam}
+
+\begin{warn}[零点附近不灵敏：要加偏置]
+$I\propto1+\cos\Delta\phi_S$ 在 $\Delta\phi_S=0$ 处\textbf{斜率为零，因此小转速根本看不出来}，也分不出转向。实用的光纤陀螺会在线圈一端放一个相位调制器，加上方波或正弦偏置，把工作点移到斜率最大的 $\pm\pi/2$ 附近。
+
+用数字比较：$\Delta\phi_S=10^{-4}$\,rad 时，$\cos\Delta\phi_S$ 只比 1 小 $5\times10^{-9}$，完全淹没在噪声里；工作点移到 $\pi/2$ 以后，输出的变化与 $\Delta\phi_S$ 本身成正比，是 $10^{-4}$ 量级，大了两万倍。这和下面 §\ref{if:demod} 讲的正交工作点是同一个思想。
+\end{warn}
+
+\subsection{光纤陀螺与 Sagnac 电流传感}
+\noindent 光纤陀螺\ix{光纤陀螺}\textbf{没有活动部件}，体积小，可靠性高，精度又比 MEMS 陀螺高得多，所以用在惯性导航、无人机飞控、高铁轨道检测、测绘和自动驾驶里。在课件的产品对比表中，高端产品的零偏稳定性已经到了 $0.0005^\circ/\mathrm{h}$ 量级 \kj{感4}{21}。
+
+Sagnac 结构还能用来做\textbf{电流传感}：让光纤绕导线 $N$ 圈，电流的磁场通过法拉第效应产生非互易相移 $\Delta\phi\propto V_dNI$（$V_d$ 为维尔德常数，法拉第转角的公式框见 \pageref{ss:f-current}）\ix{法拉第效应}，课件给出的指标是精度 $\pm0.2\%$、量程 $\pm500\,$kA \kj{感4}{59}。
+
+% =====================================================================
+\section{法布里-珀罗干涉仪与环形腔}\label{if:fp}
+
+\begin{idea}[一段夹在两面镜子之间的光纤]
+在光纤里做两个反射面，中间隔开一段腔长 $L$，光就在腔里来回反射，形成多束光的叠加，腔长只要变一点点，干涉谱就会整体平移。光纤 FP 传感器\ix{光纤法珀传感器}是历史最长、最成熟、应用最广的一类光纤传感器，它单端检测、结构小、灵敏度高，可以测温度、应变、压力、声音和气体浓度 \kj{感4}{22-23}。
+\end{idea}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\begin{scope}
+\node at (2.6,1.0){(a) 本征型 IFPI：腔在光纤内};
+\fill[gray!10] (0,-0.3) rectangle (5.2,0.3); \draw (0,-0.3) rectangle (5.2,0.3);
+\fill[black] (1.5,-0.3) rectangle (1.6,0.3); \fill[black] (3.8,-0.3) rectangle (3.9,0.3);
+\draw[<->] (1.55,-0.55)--(3.85,-0.55) node[midway,below]{$L$};
+\node[below] at (0.7,-0.35){反射膜或 FBG};
+\end{scope}
+\begin{scope}[shift={(7,0)}]
+\node at (2.6,1.1){(b) 非本征型 EFPI：空气腔在毛细管里};
+\draw[thick] (0,0.45)--(5.4,0.45); \draw[thick] (0,-0.45)--(5.4,-0.45);
+\fill[gray!10] (0,-0.25) rectangle (2.2,0.25); \draw (0,-0.25) rectangle (2.2,0.25);
+\fill[gray!10] (3.3,-0.25) rectangle (5.4,0.25); \draw (3.3,-0.25) rectangle (5.4,0.25);
+\draw[<->] (2.2,-0.65)--(3.3,-0.65) node[midway,below]{$L$（空气，$n_0\approx1$）};
+\node[right,font=\scriptsize] at (5.45,0.45){石英毛细管};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsection{本征型与非本征型}
+\noindent 图中两种结构的区别在于腔在哪里。\textbf{本征型（IFPI）}的腔就是一段光纤本身，两端用反射膜或 FBG 作镜子；\textbf{非本征型（EFPI）}把两根光纤的端面插进一根石英毛细管，端面之间留一段空气隙作腔。
+
+顺着 EFPI 的光路看（见下图）：光从左边的引导光纤射来，到第一个端面时有一小部分（裸石英约 3.5\%）被反射回去，其余穿过空气隙，在第二个端面再被反射一部分，沿原路返回。这两束反射光回到引导光纤里发生干涉，它们的相位差由腔长 $L$ 决定，外界的压力、温度、应变只要改变了 $L$，反射光的明暗和反射谱就会跟着变。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\draw[thick] (-0.3,0.72)--(9.3,0.72); \draw[thick] (-0.3,-0.72)--(9.3,-0.72);
+\node[above,font=\scriptsize] at (7.4,0.72){石英毛细管};
+\fill[gray!12] (-0.3,-0.5) rectangle (4,0.5); \draw (-0.3,-0.5) rectangle (4,0.5);
+\fill[gray!12] (5.6,-0.5) rectangle (9.3,0.5); \draw (5.6,-0.5) rectangle (9.3,0.5);
+\node[font=\scriptsize] at (1.4,-1.0){引导光纤};
+\node[font=\scriptsize] at (7.45,0){另一根光纤（或反射面）};
+\draw[->,thick] (1.7,0.3)--(3.95,0.3); \draw[->,thick] (4,0.3)--(5.55,0.3);
+\node[left,font=\scriptsize] at (1.7,0.3){入射光};
+\draw[->,thick] (4,0.02)--(1.7,0.02); \node[left,font=\scriptsize] at (1.7,0.02){反射光 1};
+\draw[->,thick,dashed] (5.6,-0.27)--(1.7,-0.27);
+\node[left,font=\scriptsize] at (1.7,-0.27){反射光 2};
+\draw[<-] (4,-0.5)--(3.4,-1.05) node[below,font=\scriptsize,align=center]{端面 1：反射约 3.5\%};
+\draw[<-] (5.6,-0.5)--(6.4,-1.05) node[below,font=\scriptsize]{端面 2};
+\draw[<->] (4,1.0)--(5.6,1.0) node[midway,above]{腔长 $L$（空气，$n_0\approx1$）};
+\end{tikzpicture}
+
+{\small EFPI 的光路。反射光 1 在端面 1 反射，反射光 2 穿过空气隙后在端面 2 反射，多走了一个来回 $2L$；两束在引导光纤里叠加发生干涉。}
+\end{center}
+
+\subsection{反射谱、自由谱区与细度}
+\begin{formula}{光纤 FP 的反射、自由谱区与细度}\ix{细度}\label{if:f-fp}
+腔内折射率 $n_0$、腔长 $L$、端面反射率 $R$，相邻两束的相位差 $\phi=\dfrac{4\pi n_0L}{\lambda}$。
+\[
+\frac{I_R}{I_0}=\frac{2R(1-\cos\phi)}{1+R^2-2R\cos\phi}\ \xrightarrow{\ R\ll1\ }\ \approx2R(1-\cos\phi)\quad(\text{低细度时退化为双光束})
+\]
+\[
+\text{自由谱区}\ix{自由光谱范围}\quad \boxed{\mathrm{FSR}_\lambda=\frac{\lambda^2}{2n_0L}},\qquad \mathrm{FSR}_\nu=\frac{c}{2n_0L}
+\]
+\[
+\text{细度}\quad \mathcal F=\frac{\mathrm{FSR}}{\delta\lambda_{\rm FWHM}}\approx\frac{\pi\sqrt R}{1-R}\ (R\gtrsim0.5),\qquad
+\text{腔长变化引起的谱移}\quad \frac{\Delta\lambda}{\lambda}=\frac{\Delta L}{L}
+\]
+右边的近似式只在高反射（$R\gtrsim0.5$）时成立。\kj{感4}{24}\ \kj{感4}{28}
+\end{formula}
+
+\noindent 框里自由谱区和谱移两个结论，都可以从相位差 $\phi=4\pi n_0L/\lambda$ 直接看出来。反射谱上相邻两个谷对应 $\phi$ 相差 $2\pi$，所以只要算出波长变一点时 $\phi$ 变多少，再令这个变化等于 $2\pi$：
+\begin{align*}
+|\Delta\phi|&\approx4\pi n_0L\,\Delta\lambda/\lambda^2 &&\text{波长从 }\lambda\text{ 变到 }\lambda+\Delta\lambda\text{ 时 }\phi\text{ 的变化}\\
+4\pi n_0L\,\Delta\lambda/\lambda^2&=2\pi &&\text{相邻两个谷之间}\\
+\mathrm{FSR}_\lambda&=\lambda^2/(2n_0L) &&\text{解出这时的 }\Delta\lambda
+\end{align*}
+
+另一方面，反射谷的位置由级次 $m$（$m$ 为整数）决定，腔长变化时同一个 $m$ 的谷跟着移动，$\lambda$ 与 $L$ 成正比，取相对变化就得到谱移：
+\[
+2n_0L=m\lambda\quad(m\ \text{固定})\quad\Longrightarrow\quad\Delta\lambda/\lambda=\Delta L/L .
+\]
+细度 $\mathcal F$ 则衡量峰有多尖，它是\textbf{峰间距与峰宽之比}。
+
+\begin{exam}{EFPI 压力传感器}\label{if:e-fp}
+\textbf{题}：EFPI 空气腔长 $L=50\um$，在 1550\,nm 附近工作。(1) FSR 是多少？(2) 外界压力使膜片把腔长压短 10\,nm，干涉谱移动多少？(3) 端面是裸石英（$R\approx3.5\%$），细度多少？
+
+\textbf{解}：(1) $\mathrm{FSR}=\dfrac{(1550\,\mathrm{nm})^2}{2\times50\,000\,\mathrm{nm}}=24.0\,$nm。
+(2) $\Delta\lambda=\lambda\dfrac{\Delta L}{L}=1550\times\dfrac{-10}{50\,000}=-0.31\,$nm（蓝移）。
+(3) 裸端面的 $R$ 只有约 3.5\%，近似式 $\pi\sqrt R/(1-R)$ 在这里不适用，硬代进去会得到 0.61，比 1 还小，等于说峰比周期还宽，显然不对。这时反射谱近似为 $2R(1-\cos\phi)$，是一条余弦，半高全宽约为半个 FSR，所以细度只有 2 左右，属于低细度腔，可以按双光束处理。
+
+作为对比，端面镀膜到 $R=0.9$ 时 $\mathcal F=\pi\sqrt{0.9}/0.1\approx29.8$，条纹就变成了一排尖峰。
+\end{exam}
+
+\begin{recipe}{FP 类题目的三步}\label{if:r-fp}
+① 先判断高细度还是低细度：$R$ 只有几个百分点（裸端面）按双光束余弦；镀了高反膜（$R>0.5$）按多光束 Airy 公式；\\
+② 谱的间距用 $\mathrm{FSR}=\lambda^2/(2n_0L)$，反过来可以由测到的峰间距求腔长：$L=\lambda_1\lambda_2/[2n_0(\lambda_2-\lambda_1)]$；\\
+③ 外界量 $\to$ 腔长变化 $\Delta L$（膜片挠度、热膨胀、应变 $\varepsilon L$）$\to$ 谱移 $\Delta\lambda=\lambda\Delta L/L$（若腔内介质折射率也变，用 $\Delta(n_0L)/(n_0L)$）。
+\end{recipe}
+
+\subsection{光纤环形腔干涉仪}
+\noindent \textbf{光纤环形腔干涉仪}用一个耦合器把一段光纤首尾接成环（见下图），光在环里循环，满足下面谐振条件的波长会在输出端形成窄谷（或窄峰），它的自由谱区也写在一起：
+\[
+n L_{\rm ring}=m\lambda,\qquad \mathrm{FSR}_\nu=\dfrac{c}{nL_{\rm ring}} .
+\]
+这里没有因子 2，因为光是绕一圈而不是往返；细度则由耦合比和环内损耗决定 \kj{感4}{29}。第 \ref{ch:nw} 章的微光纤环谐振腔用的是同一个谐振条件，那里写成谐振波长的形式，并放进了公式框（\pageref{nw:f-ring}）。环形腔可以做窄带滤波器，也可以做谐振式光纤陀螺。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\draw[thick] (0,1.25) circle (0.95);
+\draw[->,thick] (0.55,1.25) arc (0:300:0.55);
+\node[font=\scriptsize] at (0,1.25){环内循环};
+\node[right] at (0.98,1.6){环长 $L_{\rm ring}$，折射率 $n$};
+\draw[thick] (-3,0)--(3,0);
+\ifcoup{0}{0.15}
+\draw[->,thick] (-2.6,-0.25)--(-1.2,-0.25); \node[left] at (-3,0){输入};
+\draw[->,thick] (1.2,-0.25)--(2.6,-0.25); \node[right,align=left] at (3,0){输出\\（谐振波长处出现窄谷）};
+\node[below,font=\scriptsize] at (0,-0.1){耦合器};
+\end{tikzpicture}
+
+{\small 光纤环形腔：耦合器把一段光纤首尾相接，光每绕一圈就和新进来的光叠加一次。}
+\end{center}
+
+% =====================================================================
+\section{相位压缩与白光干涉}\label{if:compress}
+
+\subsection{相位压缩：把大相位压进线性区}\label{if:pcf}
+\begin{idea}[只测一小段时间里相位的变化量]
+干涉输出是余弦，只有正交工作点附近的一小段是线性的（输入相位差小于 0.25\,rad 时，线性度误差约 1\%）。被测相位一大，比如几个到几十弧度，输出就会翻过好几个条纹。
+
+相位压缩的思路是不去测相位本身，只测\textbf{相隔一个固定时间 $\tau$ 的两次相位之差} $\phi(t)-\phi(t-\tau)$，其中 $\tau$ 由一段延时光纤提供。只要 $\tau$ 远小于信号周期，这个差值就很小，能落在线性区里。
+\end{idea}
+
+\noindent 具体搭法是让 MZ 的两臂都经过同一个传感区，其中一臂在传感区\textbf{之后}多绕一段延时光纤（课件例子里是 3\,km）。这样同一时刻到达第二个耦合器的两束光，一束带的是信号在 $t$ 时刻的相位，另一束带的是 $t-\tau$ 时刻的相位，干涉输出只反映二者之差 \kj{感4}{32}。
+
+延时光纤必须放在传感区之后，放在之前的话两束光仍是同时经过传感区，相位差就抵消掉了。下面例题里 2\um 的伸长发生在传感区，3\,km 光纤只负责延时。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\fill[gray!12] (2.2,-0.95) rectangle (3.8,0.95); \draw[dashed] (2.2,-0.95) rectangle (3.8,0.95);
+\node[above,font=\scriptsize] at (3.0,0.95){传感区：信号 $\phi_s(t)$};
+\draw[thick] (-0.6,0)--(0.6,0); \node[left] at (-0.6,0){光源};
+\draw[thick] (0.6,0) .. controls (1.0,0) and (1.1,0.6) .. (1.5,0.6) -- (4.6,0.6);
+\draw[thick] (0.6,0) .. controls (1.0,0) and (1.1,-0.6) .. (1.5,-0.6) -- (7.2,-0.6);
+\foreach \x in {4.9,5.2,5.5,5.8} \draw[thick] (\x,0.6) ellipse (0.14 and 0.32);
+\draw[thick] (4.6,0.6)--(4.76,0.6); \draw[thick] (5.94,0.6)--(7.2,0.6);
+\node[above,align=center,font=\scriptsize] at (5.75,0.95){延时光纤（例中 3\,km）\\延时 $\tau=nL/c$};
+\draw[thick] (7.2,0.6) .. controls (7.6,0.6) and (7.7,0) .. (8.1,0);
+\draw[thick] (7.2,-0.6) .. controls (7.6,-0.6) and (7.7,0) .. (8.1,0);
+\draw[thick] (8.1,0)--(9.0,0); \node[right] at (9.0,0){PD};
+\ifcoup{0.6}{0}\ifcoup{8.1}{0}
+\node[below,font=\scriptsize] at (6.6,0.42){带 $\phi_s(t-\tau)$};
+\node[below,font=\scriptsize] at (5.5,-0.65){带 $\phi_s(t)$};
+\end{tikzpicture}
+
+{\small 相位压缩的光路。两臂都经过传感区，上臂在传感区之后多绕一段延时光纤，所以同一时刻到达第二个耦合器的两束光，一束带 $t$ 时刻的相位，另一束带 $t-\tau$ 时刻的相位。}
+\end{center}
+
+\begin{formula}{相位压缩系数}\label{if:f-pcf}
+被测相位 $\phi_s(t)=\phi_{sm}\sin(2\pi f_st)$，延时 $\tau=nL/c$：
+\[
+\phi_{snm}=\bigl|\phi_s(t)-\phi_s(t-\tau)\bigr|_{\max}=2\phi_{sm}\sin(\pi f_s\tau)\approx2\pi f_s\tau\,\phi_{sm}
+\]
+\[
+\mathrm{PCF}=\frac{\phi_{sm}}{\phi_{snm}}\approx\frac{1}{2\pi f_s\tau}=\frac{c}{2\pi f_snL}
+\]
+\kj{感4}{30-32}
+\end{formula}
+
+\noindent 第一行的 $2\sin(\pi f_s\tau)$ 来自三角恒等式 $\sin a-\sin b=2\cos\frac{a+b}{2}\sin\frac{a-b}{2}$：两个幅度相同、在时间上错开 $\tau$ 的正弦相减，仍是一个同频率的正弦，幅度变成原来的 $2\sin(\pi f_s\tau)$ 倍，
+\[
+\phi_s(t)-\phi_s(t-\tau)=2\phi_{sm}\sin(\pi f_s\tau)\cos\bigl(2\pi f_st-\pi f_s\tau\bigr);
+\]
+$\tau$ 很短时 $\sin x\approx x$，就得到后面的近似式。\textbf{PCF 就是被测相位被缩小的倍数}，越大压缩得越狠。
+
+\begin{exam}{课件里的相位压缩算例}\label{if:e-pcf}
+\textbf{题}：延时光纤 $L=3\,$km，$n=1.46$，信号频率 $f_s=50\,$Hz，$\lambda_0=1.3\um$，被测伸长幅度 $\Delta L=2\um$。求 $\phi_{sm}$、$\phi_{snm}$ 和 PCF。
+
+\textbf{解}：$\phi_{sm}=0.78\times\dfrac{2\pi n\Delta L}{\lambda_0}=0.78\times\dfrac{2\pi\times1.46\times2}{1.3}=11.0\,$rad（0.78 是计入弹光效应的 $1-p_e$）。
+
+$\tau=\dfrac{1.46\times3000}{3\times10^8}=14.6\,\mu$s，$2\pi f_s\tau=2\pi\times50\times14.6\times10^{-6}=4.59\times10^{-3}$。
+
+$\phi_{snm}=11.0\times4.59\times10^{-3}=0.050\,$rad，$\mathrm{PCF}=1/(4.59\times10^{-3})\approx218$，与课件的 220.2 一致。也就是说，11\,rad 的大相位被压成了 0.05\,rad，落进了线性区。
+\end{exam}
+
+\subsection{白光干涉：做绝对测量}\label{if:wli}
+\begin{idea}[用短相干长度换绝对零点]
+激光的干涉条纹处处一样，只能测相对变化，一断电就不知道自己在第几个条纹上了。\textbf{白光干涉}\ix{白光干涉}改用宽谱、短相干长度的光源（LED、SLD），这样只有两臂光程差几乎为零时才出现条纹，而且\textbf{零级条纹最亮}，位置是唯一的。
+
+具体做法是用两个干涉仪（结构见本小节末的框图）：传感干涉仪的光程差被外界改变，接收端的扫描干涉仪去追它，两者光程差相等时出现零级条纹，这时读出扫描干涉仪的位置，得到的就是绝对量。
+\end{idea}
+为什么零级条纹只有一条？前面讲相干长度时说过，宽谱光源的每个波长各自产生一套条纹，只有在光程差为零的地方，所有波长同时处在亮纹上；光程差稍大，各套条纹就错开糊掉了。所以\textbf{零级条纹是唯一最亮的那一条}，找到它就找到了两个干涉仪光程差相等的位置。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,bx/.style={draw,rounded corners=2pt,minimum height=0.9cm,inner sep=3pt,align=center}]
+\node[bx] (s) at (0,0) {宽谱光源\\（LED、SLD）};
+\node[bx] (a) at (3.4,0) {传感干涉仪\\光程差被外界改变};
+\node[bx] (b) at (7.2,0) {扫描干涉仪\\光程差可以扫描};
+\node[bx] (d) at (10.2,0) {探测器};
+\draw[->,thick] (s)--(a); \draw[->,thick] (a)--(b); \draw[->,thick] (b)--(d);
+\node[below,font=\scriptsize,align=center] at (7.2,-0.6){两者光程差相等时出现零级条纹，\\此时读出的扫描位置就是绝对量};
+\end{tikzpicture}
+
+{\small 白光干涉的两个干涉仪。宽谱光源的相干长度很短，只有两个干涉仪光程差相等时，探测器上才出现最亮的零级条纹。}
+\end{center}
+
+这种方法能做绝对测量，断电不丢零点，分辨率也与光源功率起伏和引线扰动无关。难点在于要找到合适的低相干光源，还要准确识别零级条纹 \kj{感4}{34}。
+
+% =====================================================================
+\section{信号解调：把余弦变回相位}\label{if:demod}
+
+\begin{idea}[解调要对付的三个麻烦]
+干涉输出 $I=A+B\cos[\phi_0+\phi_s(t)]$，其中 $\phi_s$ 是想要的信号，$\phi_0$ 是两臂的初始相位差，它决定没有信号时我们停在余弦曲线的哪个位置，叫\textbf{工作点}。
+
+第一个麻烦是\textbf{工作点漂移}：环境温度会让 $\phi_0$ 慢慢漂，漂到 $\phi_0=0$ 或 $\pi$ 时，对小信号的灵敏度就变成零（信号衰落）。第二个是非线性，$\cos$ 只在 $\phi_0=\pi/2$ 附近近似线性。第三个是 $2\pi$ 模糊，相位大于 $2\pi$ 时分不清转了几圈。本节后面的各种解调方案，都是针对这三个麻烦设计的。
+\end{idea}
+
+\subsection{正交工作点}
+\begin{formula}{正交工作点}\label{if:f-quad}
+\[
+I=I_0\bigl[1+\cos(\phi_0+\phi_s)\bigr]\ \xrightarrow{\ \phi_0=\pi/2+2m\pi,\ \phi_s\ll1\ }\ I\approx I_0\bigl(1-\phi_s\bigr)
+\]
+这时输出与 $\phi_s$ 成线性关系，斜率也最大，所以称为\textbf{正交工作点}。反过来，$\phi_0=m\pi$ 时 $I\approx I_0(1\pm1\mp\phi_s^2/2)$，只剩二次项，小信号测不到。\kj{感4}{47}
+\end{formula}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.62\linewidth,height=4.4cm,xlabel={$\phi_0$},ylabel={$I/I_0$},xmin=0,xmax=2*pi,ymin=0,ymax=2.15,samples=200,thick,font=\footnotesize,
+  xtick={0,1.5708,3.1416,4.7124,6.2832},xticklabels={$0$,$\pi/2$,$\pi$,$3\pi/2$,$2\pi$}]
+\addplot[black,domain=0:2*pi]{1+cos(deg(x))};
+\addplot[black,dashed,domain=0.9:2.25]{1-(x-1.5708)};
+\addplot[only marks,mark=*,mark size=1.6pt] coordinates{(1.5708,1)(0,2)(3.1416,0)};
+\node[font=\scriptsize,anchor=west] at (axis cs:1.75,1.25){Q 点：斜率最大};
+\node[font=\scriptsize,anchor=south west] at (axis cs:0.1,1.75){峰、谷：斜率为零};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\noindent 这个近似来自 $\cos(\pi/2+\phi_s)=-\sin\phi_s\approx-\phi_s$。用数字比较一下：信号 $\phi_s=0.01\,$rad，在正交工作点光强变化约 $0.01I_0$；在峰顶只变化 $\phi_s^2/2=5\times10^{-5}$ 倍的 $I_0$，小了两百倍。
+
+\subsection{零差法：主动与被动}\label{if:homodyne}
+\ix{零差法}零差法直接把相位变成电信号，不引入额外的频率，按是否控制工作点分成主动和被动两种。
+
+\textbf{主动零差}又叫光纤锁相环或直流相位跟踪。它在参考臂上把一段光纤绕在压电陶瓷（PZT）上，用反馈电路控制 PZT 伸缩，把 $\phi_0$ 一直锁在 $\pi/2$：输出光强一偏离正交点对应的中间值，电路就驱动 PZT 把参考臂拉长或放松，让参考臂的相位变化正好抵消漂移和信号造成的相位变化。PZT 要抵消多少相位就得加多少电压，所以这时\textbf{反馈电压本身就正比于低频信号}。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,bx/.style={draw,rounded corners=2pt,minimum height=0.6cm,inner sep=3pt,align=center}]
+\draw[thick] (-0.5,0)--(0.8,0); \node[left] at (-0.5,0){激光};
+\draw[thick] (0.8,0) .. controls (1.2,0) and (1.3,0.6) .. (1.7,0.6) -- (5.3,0.6) .. controls (5.7,0.6) and (5.8,0) .. (6.2,0);
+\draw[thick] (0.8,0) .. controls (1.2,0) and (1.3,-0.6) .. (1.7,-0.6) -- (5.3,-0.6) .. controls (5.7,-0.6) and (5.8,0) .. (6.2,0);
+\ifcoup{0.8}{0}\ifcoup{6.2}{0}
+\draw[decorate,decoration={coil,aspect=0.4,segment length=4pt,amplitude=3pt}] (2.2,0.6)--(4.6,0.6);
+\node[above] at (3.4,0.75){传感臂};
+\draw[fill=gray!25] (3.0,-0.85) rectangle (3.8,-0.35); \node[font=\scriptsize] at (3.4,-0.6){PZT};
+\node[left,font=\scriptsize] at (2.95,-1.05){参考臂绕在 PZT 上};
+\draw[thick] (6.2,0)--(7.0,0); \node[bx] (pd) at (7.5,0) {PD};
+\node[bx] (fb) at (7.5,-1.5) {反馈电路\\（输出即信号）};
+\draw[->] (pd)--(fb); \draw[->] (fb.west) -| (3.4,-0.85) node[pos=0.25,below,font=\scriptsize]{驱动电压};
+\end{tikzpicture}
+
+{\small 主动零差：反馈电路驱动 PZT 伸缩参考臂，把工作点锁在 $\pi/2$，反馈电压本身就正比于低频信号。}
+\end{center}
+
+除了 PZT，也可以调光源波长来锁（主动波长调谐）。
+
+这种方法简单、精度高，缺点是 PZT 有复位问题：课件指出，温度每升高 1\,$^\circ$C，同轴型干涉仪的相位就漂移约 $10^4\,$rad（而待测信号通常小于 10\,rad；按例题的 44\,rad/(m·$^\circ$C) 折算，相当于两百多米光纤的温漂），远远超过 PZT 的行程，所以要定期复位；而且每个传感器都要一个 PZT，不利于组网 \kj{感4}{48}。
+
+\textbf{被动零差}\ix{零差法}则不去控制工作点，而是想办法同时得到 $\cos\phi$ 和 $\sin\phi$ 两路正交信号，再用算法求出 $\phi$，代表是 $3\times3$ 耦合器法和 PGC 法。
+
+为什么有这两路就够了？只有一路 $\cos\phi$ 时，在峰顶和谷底附近它对 $\phi$ 不敏感，也分不清 $\phi$ 往哪边变；而 $\cos\phi$ 和 $\sin\phi$ 不会同时处在峰顶或谷底，\textbf{一路不灵敏时另一路正好最灵敏}。而且由两者可以唯一确定 $\phi$ 落在一个周期里的哪个位置，就像知道了一个点的横坐标和纵坐标，就能定出它在圆上的角度。
+
+\begin{formula}{$3\times3$ 耦合器解调}\ix{3$\times$3 耦合器}\label{if:f-3x3}
+对称 $3\times3$ 耦合器的三个输出端彼此相差约 $120^\circ$：
+\[
+V_k=a+b\cos\Bigl(\phi-\frac{2\pi(k-1)}{3}\Bigr),\quad k=1,2,3.
+\]
+任意两路组合就能得到一对正交量。课件的写法是两路相加、相减：
+\[
+\begin{aligned}
+V_1&=a+b\cos(\phi+\phi_0)+c\sin(\phi+\phi_0)\\
+V_3&=a+b\cos(\phi+\phi_0)-c\sin(\phi+\phi_0)
+\end{aligned}
+\quad\Longrightarrow\quad
+V_1-V_3\propto\sin,\qquad V_1+V_3-2a\propto\cos
+\]
+再用微分交叉相乘（做法见下面 §\ref{if:pgc} 的 PGC）或反正切就能求出 $\phi$。\kj{感4}{42}
+\end{formula}
+
+\subsection{相位生成载波（PGC）}\ix{相位生成载波}\label{if:pgc}
+\begin{idea}[人为加一个高频小抖动]
+在干涉仪里加一个已知的高频相位调制 $C\cos\omega_0t$，可以用 PZT 外调制，也可以直接调激光器电流让波长抖动（叫内调制）。
+
+这样信号相位 $\phi(t)$ 就被搬到了载波 $\omega_0$ 和 $2\omega_0$ 的边带上，分别用 $\omega_0$ 和 $2\omega_0$ 去混频、低通，就得到正比于 $\sin\phi$ 和 $\cos\phi$ 的两路。既然两路正交量都有了，\textbf{工作点漂到哪里也就不怕了}。
+\end{idea}
+
+\begin{formula}{PGC 的贝塞尔展开与微分交叉相乘}\label{if:f-pgc}
+\[
+I=A+B\cos\bigl[C\cos\omega_0t+\phi(t)\bigr]
+\]
+用 $\cos(C\cos\omega_0t)=J_0(C)+2\sum_{k\ge1}(-1)^kJ_{2k}(C)\cos2k\omega_0t$，$\sin(C\cos\omega_0t)=2\sum_{k\ge0}(-1)^kJ_{2k+1}(C)\cos(2k+1)\omega_0t$ 展开：
+\[
+I\times G\cos\omega_0t\ \xrightarrow{\text{低通}}\ P=-BGJ_1(C)\sin\phi,\qquad
+I\times H\cos2\omega_0t\ \xrightarrow{\text{低通}}\ Q=-BHJ_2(C)\cos\phi .
+\]
+微分交叉相乘（DCM）：
+\[
+Q\dot P-P\dot Q=B^2GHJ_1(C)J_2(C)\,\dot\phi\ \xrightarrow{\ \int\dd t\ }\ \propto\phi(t)
+\]
+或反正切：$\phi=\arctan\Bigl(\dfrac{P\,HJ_2}{Q\,GJ_1}\Bigr)$，再做相位解包。常取 $C\approx2.37\,$rad（此时 $J_1J_2$ 最大，约 0.224，DCM 输出最强）或 $2.63\,$rad（此时 $J_1=J_2$，反正切时两路幅度相等）。\kj{感4}{43}\ \kj{感4}{45}
+\end{formula}
+
+\noindent 下面把这几步分开看。第一步是展开，按 $\cos(a+b)=\cos a\cos b-\sin a\sin b$ 把干涉输出拆成两部分：
+\[
+I=A+B\bigl[\cos(C\cos\omega_0t)\cos\phi-\sin(C\cos\omega_0t)\sin\phi\bigr].
+\]
+带 $\cos\phi$ 的那部分乘的是 $\cos(C\cos\omega_0t)$，它只含载波的偶次谐波；带 $\sin\phi$ 的那部分乘的是 $\sin(C\cos\omega_0t)$，它只含奇次谐波。所以 $\omega_0$ 处的分量正比于 $\sin\phi$，$2\omega_0$ 处的分量正比于 $\cos\phi$。
+
+第二步是混频和低通，乘上 $\cos\omega_0t$ 再低通滤波，相当于只把 $\omega_0$ 处的那一份挑出来，乘 $\cos2\omega_0t$ 同理，这就得到 $P$ 和 $Q$。
+
+第三步是微分交叉相乘。记 $a=BGJ_1(C)$、$b=BHJ_2(C)$，依次写出两路信号、对时间求导、交叉相乘再相减：
+\begin{align*}
+P&=-a\sin\phi,\qquad Q=-b\cos\phi &&\text{两路正交信号}\\
+\dot P&=-a\cos\phi\,\dot\phi,\qquad \dot Q=b\sin\phi\,\dot\phi &&\text{对时间求导}\\
+Q\dot P-P\dot Q&=ab(\cos^2\phi+\sin^2\phi)\dot\phi=ab\,\dot\phi &&\text{交叉相乘再相减}
+\end{align*}
+
+$\phi$ 落在哪里的信息被 $\sin^2+\cos^2=1$ 消掉了，\textbf{不管工作点漂到哪里}，输出都只正比于 $\dot\phi$，积分一次就还原出 $\phi(t)$。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\scriptsize,bx/.style={draw,rounded corners=2pt,minimum height=0.6cm,inner sep=2pt,align=center}]
+\node[bx] (pd) at (0,0) {干涉仪\\+ 探测器};
+\node[bx] (m1) at (2.4,0.7) {$\times G\cos\omega_0t$}; \node[bx] (m2) at (2.4,-0.7) {$\times H\cos2\omega_0t$};
+\node[bx] (l1) at (4.5,0.7) {低通}; \node[bx] (l2) at (4.5,-0.7) {低通};
+\node[bx] (d1) at (6.4,0.7) {$\dfrac{\dd}{\dd t}$}; \node[bx] (d2) at (6.4,-0.7) {$\dfrac{\dd}{\dd t}$};
+\node[bx] (x) at (8.6,0) {交叉相乘\\相减};
+\node[bx] (i) at (10.4,0) {积分\\高通};
+\node (o) at (11.9,0) {$\phi(t)$};
+\draw[->] (pd)--(m1); \draw[->] (pd)--(m2); \draw[->] (m1)--(l1); \draw[->] (m2)--(l2);
+\draw[->] (l1)--(d1) node[midway,above]{$P$}; \draw[->] (l2)--(d2) node[midway,below]{$Q$};
+\draw[->] (d1)--(x); \draw[->] (d2)--(x); \draw[->] (l1.north) |- ++(0,0.35) -| (x.north); \draw[->] (l2.south) |- ++(0,-0.35) -| (x.south);
+\draw[->] (x)--(i); \draw[->] (i)--(o);
+\end{tikzpicture}
+
+{\small PGC-DCM 框图：两路混频低通得到 $P\propto\sin\phi$、$Q\propto\cos\phi$，各自求导后交叉相乘相减，消去 $\sin^2+\cos^2$，得到正比于 $\dot\phi$ 的量，积分即得 $\phi$。}
+\end{center}
+
+\subsection{外差法与几种方法的比较}\label{if:heterodyne}
+\ix{外差法}\textbf{外差法}用声光调制器给参考臂移频 $\Delta\omega$（声光调制器让通过的光频率整体抬高一个固定值，通常是几十兆赫），输出变成下面公式框里的形式，信号相位于是成了一个中频载波的相位。
+
+\begin{formula}{外差法的输出}\label{if:f-het}
+\[
+I=A+B\cos(\Delta\omega t+\phi(t))
+\]
+$A$ 是直流项，$B$ 是干涉项的幅度（与 §\ref{if:demod} 开头的干涉输出相同），两者和 $I$ 用同一单位（光强，或探测器输出电压）；$\Delta\omega$ 是参考臂的移频量，即声光调制器的驱动角频率（rad/s）；$\phi(t)$ 是被测相位（rad），它变成了中频载波 $\Delta\omega$ 的相位，用鉴相器读出。
+\end{formula}
+
+探测器看到的是一个以差频 $\Delta\omega$ 稳定起伏的信号，被测相位 $\phi(t)$ 表现为这个起伏在时间上提前或推后，拿它和一个频率同为 $\Delta\omega$ 的参考信号比较，用相位计或鉴相器就能读出相位。
+
+这样做\textbf{没有工作点问题}，相位范围理论上也不受限，只是需要移频器件。\textbf{合成外差}和\textbf{伪外差}改用调制光源频率来代替移频器，结构因此简单一些。
+
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}P{2.6cm}P{5.8cm}P{6.6cm}@{}}
+\toprule
+方法 & 思路 & 特点\\ \midrule
+主动零差（锁相） & PZT 反馈锁住 $\pi/2$ & 简单、精度高；PZT 要复位，不利组网\\
+$3\times3$ 耦合器 & 三路 $120^\circ$ 相差，被动求相位 & 无需调制，带宽大；依赖耦合器对称性\\
+PGC & 加载波，$\omega_0$ 与 $2\omega_0$ 混频得正交两路 & 开环、无稳定性问题、动态范围大、易频分复用；\textbf{性能均衡，最常用}\\
+外差 & 移频后读中频相位 & 解调范围最大；需移频器件\\
+合成外差 & 调光源频率产生中频 & 范围大；电路最复杂\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{recipe}{选择干涉仪与解调方案}\label{if:r-choose}
+① 要测转动或电流（非互易量）$\to$ Sagnac；要单端探头 $\to$ 迈克耳孙（加 FRM）或 FP；两端都能接、要平衡探测 $\to$ MZ。\\
+② 要绝对量（断电不丢零点）$\to$ 白光干涉或 FP 腔长解调；只要动态变化 $\to$ 普通干涉加相位解调。\\
+③ 信号相位很大 $\to$ 相位压缩或外差；信号小、要组网 $\to$ PGC；要宽带、无调制 $\to$ $3\times3$。\\
+④ 估算灵敏度用 F\ref{if:f-dphi}：先算每米每单位被测量的相位，再乘臂长，迈克耳孙再乘 2。
+\end{recipe}
+
+% =====================================================================
+\section{干涉型传感器的应用}\label{if:app}
+同一套相位调制原理，只要外面套上不同的转换材料，就能测各种各样的量 \kj{感4}{50}：
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}P{2.6cm}P{6.2cm}P{6.2cm}@{}}
+\toprule
+被测量 & 转换方式 & 典型结构\\ \midrule
+声压、振动 & 声压直接压缩光纤，或通过膜片、柔性芯轴放大 & 光纤水听器\ix{光纤水听器}（MZ、迈克耳孙），Sagnac 振动传感，FP 超声探头\\
+压力 & 膜片挠曲改变腔长 & FP 压力传感器（课件例：0.316\,nm/psi \kj{感4}{51}；1\,psi $\approx6.9$\,kPa，即约 46\,nm/MPa）\\
+温度 & 热光与热膨胀 & 光纤干涉环、迈克耳孙\\
+磁场 & 光纤粘在磁致伸缩材料上 & MZ 磁场传感器、FBG 对构成的 FP\\
+电流 & 法拉第效应 $\Delta\phi\propto V_dNI$，或金属涂层发热 & Sagnac 电流互感器\\
+电压、电场 & 电致伸缩材料，或克尔效应 $\Delta n=kE^2$ & 涂层光纤\\
+加速度 & 质量块拉伸光纤 & 光纤加速度计\\
+转动 & Sagnac 效应 & 光纤陀螺\\
+化学、生物 & 特殊涂层与待测物反应，改变折射率或应力 & 涂层光纤干涉仪\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{本章小结}\label{if:summary}
+\begin{itemize}
+\item 双光束 $I=I_1+I_2+2\sqrt{I_1I_2}\cos\Delta\phi$，可见度 $V=2\sqrt{I_1I_2}/(I_1+I_2)$；多光束 FP 越高反射越尖。
+\item 相位 $\Delta\phi=k_0(n\Delta L+L\Delta n)$；应变 $\Delta\phi/\phi=0.78\varepsilon$；1550\,nm 下约 $4.6\,\mathrm{rad/(m\cdot\mu\varepsilon)}$、$44\,\mathrm{rad/(m\cdot^\circ C)}$。
+\item MZ 透射、两路互补；迈克耳孙反射、相位翻倍、FRM 抗偏振衰落；Sagnac $\Delta\phi=2\pi LD\Omega/(\lambda c)$，互易扰动自动抵消；FP 的 $\mathrm{FSR}=\lambda^2/(2nL)$、$\mathcal F=\pi\sqrt R/(1-R)$。
+\item 相位压缩 $\mathrm{PCF}\approx1/(2\pi f_s\tau)$；白光干涉做绝对测量。
+\item 解调对付工作点漂移、非线性、$2\pi$ 模糊：主动零差锁 $\pi/2$，被动零差（$3\times3$、PGC）取正交两路，外差把相位搬到中频。PGC 最常用。
+\end{itemize}

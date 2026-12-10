@@ -1,0 +1,10 @@
+tex/build/
+*.aux
+*.log
+*.pdf
+*.idx
+*.ind
+*.ilg
+*.toc
+*.out
+*.xdv

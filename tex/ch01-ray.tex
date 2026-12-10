@@ -1,0 +1,656 @@
+% =====================================================================
+% 第 1 章 光线理论（波1 p1–27，感1 p12–24，波4a 4.2 GRIN 棒透镜）
+% =====================================================================
+\chapter{光线理论：光为什么能被关在光纤里}\label{ch:ry}
+
+\whereami{2,3}
+
+\begin{idea}[这一章讲什么、怎么读]
+这一章把光当成一根根直线（光线），只用中学就学过的折射定律，解释三件事：光为什么出不去（全反射），多斜的光能进来（数值孔径 NA），以及走不同路的光为什么到得有先有后（模间时延，也就是多模光纤的色散）。最后再用同一套光线方程，讲渐变折射率光纤和 GRIN 自聚焦透镜。
+
+零基础的读者先读 \S\ref{ry:scope}、\S\ref{ry:tir}、\S\ref{ry:na}、\S\ref{ry:delay} 这四节，读完就能做 NA、接收角、时延差三类计算题，这是两门课期末最稳的送分题。\S\ref{ry:bend}（弯曲、锥形、斜端面）和 \S\ref{ry:grin}（渐变光纤、GRIN 透镜）留到第二遍再看，这部分考概念和定性结论居多。
+
+还要记住，光线理论只适用于\textbf{芯径远大于波长}的多模光纤。单模光纤为什么只有一个模、模场长什么样，要到第~\ref{ch:wv}~章用波动理论才讲得清。
+\end{idea}
+
+% =====================================================================
+\section{光线理论能管什么，不能管什么}\label{ry:scope}
+
+\begin{idea}[芯比波长粗得多，光就能当成直线]
+当纤芯直径比波长大得多时（多模光纤芯径 $50\sim62.5\um$，波长约 $1\um$），可以令 $\lambda\to0$，把光看成沿直线走、遇到界面就反射折射的光线，这就是\textbf{光线理论}，也叫几何光学近似。
+\end{idea}
+
+\noindent 令波长趋于零，意思是波长和要比较的尺寸相比小到可以忽略。光毕竟是波，穿过窄缝或绕过小物体时会向四周散开一点，这叫\textbf{衍射}；散开的程度取决于波长和缝宽之比。多模光纤的芯径大约是波长的五十倍，\textbf{衍射造成的散开微不足道}，光束就像手电筒的光柱一样笔直，用几何作图来追踪它就足够准。
+
+单模光纤的芯径只有波长的几倍，衍射不能忽略，这时就必须换成第~\ref{ch:wv}~章的波动理论。下表把两种理论并排放在一起，先有个整体印象即可。
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}P{3.0cm}P{6.0cm}P{6.6cm}@{}}
+\toprule
+ & 光线理论（本章） & 波动理论（第~\ref{ch:wv}~章）\\ \midrule
+出发点 & 斯涅尔定律、全反射 & 麦克斯韦方程、亥姆霍兹方程\\
+适用对象 & 多模光纤（芯径 $\gg\lambda$），精度好 & 所有光纤，单模光纤只能用它\\
+能算什么 & NA、接收角、光路长度、反射次数、模间时延、弯曲与端面效应 & 模式、截止条件、单模条件、模场分布、包层中的场、偏振\\
+解释不了 & 模式、包层模、模式耦合、偏振态、场的分布 & 无（只是计算更复杂）\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent 课件对光线理论的评价是，它简单直观，分析粗芯多模光纤时结果较准；但对 W 型多模光纤（纤芯外面先有一圈折射率更低的内包层，折射率剖面像字母 W）近似较差，对单模光纤则\textbf{完全不适用}\kj{波1}{4}\kj{波1}{5}。
+
+% =====================================================================
+\section{全反射：光出不去的原因}\label{ry:tir}
+
+\begin{idea}[高折射率的芯包在低折射率的包层里]
+光从折射率高的地方斜着射向折射率低的地方，角度够斜时就一点也透不出去，全部反射回来，这叫\textbf{全内反射}\ix{全内反射}（TIR）。光纤正是利用这一点，把高折射率的纤芯包在低折射率的包层里，让光在芯包界面上不停地全反射，曲曲折折地往前走。
+\end{idea}
+
+\noindent 先复习一下\textbf{折射率} $n$，它表示光在这种材料里比在真空里慢多少倍，光速 $v=c/n$。石英玻璃的 $n$ 约为 1.45，光在里面每秒只走真空里的七成左右。光纤的纤芯和包层都是石英，只是纤芯掺了一点别的成分，折射率比包层高出千分之几到百分之一左右，而\textbf{这么小的差别已经足以把光关住}。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,scale=1.0]
+% 结构
+\fill[gray!8] (0,-1.6) rectangle (12,1.6);
+\fill[gray!25] (0,-0.75) rectangle (12,0.75);
+\draw (0,0.75)--(12,0.75) (0,-0.75)--(12,-0.75);
+\draw[dashed,gray] (0,0)--(12,0);
+\node[anchor=west] at (0.1,1.2) {包层 $n_2$};
+\node[anchor=west] at (0.1,-1.2) {包层 $n_2$};
+\node[anchor=west] at (10.3,0.35) {纤芯 $n_1>n_2$};
+% 锯齿光线
+\draw[very thick,->] (0.6,-0.3)--(2.3,0.75)--(4.73,-0.75)--(7.16,0.75)--(9.59,-0.75)--(11.4,0.37);
+% 法线与角
+\draw[thin,dashed] (4.73,-0.75)--(4.73,0.6);
+\draw (4.73,-0.25) arc (90:148:0.5);
+\node at (4.42,0.02) {$\varphi$};
+\node[align=left,anchor=west] at (5.0,-1.25) {$\varphi$：在界面上的入射角（与法线夹角）\\ $\varphi\ge\varphi_c$ 时全反射};
+% 漏光的光线
+\draw[thick,dash pattern=on 4pt off 2pt,->] (0.6,0.2)--(1.2,0.75)--(2.4,1.55);
+\node[anchor=west,font=\scriptsize] at (2.5,1.45) {太陡：$\varphi<\varphi_c$，折射出去（虚线）};
+\end{tikzpicture}
+
+{\small 实线：满足全反射的光线，在芯包界面间来回反射前进；虚线：入射角小于临界角的光线，从包层漏走。}
+\end{center}
+
+\begin{formula}{斯涅尔定律与临界角}\label{ry:f-snell}
+\[
+n_1\sin\varphi_1=n_2\sin\varphi_2,\qquad
+\sin\varphi_c=\frac{n_2}{n_1}\quad(n_1>n_2).
+\]
+$\varphi_1$、$\varphi_2$ 都是与\textbf{界面法线}的夹角。当 $\varphi_1=\varphi_c$ 时折射角 $\varphi_2=90^\circ$；$\varphi_1>\varphi_c$ 时全部反射回纤芯。\kj{波0}{16}\kj{波1}{6}
+\end{formula}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+\foreach \dx/\pa/\pb/\cap in {0/30/48.6/{$\varphi_1<\varphi_c$：一部分折射出去},4.1/41.8/90/{$\varphi_1=\varphi_c$：折射光贴着界面走},8.2/60/0/{$\varphi_1>\varphi_c$：全部反射回芯}}{
+\begin{scope}[xshift=\dx cm]
+\fill[gray!15] (-1.5,-1.3) rectangle (1.5,0);
+\draw (-1.5,0)--(1.5,0);
+\draw[dashed,gray] (0,-1.3)--(0,1.3);
+\node at (-1.15,0.3) {$n_2$}; \node at (1.25,-1.05) {$n_1$};
+\draw[very thick,->] ({-1.3*sin(\pa)},{-1.3*cos(\pa)})--(0,0);
+\draw ({270-\pa}:0.45) arc[start angle={270-\pa},end angle=270,radius=0.45];
+\node at ({270-\pa/2}:1.02) {$\varphi_1$};
+\ifdim\pb pt>0pt
+  \draw[thin,->] (0,0)--({1.3*sin(\pa)},{-1.3*cos(\pa)});
+  \draw[very thick,->] (0,0)--({1.3*sin(\pb)},{1.3*cos(\pb)+0.03});
+  \draw ({90-\pb}:0.45) arc[start angle={90-\pb},end angle=90,radius=0.45];
+  \node at ({90-\pb/2}:0.85) {$\varphi_2$};
+\else
+  \draw[very thick,->] (0,0)--({1.3*sin(\pa)},{-1.3*cos(\pa)});
+\fi
+\node at (0,-1.6) {\cap};
+\end{scope}}
+\node[anchor=south,font=\scriptsize,gray] at (0,1.3) {法线};
+\end{tikzpicture}
+
+{\small 光从芯（$n_1$，灰底）射向包层（$n_2<n_1$），角度都从法线（虚线）量起。入射角 $\varphi_1$ 从左到右增大，折射角 $\varphi_2$ 先增大到 $90^\circ$，再往后就没有折射光了。}
+\end{center}
+
+\noindent 为什么会全部反射，可以直接从斯涅尔定律读出来，上图从左到右画的就是入射角逐渐增大的三种情况。把斯涅尔定律改写成
+\[
+\sin\varphi_2=(n_1/n_2)\sin\varphi_1 ,
+\]
+光从高折射率射向低折射率时 $n_1/n_2>1$，折射角总比入射角大，光线折出去后更贴近界面。入射角越大，折射角越接近 $90^\circ$；入射角超过临界角以后，算出来的 $\sin\varphi_2$ 大于 1，没有哪个角度满足它，\textbf{也就不存在折射光}，光只能全部反射回来。
+
+用下面例题的数试一下：$n_1=1.450$、$n_2=1.444$ 时，入射角 $80^\circ$ 对应 $\sin\varphi_2=0.989$，折射角约 $81.5^\circ$，光还能出去；入射角 $86^\circ$ 时 $\sin\varphi_2=1.0017$，已经大于 1，光就出不去了。
+
+\begin{warn}[角度从哪量]
+全反射判据里的 $\varphi$ 是\textbf{与界面法线}的夹角，而光纤里还常用光线与光纤轴的夹角 $\theta$。两者互余（本节开头的图里，法线垂直于轴），所以满足全反射就等价于光线与轴的夹角不超过一个上限，再用 $\cos\theta_{\max}=\sin\varphi_c$ 就得到这个上限：
+\[
+\theta=90^\circ-\varphi,\qquad \varphi\ge\varphi_c\iff\theta\le\theta_{\max}=90^\circ-\varphi_c,\qquad \cos\theta_{\max}=n_2/n_1 .
+\]
+做题前，先在图上标清楚用的是哪个角。
+\end{warn}
+
+\begin{exam}{临界角}\label{ry:e-crit}
+某单模光纤 1550\,nm 处 $n_1=1.450$、$n_2=1.444$\kj{波0}{15}。求界面上的临界角，以及纤芯中光线与轴的最大夹角。
+
+\textbf{解}：$\sin\varphi_c=1.444/1.450=0.99586$，$\varphi_c=84.8^\circ$。与轴的最大夹角 $\theta_{\max}=90^\circ-84.8^\circ=5.2^\circ$。
+
+\textbf{读结果}：芯包折射率只差 0.4\%，所以光线必须几乎贴着轴走（不超过约 $5^\circ$）才能被关住。这种芯包折射率差很小（$\Delta\ll1$，$\Delta$ 是芯包折射率的相对差，约等于 $(n_1-n_2)/n_1$，后面数值孔径一节正式定义）的光纤叫\textbf{弱导光纤}，通信光纤都是；第 \ref{ch:wv} 章会看到，正是弱导让光纤里的场可以当成标量来解。
+\end{exam}
+
+% =====================================================================
+\section{子午光线与偏斜光线}\label{ry:rays}
+
+\begin{idea}[过不过轴，把光线分成两类]
+过光纤轴的平面叫子午面，好比把一根圆柱形的香肠沿中心线纵向剖开时露出的那个切面。在子午面内走的光线叫\textbf{子午光线}\ix{子午光线}，它的轨迹是平面锯齿线，每走半个周期穿过一次轴。不在子午面内、绕着轴转的光线叫\textbf{偏斜光线}\ix{偏斜光线}，它的轨迹是空间螺旋折线，永远不与轴相交。
+\end{idea}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+% 左：子午光线端面投影
+\begin{scope}
+\draw[thick] (0,0) circle (1.3);
+\draw[gray,dashed] (0,0) circle (0.02);
+\fill (0,0) circle (1pt);
+\draw[very thick] (-1.3,0)--(1.3,0);
+\node[below=1.5cm,align=center] at (0,0) {子午光线的端面投影：\\过圆心的直径};
+\end{scope}
+% 右：偏斜光线端面投影
+\begin{scope}[xshift=4.2cm]
+\draw[thick] (0,0) circle (1.3);
+\fill (0,0) circle (1pt);
+\draw[dashed] (0,0) circle (1.05);
+\foreach \a in {0,72,144,216,288} \draw[very thick] (\a:1.3)--(\a+72:1.3);
+\node[below=1.5cm,align=center] at (0,0) {偏斜光线的端面投影：\\ 不过圆心的折线，内切于焦散圆（虚线）};
+\end{scope}
+% 侧视
+\begin{scope}[xshift=7.0cm,yshift=-0.6cm]
+\draw (0,1.2)--(6.5,1.2) (0,0)--(6.5,0);
+\draw[gray,dashed] (0,0.6)--(6.5,0.6);
+\draw[very thick] (0,0.2)--(1.6,1.2)--(3.5,0)--(5.4,1.2)--(6.3,0.63);
+\node[anchor=west,align=left] at (0,1.65) {侧视：子午光线是平面锯齿线，\\每次从一壁到另一壁都穿过轴};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+\item \textbf{课件问题 1.1}：子午光线轨迹有何特点？一个周期内与轴交几次？\\
+答：在子午面内的平面锯齿折线，端面投影是过圆心的直线；一个周期（从一侧壁出发再回到同一侧壁，反射两次）与轴相交\textbf{两次}\kj{波1}{7}。
+\item \textbf{课件问题 1.2}：偏斜光线轨迹有何特点？端面投影有何特点？\\
+答：不在单一平面内、不与轴相交的空间螺旋折线；端面投影是不过圆心、与一个同心圆（焦散面）相切的多边形折线\kj{波1}{8}。焦散面是偏斜光线永远碰不到的那个内圆柱面，它在端面上的投影就是图里的虚线圆（焦散圆）。
+\end{itemize}
+偏斜光线碰到纤壁时是斜着擦过去的，同样与轴成某个角度，它和界面法线的夹角却比子午光线更大，更容易满足全反射。所以偏斜光线在端面上的允许入射角比子午光线大，光纤实际收进的光，比用子午光线算出的 NA 略多。不过工程上，\textbf{NA 一律按子午光线定义}。
+
+% =====================================================================
+\section{数值孔径：多斜的光能进来}\label{ry:na}
+
+\begin{idea}[数值孔径是收光漏斗的张口]
+光从空气（$n_0$）射到光纤端面，先折射进纤芯，再到芯包界面上碰运气。端面入射角 $\theta_0$ 越大，光进去后走得越陡，也就越容易不满足全反射。因此存在一个能被关住的最大入射角 $\theta_{0\max}$，叫\textbf{接收角}\ix{接收角}，而 $n_0\sin\theta_{0\max}$ 叫\textbf{数值孔径}\ix{数值孔径} NA，它描述的就是光纤这个收光漏斗的张口有多大。
+\end{idea}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\fill[gray!8] (0,-1.5) rectangle (8,1.5);
+\fill[gray!25] (0,-0.8) rectangle (8,0.8);
+\draw (0,0.8)--(8,0.8) (0,-0.8)--(8,-0.8);
+\draw[thick] (0,-1.5)--(0,1.5);
+\draw[dashed,gray] (-3,0)--(8,0);
+% 入射锥
+\draw[thin] (0,0)--(-2.6,1.2) (0,0)--(-2.6,-1.2);
+\draw (-1.2,0) arc (180:204.8:1.2);
+\node at (-1.45,-0.28) {$\theta_{0}$};
+% 光线
+\draw[very thick,->] (-2.6,-1.2)--(0,0);
+\draw[very thick] (0,0)--(2.6,0.8);
+\draw[very thick,->] (2.6,0.8)--(7.8,-0.8)--(8,-0.74);
+\draw (0.9,0) arc (0:17:0.9);
+\node at (1.25,0.15) {$\theta_1$};
+\draw[thin,dashed] (2.6,0.8)--(2.6,-0.3);
+\draw (2.6,0.3) arc (-90:-17:0.5);
+\node at (3.05,0.22) {$\varphi$};
+\node[anchor=east] at (-0.1,1.3) {空气 $n_0$};
+\node[anchor=west] at (5.8,1.15) {包层 $n_2$};
+\node[anchor=west] at (5.8,0.45) {纤芯 $n_1$};
+\node[anchor=north,align=center] at (-1.5,-1.3) {接收锥：半顶角 $\theta_{0\max}$};
+\node[anchor=south,font=\scriptsize] at (0,1.5) {端面};
+\node[anchor=north,font=\scriptsize] at (2.6,-0.3) {法线};
+\node[anchor=north,font=\scriptsize] at (7.3,-0.02) {光纤轴};
+\end{tikzpicture}
+\end{center}
+
+\subsection{数值孔径的三步推导}
+\noindent 期末可能要求写出这个结论的推导。我们要找的是端面上最大能斜到什么程度，所以顺着光路走两次折射，把芯包界面上的全反射条件倒推回端面。
+
+三个角 $\theta_0$、$\theta_1$、$\varphi$ 都标在上图里：端面垂直于光纤轴，端面的法线就是轴，所以 $\theta_0$、$\theta_1$ 都从轴量起；$\varphi$ 从芯包界面的法线量起。
+
+第一步看端面。光从空气进入纤芯，对端面用斯涅尔定律，得到
+\[
+n_0\sin\theta_0=n_1\sin\theta_1 ,
+\]
+这把外面的角 $\theta_0$ 和纤芯里光线与轴的夹角 $\theta_1$ 联系起来。
+
+第二步看芯包界面。光纤轴和芯包界面平行，所以光线与界面法线的夹角和它与轴的夹角互余，在芯包界面上 $\varphi=90^\circ-\theta_1$。全反射要求 $\sin\varphi\ge n_2/n_1$，把 $\varphi$ 换成 $\theta_1$ 就是
+\[
+\sin\varphi=\sin(90^\circ-\theta_1)=\cos\theta_1\ge n_2/n_1 .
+\]
+这说明 $\theta_1$ 不能太大：端面入射角越大，$\theta_1$ 越大，$\cos\theta_1$ 越小，迟早会跌破 $n_2/n_1$。
+
+第三步把两者合起来：先用 $\sin\theta_1=\sqrt{1-\cos^2\theta_1}$ 把正弦换成余弦，再代入余弦的下限，就有
+\[
+n_0\sin\theta_0=n_1\sin\theta_1=n_1\sqrt{1-\cos^2\theta_1}\le n_1\sqrt{1-\frac{n_2^2}{n_1^2}}=\sqrt{n_1^2-n_2^2}.
+\]
+
+\begin{formula}{数值孔径与相对折射率差}\label{ry:f-na}
+\[
+\NA=n_0\sin\theta_{0\max}=\sqrt{n_1^2-n_2^2}=n_1\sqrt{2\Delta},\qquad
+\Delta=\frac{n_1^2-n_2^2}{2n_1^2}\approx\frac{n_1-n_2}{n_1}\quad(\Delta<1\%).
+\]
+全接收角（锥的全顶角）为 $2\theta_{0\max}$。\textbf{NA 只由芯包折射率决定，与芯径、长度无关}。\kj{波1}{10}\kj{波1}{11}
+\end{formula}
+
+\subsection{接收锥与 NA 的物理意义}
+\noindent 式中 $n_0$ 是光纤外面那种介质的折射率，$\theta_{0\max}$ 是接收角，$\Delta$ 叫\textbf{相对折射率差}，说的是纤芯折射率比包层高出百分之几。比如 $n_1=1.46$、$n_2=1.45$，$\Delta\approx0.68\%$，$\NA\approx0.17$，接收角约 $10^\circ$。
+
+所有以小于接收角的角度射到端面中心的光，都落在一个以光纤轴为中心的圆锥里，这个圆锥叫\textbf{接收锥}，锥外的光进去以后会从包层漏掉。推导中从头到尾只用到角度和折射率，没有出现芯径和长度，所以 NA 与它们无关。
+
+\noindent 从物理上看\kj{波1}{12}，NA 越大，光纤的收光能力越强，与光源的耦合效率越高（LED 耦合效率 $\eta\approx\NA^2$，见第~\ref{ch:cn}~章）；同时纤芯对光的束缚也越强，抗弯曲越好。
+
+但 NA 大也有代价，进去的光线角度差越大，模间时延就越大，\textbf{通信容量也就越低}，这一点下一节会细讲。实际光纤里，单模光纤的 NA 约 0.12，多模光纤约 0.2（50/125 渐变多模 0.20，62.5/125 约 0.275；50/125 表示芯径 50\um、包层直径 125\um）。
+
+\begin{recipe}{求 NA、接收角、$\Delta$}\label{ry:r-na}
+① 写出 $n_1,n_2,n_0$（没说外部介质就是空气 $n_0=1$；浸在水里 $n_0=1.33$）。\\
+② $\NA=\sqrt{n_1^2-n_2^2}$；给的是 $\Delta$ 就用 $\NA=n_1\sqrt{2\Delta}$。\\
+③ 接收角 $\theta_{0\max}=\arcsin(\NA/n_0)$，全接收角加倍。\\
+④ 反求：已知 NA 和 $n_1$，$n_2=\sqrt{n_1^2-\NA^2}$，$\Delta=\NA^2/(2n_1^2)$。\\
+⑤ 写一句物理意义：NA 越大收光越多、越抗弯，但模间色散越大。
+\end{recipe}
+
+\begin{exam}{单模光纤的 NA}\label{ry:e-na}
+$n_1=1.450$，$n_2=1.444$，在空气中。求 $\Delta$、NA、接收角；若端面浸在水中（$n_0=1.33$），接收角变为多少？
+
+\textbf{解}：$\Delta\approx(1.450-1.444)/1.450=4.14\times10^{-3}$。
+$\NA=\sqrt{1.450^2-1.444^2}=\sqrt{(0.006)(2.894)}=\sqrt{0.017364}=0.132$。
+空气中 $\theta_{0\max}=\arcsin0.132=7.6^\circ$，全接收角 $15.2^\circ$。
+水中 $\sin\theta_{0\max}=0.132/1.33=0.0991$，$\theta_{0\max}=5.7^\circ$。
+
+\textbf{读结果}：换成水以后 NA 不变，接收角却变小了。这是因为 NA 定义为 $n_0\sin\theta_{0\max}$，守恒的是 $n_0$ 和角度正弦的乘积。
+\end{exam}
+
+\begin{warn}[NA 的三个常见错]
+\begin{itemize}
+\item 把 $\Delta$ 写成 $(n_1-n_2)/n_2$ 或忘了乘 2：$\NA=n_1\sqrt{2\Delta}$，根号里是 $2\Delta$。
+\item 以为外部介质变了 NA 就变。NA 是光纤的属性，变的是接收角。
+\item 以为芯径越大 NA 越大。NA 与几何尺寸无关（这一点和普通透镜不同）。
+\end{itemize}
+\end{warn}
+
+% =====================================================================
+\section{光路长度、反射次数}\label{ry:path}
+
+\noindent\textbf{课件问题 1.3}\kj{波1}{13}：长度 $L$、直径 $d$ 的阶跃光纤，光以入射角 $\theta_0$ 从折射率 $n_0$ 的介质射入，求子午光线的总光路长度与总反射次数。
+
+\noindent 思路是把锯齿光线\textbf{拆成一段段完全相同的小直角三角形}。每一段从一侧纤壁出发，斜着穿过纤芯到达另一侧，横向走了一个芯径 $d$，同时沿轴前进了一段距离，斜边就是光实际走的路。
+
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\fill[gray!8] (-0.3,1.2) rectangle (7.8,1.6); \fill[gray!8] (-0.3,-0.45) rectangle (7.8,0);
+\fill[gray!22] (-0.3,0) rectangle (7.8,1.2);
+\draw (-0.3,0)--(7.8,0) (-0.3,1.2)--(7.8,1.2);
+\draw[very thick] (0,0)--(3,1.2);
+\draw[thick,gray] (3,1.2)--(6,0)--(7.5,0.6);
+\draw[dashed] (3,0)--(3,1.2);
+\draw[<->] (0,-0.22)--(3,-0.22); \node[anchor=north] at (1.5,-0.22) {沿轴前进 $d/\tan\theta_1$};
+\draw[<->] (3.22,0)--(3.22,1.2); \node[anchor=west] at (3.22,0.6) {$d$};
+\node[rotate=21.8] at (1.3,0.82) {斜边 $d/\sin\theta_1$};
+\draw (0.8,0) arc[start angle=0,end angle=21.8,radius=0.8]; \node at (1.12,0.15) {$\theta_1$};
+\node[anchor=east] at (7.75,1.4) {包层 $n_2$}; \node[anchor=east] at (7.75,0.95) {纤芯 $n_1$};
+\end{tikzpicture}
+
+{\small 锯齿光线的一段（黑实线）：从一侧纤壁斜穿到另一侧，横向走一个芯径 $d$，沿轴前进 $d/\tan\theta_1$。灰线是接下来的一段，形状完全相同。}
+\end{center}
+
+光线与轴的夹角是 $\theta_1$，所以沿轴每前进 1，斜着要走 $1/\cos\theta_1$；横向每走 $d$，沿轴要前进 $d/\tan\theta_1$（见上图）。整根光纤沿轴总长 $L$，于是总路程按比例放大成 $L/\cos\theta_1$，反射次数就是 $L$ 里能装下几段 $d/\tan\theta_1$：
+\[
+S=L\cdot\frac{1}{\cos\theta_1}=\frac{L}{\cos\theta_1},\qquad
+R=\frac{L}{d/\tan\theta_1}=\frac{L\tan\theta_1}{d}.
+\]
+题目给的是端面外的 $\theta_0$，所以还要用端面上的斯涅尔定律把 $\theta_1$ 换掉：
+\begin{align*}
+\sin\theta_1&=\frac{n_0\sin\theta_0}{n_1} &&\text{端面折射}\\
+\cos\theta_1&=\sqrt{1-\sin^2\theta_1}=\frac{\sqrt{n_1^2-n_0^2\sin^2\theta_0}}{n_1} &&\text{由正弦求余弦}\\
+\tan\theta_1&=\frac{\sin\theta_1}{\cos\theta_1}=\frac{n_0\sin\theta_0}{\sqrt{n_1^2-n_0^2\sin^2\theta_0}} &&\text{两者相除}
+\end{align*}
+代进上面两式，就得到下框里用 $\theta_0$ 表示的形式。
+
+\begin{formula}{子午光线的总路程与反射次数}\label{ry:f-path}
+记纤芯内光线与轴的夹角为 $\theta_1$，$\sin\theta_1=\dfrac{n_0\sin\theta_0}{n_1}$。
+\[
+S_{\text{子}}=\frac{L}{\cos\theta_1}=\frac{n_1L}{\sqrt{n_1^2-n_0^2\sin^2\theta_0}},\qquad
+R_{\text{子}}=\frac{L\tan\theta_1}{d}=\frac{n_0L\sin\theta_0}{d\sqrt{n_1^2-n_0^2\sin^2\theta_0}}.
+\]
+反射一次，光线沿轴前进 $d/\tan\theta_1$；把 $L$ 除以这一段就得次数。\kj{波1}{13}
+\end{formula}
+
+\begin{exam}{一米光纤里反射了多少次}\label{ry:e-path}
+$L=1\,$m，$d=50\um$，$n_1=1.46$，空气中 $\theta_0=10^\circ$ 入射。求 $S$ 与 $R$。
+
+\textbf{解}：$n_0\sin\theta_0=0.17365$，$\sqrt{n_1^2-0.17365^2}=\sqrt{2.1316-0.03015}=1.4496$。
+$S=1.46\times1/1.4496=1.0072\,$m（只比 1 m 多 0.7\%）。
+$R=\dfrac{0.17365\times1}{50\times10^{-6}\times1.4496}=2.40\times10^{3}$ 次。
+
+\textbf{读结果}：一米之内要反射两千多次。每次哪怕只损失万分之一，一米后也只剩约 79\%，走 1\,km 就只剩 $\ee^{-240}$，等于完全没有了。所以芯包界面必须非常平整，这也是早期\textbf{无包层光纤}损耗大的原因之一。
+\end{exam}
+
+% =====================================================================
+\section{模间时延：多模光纤为什么跑不快}\label{ry:delay}
+
+\begin{idea}[路程不同，到达就有先后]
+同一个光脉冲的能量分给了很多条角度不同的光线，在波动理论里，它们叫不同的\textbf{模式}。沿轴直走的光线最快，贴着临界角走的路最长，也最慢。于是到达终点时，原本窄窄的脉冲被拉宽，前后码元糊在一起，这叫\textbf{模间色散}\ix{模式色散}（模式色散\ix{模式色散}）。
+\end{idea}
+
+\noindent 为什么脉冲变宽就会限制通信速度？数字通信是把信息变成一串光脉冲，有光代表 1，没光代表 0，每个比特占一个固定的时间格子，叫\textbf{码元周期} $T$；每秒传的比特数叫\textbf{码率} $B=1/T$。脉冲一旦被拉宽到超出自己的格子，就会挤进邻居的格子，接收端分不清哪里是 1、哪里是 0。所以要先算出脉冲被拉宽了多少。
+
+\subsection{最大时延差}
+时延差可以直接算出来\kj{波1}{15}\kj{波1}{16}。纤芯中的光速是 $v=c/n_1$，所有光线跑得一样快，\textbf{差别只在路程}。最快的光线沿轴走，路程就是 $L$。最慢的光线是刚好还能全反射的那条，它与轴的夹角 $\theta_1=\theta_{\max}$，其中 $\cos\theta_{\max}=n_2/n_1$（见前面的易错框），也就是上一节图里把 $\theta_1$ 取到最大的那种锯齿。由上一节的结论，它走过的路程是 $L/\cos\theta_{\max}$。用时都等于路程除以 $c/n_1$：
+\begin{align*}
+t_{\min}&=Ln_1/c &&\text{沿轴，路程 $L$}\\
+t_{\max}&=Ln_1^2/(cn_2) &&\text{路程 $L/\cos\theta_{\max}=Ln_1/n_2$}
+\end{align*}
+两者相减，就得到下面的最大时延差。
+
+\begin{formula}{阶跃多模光纤的最大时延差}\label{ry:f-delay}
+\[
+\Delta\tau=t_{\max}-t_{\min}=\frac{Ln_1}{c}\Big(\frac{n_1}{n_2}-1\Big)=\frac{Ln_1(n_1-n_2)}{cn_2}
+\approx\frac{Ln_1}{c}\Delta\approx\frac{L\,\NA^2}{2n_1c}.
+\]
+渐变（抛物线 $g=2$）光纤：$\Delta\tau\approx\dfrac{Ln_1}{2c}\Delta^2$，比阶跃小 $2/\Delta$ 倍（$\Delta=1\%$ 时小 200 倍）；剖面再优化到 $g\approx2-2\Delta$（最佳剖面），可进一步降到 $\dfrac{Ln_1\Delta^2}{8c}$，比阶跃小 $8/\Delta$ 倍。\kj{波1}{16}\kj{波1}{27}
+\end{formula}
+
+\noindent 式子里两个约等号是这样来的。第一个：$n_2$ 和 $n_1$ 只差百分之一以内，分母换成 $n_1$ 就得到 $\Delta$；第二个：把 NA 的公式反过来写成 $\Delta$ 代进去，就是最后一个式子。写成式子是
+\begin{align*}
+n_1/n_2-1=(n_1-n_2)/n_2&\approx(n_1-n_2)/n_1=\Delta &&\text{分母 $n_2$ 换成 $n_1$}\\
+\NA^2=2n_1^2\Delta\quad&\Longrightarrow\quad\Delta=\NA^2/(2n_1^2) &&\text{代入第一个约等号的结果}
+\end{align*}
+
+它告诉我们，\textbf{时延差和光纤长度、折射率差都成正比}，折射率差越大，最斜的光线越斜，落后得越多。代入数字，$n_1=1.48$、$\Delta=1\%$ 的阶跃光纤每千米的时延差约 49\,ns。框里的 $g$ 是后面 \S\ref{ry:grin} 讲的折射率分布参数，这里先记住渐变光纤能把时延差缩小很多倍即可。
+
+\subsection{由时延差求码率与距离}
+\begin{recipe}{由时延差求最高码率或最大距离}\label{ry:r-rate}
+① 由 $n_1$、$n_2$（或 NA）算单位长度时延差 $\Delta\tau/L$，单位换成 ns/km。\\
+② 课件的判据：脉冲展宽不能超过一个码元周期 $T=1/B$，即 $\Delta\tau\le T$。\\
+③ 最高码率 $B_{\max}=1/\Delta\tau$；给定码率求最大距离 $L_{\max}=1/(B\cdot\Delta\tau/L)$。\\
+④ 写一句：减小 $\Delta$（弱导）、改用渐变光纤或单模光纤可以减小模间色散。\kj{波2}{27}\kj{波2}{28}
+\end{recipe}
+
+\begin{exam}{NA $=0.2714$ 的阶跃光纤（课件例题）}\label{ry:e-delay}
+阶跃光纤 $n_1=1.487$，$\NA=0.2714$。求每千米的脉冲展宽；若要求码率 10\,Mb/s，最远能传多远？\kj{波2}{27}
+
+\textbf{解}：$n_2=\sqrt{n_1^2-\NA^2}=\sqrt{2.21117-0.07366}=1.46202$，$n_1-n_2=0.02498$。
+\[
+\frac{\Delta\tau}{L}=\frac{n_1(n_1-n_2)}{cn_2}=\frac{1.487\times0.02498}{3\times10^5\,\text{km/s}\times1.46202}=8.47\times10^{-8}\,\text{s/km}\approx84.7\,\text{ns/km}.
+\]
+（用近似式 $\NA^2/(2n_1c)$ 得 82.6\,ns/km；课件给 84.76\,ns/km，和 84.7 的差别只来自中间量的舍入。）
+10\,Mb/s 的码元周期 $T=100\,$ns。传 1\,km 展宽 84.7\,ns $<100\,$ns，尚可；传 2\,km 展宽约 170\,ns，相邻脉冲就重叠了。所以最大距离 $L_{\max}=100/84.7\approx1.18\,$km，而只传 1\,km 时，最高码率 $B_{\max}=1/84.7\,\text{ns}\approx11.8\,$Mb/s。
+\end{exam}
+
+\begin{warn}[码率判据有两种写法]
+本课件用的是 $\Delta\tau\le T$（$B\le1/\Delta\tau$），而有些教材更严格，用 $\Delta\tau\le T/2$（$B\le1/(2\Delta\tau)$），两者的答案差一倍。\textbf{考试按课件写}，并在答卷里写明所用的判据，判卷老师就不会误会。
+\end{warn}
+
+% =====================================================================
+\section{弯曲、锥形、斜端面对 NA 的影响}\label{ry:bend}
+
+\begin{idea}[三种情况都改变了光线碰到界面的角度]
+弯曲、锥形和斜端面，改变的都是\textbf{光线碰到界面时的角度}：弯曲让外侧界面变陡，锥形让光线越走越陡，斜端面则让入射角的基准歪了。角度一变，能被关住的光就变少（或变多），NA 也就跟着变了。
+\end{idea}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+% 弯曲
+\begin{scope}
+\draw[thick] (0,0.5)--(1.5,0.5) arc (90:45:3.5);
+\draw[thick] (0,-0.5)--(1.5,-0.5) arc (90:50:2.5);
+\draw[very thick] (0,0.1)--(1.4,0.48)--(3.41,-0.06);
+\draw[very thick,dash pattern=on 3pt off 2pt,->] (3.41,-0.06)--(4.3,-0.44);
+\draw[<->] (0.7,-0.5)--(0.7,0.5); \node[anchor=west] at (0.7,-0.25) {$2a$};
+\node[align=center] at (1.9,-1.8) {弯曲（弯曲半径 $R$）：外壁入射角\\变小，不再全反射，光逸出};
+\end{scope}
+% 锥形
+\begin{scope}[xshift=5.2cm]
+\draw[thick] (0,0.8)--(3.5,0.3) (0,-0.8)--(3.5,-0.3);
+\draw[very thick,->] (0,0)--(1.31,0.61)--(2.51,-0.44)--(3.03,0.37)--(3.23,-0.34);
+\draw[<->] (-0.15,-0.8)--(-0.15,0.8); \node[anchor=east] at (-0.15,0) {$2a_{\text{入}}$};
+\draw[<->] (3.65,-0.3)--(3.65,0.3); \node[anchor=west] at (3.65,0) {$2a_{\text{出}}$};
+\node[align=center] at (1.8,-1.8) {锥形（粗端入射）：\\每反射一次更陡};
+\end{scope}
+% 斜端面
+\begin{scope}[xshift=10.2cm]
+\draw[thick] (0.4,0.8)--(3.5,0.8) (-0.4,-0.8)--(3.5,-0.8);
+\draw[thick] (0.4,0.8)--(-0.4,-0.8);
+\draw[dashed] (0,0)--(-1.3,0.65);
+\node[anchor=east] at (-1.2,0.75) {端面法线};
+\draw (0,-1.1)--(0,1.1);
+\node at (0.25,1.15) {$\alpha$};
+\node[align=center] at (1.3,-1.8) {斜端面：倾角 $\alpha$\\两侧接收角不对称};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\noindent 三种情况逐个顺着光路看。弯曲时，光线原本贴着临界角在纤壁间反射，光纤一拐弯，外侧的纤壁迎着光线转了过来，光线撞上外壁时变得更正面，与法线的夹角变小，原本刚好全反射的光线就从外壁漏了出去，这和汽车在弯道上更容易撞上外侧护栏有几分相似，只是光线撞上去以后不是被挡住，而是穿过外壁漏走。
+
+锥形光纤从粗端进光时，两侧纤壁朝轴线收拢，光线每在倾斜的壁上反射一次，与轴的夹角就增大一点，走着走着就不再满足全反射。
+
+斜端面则是端面本身倾斜了，入射角要相对倾斜后的端面法线来量，光纤轴两侧的光折进纤芯后角度不同，接收锥就歪向一边。这三种情况的定量结果见下面的公式框。
+
+\begin{formula}{弯曲、锥形、斜端面的 NA（课件结论）}\label{ry:f-bendna}
+\[
+\NA_{\text{弯}}\approx\sqrt{n_1^2-n_2^2\Big(1+\frac{2a}{R}\Big)^2},\qquad
+\NA_{\text{锥}}=\frac{a_{\text{出}}}{a_{\text{入}}}\,\NA,\qquad
+\NA_{\text{斜}}=\NA\cos\alpha\mp n_2\sin\alpha .
+\]
+\begin{itemize}
+\item 弯曲：$R$ 为弯曲半径，$a$ 为纤芯半径。$R\to\infty$ 回到 $\NA$。经验：$R/(2a)<50$ 时透过率开始下降，$R/(2a)<20$ 时明显下降。\kj{波1}{18}
+\item 锥形：光线与壁的夹角随反射次数增加而变陡，满足 $a\sin\theta\approx$ 常数。从粗端（$a_{\text{入}}$）射入、细端（$a_{\text{出}}$）射出时接收能力按 $a_{\text{出}}/a_{\text{入}}$ 缩小，所以拉丝时要控制直径均匀。\kj{波1}{19}
+\item 斜端面：入射方向与端面法线在光纤轴\textbf{同侧}取减号，倾角越大接收角越小；在\textbf{异侧}取加号，接收角增大。\kj{波1}{20}
+\end{itemize}
+\end{formula}
+
+\noindent 把弯曲公式和直光纤的 $\NA=\sqrt{n_1^2-n_2^2}$ 对比，可以看出弯曲的效果相当于把包层折射率从 $n_2$ 抬高到 $n_2(1+2a/R)$，芯包之间的折射率差变小了，\textbf{关光的本事也就变弱}。弯得越狠（$R$ 越小），抬得越多；$2a/R$ 只要达到 $\Delta$ 的量级，NA 就会降到零。
+
+\begin{warn}[锥形公式的下标]
+课件把锥形 NA 写成 $\frac{a_1}{a_2}\NA$ 的形式，下标指哪一端要看图才知道。判别时只要想到光往细处走会越来越陡，所以\textbf{从粗端进}时，能接收的角度一定变小，比值小于 1 才对。
+\end{warn}
+
+\begin{exam}{多模光纤能弯多小}\label{ry:e-bend}
+芯径 $2a=50\um$ 的多模光纤，$n_1=1.48$，$n_2=1.46$。(1) 按经验判据，弯曲半径小于多少时透过率开始下降、明显下降？(2) 求 $R=10\,$mm 时的 $\NA_{\text{弯}}$。(3) $\NA_{\text{弯}}$ 降到 0 的弯曲半径是多少？
+
+\textbf{解}：(1) $R<50\times2a=2.5\,$mm 开始下降，$R<20\times2a=1.0\,$mm 明显下降。\\
+(2) 直光纤 $\NA=\sqrt{1.48^2-1.46^2}=\sqrt{0.0588}=0.242$。$2a/R=0.005$，$n_2(1+0.005)=1.4673$，
+$\NA_{\text{弯}}=\sqrt{2.1904-2.1530}=0.193$，比直光纤小约 20\%。\\
+(3) 令 $n_2(1+2a/R)=n_1$，$2a/R=n_1/n_2-1=0.0137$，$R=50\um/0.0137=3.7\,$mm。
+
+\textbf{读结果}：$\NA_{\text{弯}}$ 是按最不利位置（贴外壁）的子午光线估算的局部 NA，它降到 0 只说明这一类光线全部漏光，其余光线还在，并不等于整根光纤不透光，所以它比经验判据悲观得多。实际透过率要看经验曲线：考试问透过率何时下降，用 $R/2a$ 判据；问 $\NA_{\text{弯}}$，就代公式。
+
+弯曲半径越小，被关住的光线越少，这就是弯曲损耗。经验上，\textbf{多模光纤 $R\ge1\,$cm 时弯曲附加损耗可忽略}（第~\ref{ch:cn}~章）。
+\end{exam}
+
+% =====================================================================
+\section{渐变折射率光纤：让慢的光线走快路}\label{ry:grin}
+
+\begin{idea}[路长的跑得快，路短的跑得慢，两者扯平]
+如果让纤芯折射率\textbf{从中心向外逐渐变小}，情况就不同了。斜着走的光线虽然路程长，但大部分时间待在外圈的低折射率区，跑得快；沿轴走的光线路程短，却一直在高折射率区，跑得慢。两者一扯平，时延差就大大减小。光线在这种光纤里也不再走锯齿，而是走正弦曲线，像被透镜不断往回拉，这叫\textbf{自聚焦}\ix{自聚焦透镜}。
+\end{idea}
+
+\subsection{幂律折射率分布}
+\begin{formula}{幂律折射率分布}\label{ry:f-profile}
+\[
+n(r)=\begin{cases}n_1\Big[1-2\Delta\Big(\dfrac{r}{a}\Big)^g\Big]^{1/2}, & 0\le r\le a,\\[2mm] n_2=n_1(1-2\Delta)^{1/2}\approx n_1(1-\Delta), & r>a.\end{cases}
+\]
+$g$ 为折射率分布参数：$g=\infty$ 阶跃，$g=2$ 抛物线（平方律），$g=1$ 三角分布。\kj{波1}{22}\kj{波1}{24}
+\end{formula}
+
+\noindent 式中 $r$ 是离光纤轴的距离，$a$ 是纤芯半径，$r/a$ 就是走到了纤芯半径的几分之几。在轴上 $r=0$，方括号等于 1，折射率最高，就是 $n_1$；在芯包界面 $r=a$，方括号变成 $1-2\Delta$，折射率正好降到包层的 $n_2$，两边接得上。
+
+中间怎么降，由指数 $g$ 决定。比如 $n_1=1.48$、$\Delta=0.01$ 的抛物线光纤，轴上是 1.48，半径一半处约 1.476，边上降到约 1.465。$g$ 越大，$(r/a)^g$ 在纤芯内部越接近零，折射率在中间几乎不降、到边上才陡降；$g\to\infty$ 时就变成一个台阶，回到阶跃光纤。下面左图画出了三种剖面。
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize]
+\begin{axis}[width=6.6cm,height=4.6cm,xmin=-1.5,xmax=1.5,ymin=1.455,ymax=1.485,
+  xlabel={$r/a$},ylabel={$n(r)$},ytick={1.46,1.48},yticklabels={$n_2$,$n_1$},xtick={-1,0,1},
+  legend style={draw=none,font=\scriptsize,at={(0.5,-0.42)},anchor=north,legend columns=3},axis lines=left]
+\addplot[very thick,domain=-1.5:1.5,samples=300] {abs(x)<=1 ? 1.48 : 1.46};
+\addplot[thick,dashed,domain=-1.5:1.5,samples=300] {abs(x)<=1 ? 1.48*sqrt(1-2*0.0135*x^2) : 1.46};
+\addplot[thick,dotted,domain=-1.5:1.5,samples=300] {abs(x)<=1 ? 1.48*sqrt(1-2*0.0135*abs(x)) : 1.46};
+\legend{$g=\infty$ 阶跃,$g=2$ 抛物线,$g=1$ 三角}
+\end{axis}
+\end{tikzpicture}\hspace{6mm}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\fill[gray!8] (0,-1.3) rectangle (6.4,1.3);
+\shade[top color=gray!8,bottom color=gray!8,middle color=gray!35] (0,-0.9) rectangle (6.4,0.9);
+\draw (0,0.9)--(6.4,0.9) (0,-0.9)--(6.4,-0.9);
+\draw[gray,dashed] (0,0)--(6.4,0);
+\draw[very thick,domain=0:6.4,samples=80] plot (\x,{0.75*sin(\x/3.2*360)});
+\draw[thick,dash pattern=on 3pt off 2pt,domain=0:6.4,samples=80] plot (\x,{0.35*sin(\x/3.2*360)});
+\node[anchor=north] at (3.2,-1.35) [align=center]{抛物线光纤：子午光线是正弦曲线，近似同时回到轴上。\\振幅不同的光线沿轴的周期相同，说明沿轴的平均速度相同，\\所以同时出发就几乎同时到达，时延差因此很小};
+\end{tikzpicture}
+\end{center}
+
+\subsection{光线为什么会弯回来}
+\noindent 光线在渐变光纤里为什么会弯回来？可以把纤芯想成许多层很薄的同心圆筒，每层内部折射率均匀，越往外的层折射率越低。光线每穿过一层分界面就折射一次，从高折射率进入低折射率，于是偏离法线，也就是更贴近轴的方向。一层层折射下去，光线与轴的夹角越来越小，到某一层时变成与轴平行，然后\textbf{掉头往回走}。把每层分界面上的斯涅尔定律改用光线与轴的夹角 $\theta_z$ 来写，正弦变成余弦，层层连起来就得到下面框里的不变量（过程见下图）。界面的法线沿半径方向，和轴垂直，所以光线与法线的夹角 $\varphi$ 和与轴的夹角 $\theta_z$ 互余，第 $i$ 层与第 $i+1$ 层的分界面上
+\[
+n_i\sin\varphi_i=n_{i+1}\sin\varphi_{i+1},\quad \varphi=90^\circ-\theta_z\quad\Longrightarrow\quad n_i\cos\theta_{z,i}=n_{i+1}\cos\theta_{z,i+1}=\cdots=\text{常数}.
+\]
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+\begin{scope}[x=1.6cm,y=1.6cm]
+\fill[gray!40] (0,0) rectangle (6.4,0.45); \fill[gray!28] (0,0.45) rectangle (6.4,0.9);
+\fill[gray!17] (0,0.9) rectangle (6.4,1.35); \fill[gray!7] (0,1.35) rectangle (6.4,1.8);
+\foreach \y in {0.45,0.9,1.35} \draw[gray] (0,\y)--(6.4,\y);
+\draw[dashed] (-0.3,0)--(6.7,0); \node[anchor=east] at (-0.3,0) {轴};
+\draw[densely dotted] (0.536,0.22)--(0.536,0.85) (1.382,0.55)--(1.382,1.3);
+\draw[very thick,->] (0,0)--(0.536,0.45)--(1.382,0.9)--(3.061,1.35)--(4.74,0.9)--(5.586,0.45)--(6.122,0);
+\draw (0.42,0) arc[start angle=0,end angle=40,radius=0.42]; \node at (0.68,0.12) {$\theta_{z,1}$};
+\draw (1.016,0.45) arc[start angle=0,end angle=28,radius=0.48]; \node at (1.17,0.56) {$\theta_{z,2}$};
+\draw (2.082,0.9) arc[start angle=0,end angle=15,radius=0.7]; \node at (2.45,1.03) {$\theta_{z,3}$};
+\node[anchor=south] at (3.061,1.35) {掉头点};
+\node[anchor=west,align=left,font=\scriptsize] at (6.6,1.55) {外圈：$n$ 小};
+\node[anchor=west,align=left,font=\scriptsize] at (6.6,0.25) {靠轴：$n$ 大};
+\end{scope}
+\end{tikzpicture}
+
+{\small 把纤芯看成一层层折射率均匀的薄层（灰度越深折射率越高）。每层界面的法线（点线）沿半径方向，垂直于轴；光线每过一层向外，与轴的夹角 $\theta_z$ 就变小一点，到 $\theta_z$ 减到零的那一层掉头往回走。}
+\end{center}
+
+\begin{formula}{渐变光纤的光线不变量与局部 NA}\label{ry:f-grin}
+光线与轴的夹角 $\theta_z(r)$ 满足\textbf{广义折射定律}（光线不变量）：
+\[
+n(r)\cos\theta_z(r)=n(0)\cos\theta_z(0)=\bar\beta\quad(\text{常数}),\qquad \text{导光条件 } n_2\le\bar\beta\le n_1 .
+\]
+入射点在半径 $r$ 处时，\textbf{局部数值孔径}为
+\[
+\NA(r)=\sqrt{n^2(r)-n_2^2}=\NA(0)\sqrt{1-(r/a)^g},\qquad \NA(0)=\sqrt{n_1^2-n_2^2}.
+\]
+$\bar\beta$ 可以理解为光线沿轴方向的有效折射率，第 \ref{ch:wv} 章会看到它就是 $\beta/k_0=\neff$，所以这里的导光条件和波动理论的导模条件说的是同一件事。越靠边越收不进光，到芯包界面 $\NA(a)=0$。\kj{波1}{25}
+
+由不变量可以看出导光条件的来历：光线往外走时 $n(r)$ 变小，为了保持乘积不变，$\cos\theta_z$ 必须变大，到 $n(r)=\bar\beta$ 处 $\theta_z=0$，光线与轴平行，这就是它的掉头点。掉头点要落在纤芯里，光才被关住，所以 $\bar\beta$ 不能低于包层的 $n_2$。局部 NA 的意思是：从半径 $r$ 处射入的光，只看见当地的折射率 $n(r)$，把阶跃光纤公式里的 $n_1$ 换成 $n(r)$ 就行。
+\end{formula}
+
+\subsection{自聚焦与局部数值孔径}
+在渐变光纤里，子午光线仍限制在子午面内，走的是周期曲线，端面投影也仍是过圆心的直线，但它一般\textbf{不碰到}纤壁\kj{波1}{24}。偏斜光线一般是椭圆螺旋线，特殊情况下是圆柱螺旋线\kj{波1}{26}。
+
+归结起来，渐变光纤有两个特点\kj{波1}{27}：一是自聚焦效应，光线趋向在高折射率区传播；二是有零色散的可能，合理设计折射率分布（$g\approx2$），可以使不同模式的时延几乎相等。
+
+\begin{exam}{局部数值孔径}\label{ry:e-localna}
+抛物线渐变光纤，$a=25\um$，$n_1=1.48$，$\Delta=0.01$。求轴上、$r=a/2$ 处的局部 NA。
+
+\textbf{解}：$\NA(0)=n_1\sqrt{2\Delta}=1.48\times0.1414=0.209$。
+$r=a/2$：$\NA(a/2)=\NA(0)\sqrt{1-0.25}=0.209\times0.866=0.181$。
+
+\textbf{读结果}：渐变光纤的平均收光能力比同样 $n_1$、$\Delta$ 的阶跃光纤小（收进的光大致正比于 $\NA^2$，抛物线光纤的 $\NA^2(r)$ 按 $1-(r/a)^2$ 往外降，按面积平均，抛物线光纤收光是阶跃的一半），用这点代价换来的是小得多的模间时延。
+\end{exam}
+
+% =====================================================================
+\section{GRIN 自聚焦棒透镜}\label{ry:lens}
+
+\begin{idea}[截多长，决定它是准直、聚焦还是成像]
+把抛物线渐变光纤做粗（毫米级）、再截短，就得到一块\textbf{两端是平面的透镜}。光线在里面按正弦走，所以截多长，就决定了它是准直、聚焦还是成像。光纤准直器、隔离器、WDM 里到处都用到它\ix{自聚焦透镜}\ix{自聚焦透镜}。
+\end{idea}
+
+\subsection{光线方程与传输矩阵}
+\noindent 在非均匀介质中，光线满足光线方程\kj{波4a}{7}
+\[
+\dfrac{\dd}{\dd s}\Big(n\dfrac{\dd\bm r}{\dd s}\Big)=\nabla n .
+\]
+取 $n(x)=n(0)\big(1-\tfrac12Ax^2\big)$（$n(0)$ 是棒轴上的折射率，不是前面外部介质的 $n_0$），且 $Ax^2\ll1$，在傍轴条件下 $\dd s\approx\dd z$，这个方程就化成了谐振子方程：
+\begin{align*}
+\frac{\dd}{\dd z}\Big(n\frac{\dd x}{\dd z}\Big)&=\frac{\partial n}{\partial x}=-n(0)Ax &&\text{取 $x$ 分量，$\dd s$ 换成 $\dd z$}\\
+\dfrac{\dd^2x}{\dd z^2}&=-Ax &&\text{$Ax^2\ll1$，左边的 $n$ 近似为 $n(0)$，两边约去}
+\end{align*}
+
+光线方程是上一节层层折射的连续版本，它说的是\textbf{光线总往折射率高的方向拐}，拐得多快取决于折射率变化得多陡。傍轴的意思是光线与轴的夹角很小，沿光线走过的路程 $s$ 和沿轴前进的距离 $z$ 几乎相等。在这两个条件下，方程化简后的意思是，光线偏离轴 $x$ 越远，被往回拉得越厉害，拉力与 $x$ 成正比。
+
+这和弹簧上的小球完全一样，离平衡位置越远回复力越大，所以光线的轨迹也是正弦曲线，只不过小球随时间振动，光线随 $z$ 振动。
+
+\begin{formula}{GRIN 棒中的光线与传输矩阵}\label{ry:f-grinlens}
+设入射点为 $x_0$、斜率为 $P_0=\dd x/\dd z|_0$，则
+\[
+\begin{pmatrix}x\\ P\end{pmatrix}=
+\begin{pmatrix}\cos(\sqrt A z) & \dfrac{\sin(\sqrt A z)}{\sqrt A}\\[2mm] -\sqrt A\sin(\sqrt A z) & \cos(\sqrt A z)\end{pmatrix}
+\begin{pmatrix}x_0\\ P_0\end{pmatrix},\qquad
+\text{节距 } p=\frac{2\pi}{\sqrt A}.
+\]
+平行光入射、长度 $Z$ 的棒透镜，焦距 $f=\dfrac{1}{n(0)\sqrt A\sin(\sqrt A Z)}$，焦点到出射端面的距离 $l=\dfrac{\cot(\sqrt AZ)}{n(0)\sqrt A}$。\kj{波4a}{8}\kj{波4a}{10}
+\end{formula}
+
+\noindent 矩阵里的 $x$ 是光线离轴的距离，$P$ 是光线的斜率，也就是它朝外偏的程度。矩阵乘出来，就是把弹簧振子的正弦解写成表格：已知入口处的位置和斜率，乘以这个矩阵就得到 $z$ 处的位置和斜率。节距 $p$ 是正弦曲线走完一个完整周期沿轴的长度。
+
+用它可以直接看出四分之一节距有什么用。轴上一个点光源发出各种斜率的光，$x_0=0$，走到 $z=p/4$ 时 $\cos(\sqrt Az)=0$，所有光线的斜率 $P$ 都变成零，也就是全部平行于轴，\textbf{点光源变成了平行光}。走到半个节距时 $\cos=-1$、$\sin=0$，每条光线回到 $-x_0$ 的位置，物体上下颠倒地成了像。
+
+\noindent 课件把 $\sqrt A$ 直接写作 $A$（$x=x_0\cos(Az)+\frac{P_0}{A}\sin(Az)$），只是记号不同。从这个解可以读出几条结论\kj{波4a}{8}：子午光线是初相不为零的正弦曲线；入射斜率越大、$A$ 越小，振幅就越大；所以只有 $A$ 大（折射率变化大）的棒，才能让大角度的光线保持傍轴。
+
+\subsection{按长度看功能：准直、聚焦与成像}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize,x=0.9cm]
+\foreach \xx/\L/\t in {0/2/{$\frac14$ 节距：点 $\leftrightarrow$ 平行光（准直器）},6.5/4/{$\frac12$ 节距：倒立实像 $1{:}1$}}{
+\begin{scope}[xshift=\xx cm]
+\fill[gray!20] (0,-0.9) rectangle (\L,0.9); \draw (0,-0.9) rectangle (\L,0.9);
+\draw[gray,dashed] (-0.3,0)--(\L+1.2,0);
+\foreach \h in {-0.6,0.6} \draw[thick,domain=0:\L,samples=40] plot (\x,{\h*cos(\x/8*360)});
+\node[anchor=north,align=center] at (\L/2,-1.0) {\t};
+\end{scope}}
+\foreach \h in {-0.6,0.6} {\draw[thick,->] (-0.9,\h)--(-0.05,\h); \draw[thick,->] (5.6,\h)--(6.45,\h);}
+\draw[thick,->] (11.4,0.6)--(12.3,0.6); \draw[thick,->] (11.4,-0.6)--(12.3,-0.6);
+\node[font=\scriptsize] at (2.5,0.35) {焦点在端面};
+\end{tikzpicture}
+\end{center}
+
+\begin{recipe}{GRIN 透镜按长度看功能}\label{ry:r-grin}
+① 算节距 $p=2\pi/\sqrt A$。\\
+② $Z=p/4$：端面上的点光源变成平行光（反过来平行光聚到端面上），这就是\textbf{光纤准直器}；两个 $1/4$ 节距棒相对放置，中间是平行光，可插入波片、滤光片、隔离器芯片。\\
+③ $Z=p/2$：倒立 $1:1$ 实像；$Z=p$：正立 $1:1$ 实像，多段级联可做内窥镜传像。\\
+④ $Z<p/4$：焦点落在棒外，$f$ 和 $l$ 按\ref{ry:f-grinlens}算。\kj{波4a}{13}
+\end{recipe}
+
+\begin{exam}{四分之一节距准直器}\label{ry:e-grin}
+GRIN 棒轴上折射率 $n(0)=1.60$，$\sqrt A=0.30\,\text{mm}^{-1}$。求节距、$1/4$ 节距长度及此时的焦距。
+
+\textbf{解}：$p=2\pi/0.30=20.9\,$mm，$Z=p/4=5.24\,$mm。$\sin(\sqrt AZ)=\sin(\pi/2)=1$，$f=1/(1.60\times0.30)=2.08\,$mm；$l=\cot(\pi/2)/(\cdots)=0$，焦点正好在出射端面上。
+\end{exam}
+
+\subsection{特点、制作与应用}
+\noindent GRIN 透镜的端面是平面\kj{波4a}{6}\kj{波4a}{11}\kj{波4a}{12}，可以直接与光纤粘接，直径又只有毫米级，适合做微光学，焦距则由长度决定。它的缺点是\textbf{色差大}（不同颜色的光折射率不同，$A$ 和焦距也就不同，各种颜色聚不到同一点），只适合单色光。
+
+制作上主要用\textbf{离子交换法}，让熔盐中的离子与玻璃中的碱金属离子等摩尔交换，形成浓度梯度，进而形成折射率梯度。它的应用包括准直物镜、光纤耦合器、隔离器、光开关、波分复用器、内窥镜和复印机\kj{波4a}{14}。
+
+% =====================================================================
+\section{本章小结}\label{ry:sum}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}P{3.6cm}P{6.3cm}P{5.6cm}@{}}
+\toprule
+要会的事 & 公式 & 一句话\\ \midrule
+临界角 & $\sin\varphi_c=n_2/n_1$ & 与法线夹角，超过就全反射\\
+数值孔径 & $\NA=\sqrt{n_1^2-n_2^2}=n_1\sqrt{2\Delta}$ & 只看折射率，不看尺寸\\
+路程、反射次数 & $S=L/\cos\theta_1$，$R=L\tan\theta_1/d$ & 先求纤芯内角 $\theta_1$\\
+模间时延 & $\Delta\tau\approx Ln_1\Delta/c$ & 阶跃大，渐变小 $2/\Delta$ 倍\\
+最高码率 & $B\le1/\Delta\tau$（课件判据） & 展宽不超过一个码元\\
+渐变光纤 & $n(r)\cos\theta_z=\bar\beta$ & 光线是正弦，自聚焦\\
+GRIN 透镜 & $p=2\pi/\sqrt A$ & $1/4$ 节距做准直器\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent 光线理论就讲到这里。单模光纤（芯径 $8\sim9\um$，与波长同量级）以及模式、截止、模场这些问题，都要用第~\ref{ch:wv}~章的波动理论来回答。
